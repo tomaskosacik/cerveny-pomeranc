@@ -1,0 +1,402 @@
+// Červený pomeranč – denní reels z nabídek.
+// Jednou denně (od 7:00 Prahy) vybere 3 nabídky a vyrobí z nich videa na výšku 1080×1920:
+//   1) „Hádej cenu“ – hotel, o který je na webu největší zájem (nebo nejlepší poměr cena/výkon); cena až na konci
+//   2) „A, nebo B?“ – dva hotely za skoro stejné peníze, lidi píšou do komentářů A/B
+//   3) „Zlevnilo“ – největší pokles ceny za poslední dny
+// Výstup: out/reels/<den>/<n>.mp4 + <n>.jpg (obal) a out/reels/index.json s popisky.
+// Hudba se nepřidává schválně – v Instagramu se přidá aktuální zvuk z knihovny (lepší dosah).
+//
+//   node reels.mjs          zkopíruje uložená videa ze state/reels a případně vyrobí dnešní
+//   node reels.mjs --need   exit 0, když je potřeba dnes vyrábět (pro workflow)
+//   REELS_FORCE=1           vyrobit i mimo ranní okno / znovu
+//   REELS_FAKE_IMG=1        místo stahování fotek vyrobí barevné plochy (lokální test)
+import { readFile, writeFile, mkdir, rm, readdir, cp, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { TIPS, FLAG, NOTE_CSS, noteHtml } from './reel-notes.mjs';
+const HERE = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const DATA = process.env.REELS_DATA || join(HERE, 'out/web');
+const STATE = join(HERE, 'state/reels');
+const OUT = join(HERE, 'out/reels');
+const WORK = join(HERE, 'out/.reels-work');
+const KEEP_DAYS = 3;
+const W = 1080, H = 1920, FPS = 30;
+
+const pragueDay = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+const pragueHour = () => +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Prague', hour: '2-digit', hour12: false });
+const TODAY = pragueDay();
+
+const readJson = async (p, def) => { try { return JSON.parse(await readFile(p, 'utf8')); } catch { return def; } };
+
+async function stateIndex() { return readJson(join(STATE, 'index.json'), { days: [] }); }
+async function need() {
+  if (process.env.REELS_FORCE) return true;
+  const idx = await stateIndex();
+  return pragueHour() >= 7 && !idx.days.some((d) => d.day === TODAY && d.items && d.items.length);
+}
+
+if (process.argv.includes('--need')) process.exit((await need()) ? 0 : 1);
+
+// ------------------------------------------------------------ pomocné texty
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ostatni';
+const NB = ' ';
+const kc = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NB) + NB + 'Kč';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const AIR = { PRG: 'Prahy', OSR: 'Ostravy', BRQ: 'Brna', PED: 'Pardubic', KTW: 'Katovic', VIE: 'Vídně', BTS: 'Bratislavy' };
+const BOARD = { AI: 'all inclusive', UAI: 'ultra all inclusive', HB: 'polopenze', BB: 'snídaně', FB: 'plná penze', RO: 'bez stravy' };
+const SHORT_CTRY = { 'Spojené arabské emiráty': 'Emiráty', 'Dominikánská republika': 'Dominikána', 'Kapverdské ostrovy': 'Kapverdy', 'Kanárské ostrovy': 'Kanáry' };
+const TAG = (s) => '#' + norm(s).replace(/[^a-z0-9]/g, '');
+const nights = (n) => `${n} ${n === 1 ? 'noc' : n < 5 ? 'noci' : 'nocí'}`;
+const dm = (iso) => { const [, m, d] = iso.split('-'); return `${+d}.${NB}${+m}.`; };
+const place = (h) => { const loc = (h.loc || '').split(/[,(/]| a další/)[0].trim(); return loc && loc.length <= 20 && norm(loc) !== norm(h.ctry) ? `${loc}, ${SHORT_CTRY[h.ctry] || h.ctry}` : (SHORT_CTRY[h.ctry] || h.ctry); };
+const POPULAR = new Set(['Egypt', 'Turecko', 'Spojené arabské emiráty', 'Kanárské ostrovy', 'Thajsko', 'Řecko', 'Tunisko', 'Kapverdské ostrovy', 'Maledivy', 'Zanzibar', 'Dominikánská republika', 'Mexiko', 'Omán', 'Kypr', 'Španělsko', 'Mauricius', 'Srí Lanka', 'Kuba', 'Seychely', 'Bulharsko', 'Itálie', 'Portugalsko']);
+
+// ------------------------------------------------------------ výběr nabídek
+async function pickOffers() {
+  const J = JSON.parse(await readFile(join(DATA, 'main.json'), 'utf8'));
+  const HS = J.h.map((h) => ({ gid: h[0], name: h[1], stars: Math.max(0, Math.min(5, h[2] || 0)), ctry: h[3], loc: h[4], rating: h[5] || 0, reviews: h[6] || 0, img: h[7] }));
+  const gal = new Map();
+  for (const f of await readdir(join(DATA, 'd')).catch(() => [])) {
+    const D = await readJson(join(DATA, 'd', f), {});
+    for (const [gid, v] of Object.entries(D.h || {})) gal.set(gid, v.g || []);
+  }
+  const now = Date.now();
+  const best = new Map(); // gid -> nejlepší termín
+  for (const r of J.o) {
+    const h = HS[r[0]]; if (!h || h.stars < 4 || !POPULAR.has(h.ctry)) continue;
+    const n = r[3] || 7, dep = r[2], days = (Date.parse(dep + 'T00:00:00Z') - now) / 864e5;
+    if (days < 4 || n < 5 || n > 10 || r[6] < 6000) continue;
+    const photos = [...new Set([h.img, ...(gal.get(h.gid) || [])].filter(Boolean))];
+    if (photos.length < 3) continue;
+    const hist = Array.isArray(r[10]) && r[10].length > 1 ? r[10] : [r[6]];
+    const mx = Math.max(...hist);
+    const o = { h, photos, dep, n, air: r[4], board: r[5] || '', ppp: r[6], hist, drop: mx - r[6], dropPct: mx ? (mx - r[6]) / mx : 0, ppn: r[6] / n, okey: r[8] };
+    const cur = best.get(h.gid);
+    const pref = (x) => (x.n >= 6 && x.n <= 8 ? 0 : 1);
+    if (!cur || pref(o) < pref(cur) || (pref(o) === pref(cur) && o.ppp < cur.ppp)) best.set(h.gid, o);
+  }
+  const C = [...best.values()];
+  // poměr cena/výkon: o kolik je cena za noc pod mediánem země a hvězd
+  const grp = new Map();
+  for (const o of C) { const k = o.h.ctry + o.h.stars; (grp.get(k) || grp.set(k, []).get(k)).push(o.ppn); }
+  const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  for (const o of C) { const g = grp.get(o.h.ctry + o.h.stars); o.value = g.length >= 4 ? med(g) / o.ppn : 1; o.value *= 1 + (o.h.rating >= 8 && o.h.reviews >= 25 ? 0.15 : 0) + (o.h.stars >= 5 ? 0.1 : 0); }
+
+  // nedávno použité hotely (7 dní) přeskočit
+  const used = new Set();
+  const idx = await stateIndex();
+  for (const d of idx.days) if (d.day >= pragueDay(new Date(now - 7 * 864e5))) for (const it of d.items || []) for (const g of it.gids || []) used.add(g);
+  const free = (o) => !used.has(o.h.gid);
+
+  // zájem z webu (posledních 3 dní)
+  let zajem = [];
+  try { const r = await fetch('https://cervenypomeranc.cz/api/zajem', { signal: AbortSignal.timeout(15000) }); if (r.ok) zajem = (await r.json()).o || []; } catch {}
+  const zScore = new Map(zajem.map((z) => [z.o, z.det + 3 * z.sav + 4 * z.wat + 3 * z.sha + 4 * z.cli]));
+
+  const out = [];
+  const take = (o) => { used.add(o.h.gid); return o; };
+  // 1) hádej cenu
+  const byInterest = C.filter((o) => free(o) && (zScore.get(o.h.gid) || 0) >= 3).sort((a, b) => zScore.get(b.h.gid) - zScore.get(a.h.gid));
+  let g = byInterest[0];
+  const hot = !!g;
+  if (!g) g = C.filter((o) => free(o) && o.n >= 6 && /AI|UAI/.test(o.board) && o.value >= 1.15).sort((a, b) => b.value - a.value)[0];
+  if (g) out.push({ kind: 'guess', hot, o: [take(g)] });
+  // 2) A, nebo B?
+  const pool = C.filter((o) => free(o) && o.n >= 6 && o.n <= 8 && o.value >= 1).sort((a, b) => b.value - a.value).slice(0, 120);
+  let pair = null, pv = 0;
+  for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) {
+    const a = pool[i], b = pool[j];
+    if (a.h.ctry === b.h.ctry || Math.abs(a.ppp - b.ppp) / Math.min(a.ppp, b.ppp) > 0.07) continue;
+    const v = a.value + b.value; if (v > pv) { pv = v; pair = [a, b]; }
+  }
+  if (pair) out.push({ kind: 'ab', o: pair.map(take) });
+  // 3) zlevnilo
+  const d = C.filter((o) => free(o) && o.drop >= 1500 && o.dropPct >= 0.07).sort((a, b) => b.drop * (1 + b.dropPct) - a.drop * (1 + a.dropPct))[0]
+    || C.filter((o) => free(o) && o.value >= 1.2).sort((a, b) => b.value - a.value)[0];
+  if (d) out.push({ kind: d.drop >= 1500 ? 'drop' : 'deal', o: [take(d)] });
+  return { picks: out, C };
+}
+
+// ------------------------------------------------------------ fotky
+async function getPhoto(url, file, i) {
+  if (process.env.REELS_FAKE_IMG) {
+    const c = ['0x1f6fa8', '0xf28a3c', '0x0fa3a3', '0x2c6f9e', '0xe98a3f', '0x167aa0'][i % 6];
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `gradients=s=1200x800:c0=${c}:c1=0xffe0b0:x0=0:y0=0:x1=1200:y1=800:d=1`, '-frames:v', '1', file]);
+    return file;
+  }
+  const r = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'Mozilla/5.0 CervenyPomeranc-reels' } });
+  if (!r.ok) throw new Error('foto ' + r.status);
+  const raw = file + '.raw';
+  await writeFile(raw, Buffer.from(await r.arrayBuffer()));
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-frames:v', '1', '-q:v', '2', file]);
+  const s = await stat(file); if (s.size < 15000) throw new Error('malá fotka');
+  return file;
+}
+async function photos(o, dir, need) {
+  const got = [];
+  for (let i = 0; i < o.photos.length && got.length < need; i++) {
+    try { got.push(await getPhoto(o.photos[i], join(dir, `${o.h.gid}-${i}.jpg`), i)); } catch {}
+  }
+  if (!got.length) throw new Error('bez fotek ' + o.h.name);
+  while (got.length < need) got.push(got[got.length % Math.max(1, got.length)]);
+  return got;
+}
+
+// ------------------------------------------------------------ grafika (HTML → průhledné PNG)
+const CSS = `
+*{box-sizing:border-box;margin:0}html,body{width:${W}px;height:${H}px;background:transparent;overflow:hidden}
+body{font-family:Manrope,'Noto Color Emoji',sans-serif;color:#fff;position:relative;-webkit-font-smoothing:antialiased}
+.gt{position:absolute;left:0;right:0;top:0;height:900px;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.35) 55%,transparent)}
+.gb{position:absolute;left:0;right:0;bottom:0;height:1150px;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.55) 55%,transparent)}
+.dim{position:absolute;inset:0;background:rgba(10,8,6,.55)}
+.top{position:absolute;left:72px;right:72px;top:210px}
+.mid{position:absolute;left:72px;right:72px;top:50%;transform:translateY(-55%)}
+.low{position:absolute;left:72px;right:72px;bottom:430px}
+.hk{font:800 104px/0.98 'Bricolage Grotesque','Noto Color Emoji',sans-serif;letter-spacing:-2px;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.hk em{font-style:normal;color:#ff8a3d}
+.chip{display:inline-block;background:#f2621f;color:#fff;font:800 34px Manrope,'Noto Color Emoji',sans-serif;letter-spacing:3px;text-transform:uppercase;padding:14px 24px;border-radius:14px;margin-bottom:30px}
+.chip.w{background:#fff;color:#111}
+.nm{font:800 70px/1.02 'Bricolage Grotesque','Noto Color Emoji',sans-serif;letter-spacing:-1px}
+.st{color:#ffbf1f;font-size:52px;letter-spacing:6px;margin-top:14px}
+.ln{font:700 44px/1.3 Manrope,'Noto Color Emoji',sans-serif;margin-top:22px;color:rgba(255,255,255,.92)}
+.big{font:800 220px/0.9 'Bricolage Grotesque','Noto Color Emoji',sans-serif;letter-spacing:-6px}
+.pp{font:800 168px/0.92 'Bricolage Grotesque','Noto Color Emoji',sans-serif;letter-spacing:-5px}
+.sub{font:700 48px/1.25 Manrope,'Noto Color Emoji',sans-serif;margin-top:26px;color:rgba(255,255,255,.9)}
+.old{font:700 52px Manrope,'Noto Color Emoji',sans-serif;color:rgba(255,255,255,.7);text-decoration:line-through;text-decoration-color:#ff5a3c;text-decoration-thickness:6px;margin-top:20px}
+.brand{position:absolute;left:72px;right:72px;bottom:300px;display:flex;align-items:center;gap:22px;font:800 40px Manrope,'Noto Color Emoji',sans-serif}
+.brand i{display:inline-block;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb36b,#f2621f 60%,#c2410c);box-shadow:inset 0 0 0 6px rgba(255,255,255,.25)}
+.brand small{display:block;font:700 32px Manrope,'Noto Color Emoji',sans-serif;color:rgba(255,255,255,.75)}
+.ab{position:absolute;width:150px;height:150px;border-radius:28px;background:#f2621f;font:800 110px/150px 'Bricolage Grotesque','Noto Color Emoji',sans-serif;text-align:center}
+.cmt{display:inline-flex;align-items:center;gap:18px;background:#fff;color:#111;font:800 50px Manrope,'Noto Color Emoji',sans-serif;padding:24px 34px;border-radius:999px;margin-top:40px}
+.half{position:absolute;left:0;right:0;height:960px}
+.half .ab{left:60px;top:60px}
+.half.b{top:960px}.half.b .ab{top:auto;bottom:60px}
+.half .px{position:absolute;right:60px;top:70px;}.half.b .px{top:auto;bottom:70px;}.half .px{font:800 76px 'Bricolage Grotesque','Noto Color Emoji',sans-serif;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.split{position:absolute;left:0;right:0;top:960px;height:8px;margin-top:-4px;background:#fff}
+.vs{position:absolute;left:50%;top:960px;transform:translate(-50%,-50%);width:200px;height:200px;border-radius:50%;background:#111;border:8px solid #fff;font:800 70px/184px 'Bricolage Grotesque','Noto Color Emoji',sans-serif;text-align:center}
+`;
+let browser, ctx;
+const FONT_CSS = ['bricolage-grotesque/800.css', 'manrope/700.css', 'manrope/800.css', 'inter/400.css', 'inter/700.css', 'inter/800.css'];
+let EMAP;
+function emojify(html) {
+  if (!EMAP) {
+    EMAP = new Map();
+    for (const e of require('emoji-datasource-google/emoji.json')) {
+      if (!e.has_img_google) continue;
+      for (const u of [e.unified, e.non_qualified].filter(Boolean)) EMAP.set(String.fromCodePoint(...u.split('-').map((x) => parseInt(x, 16))), e.image);
+    }
+  }
+  return html.replace(/\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}]|\u200D\p{Extended_Pictographic}\uFE0F?)*/gu, (m) => {
+    const img = EMAP.get(m) || EMAP.get(m.replace(/\uFE0F/g, ''));
+    return img ? `<img class="em" src="/em/${img}" alt="">` : m;
+  });
+}
+async function png(html, file) {
+  if (!browser) {
+    const { chromium } = require('playwright'); browser = await chromium.launch();
+    ctx = await browser.newContext({ viewport: { width: W, height: H } });
+    await ctx.route('https://r.local/**', async (route) => {
+      const u = new URL(route.request().url());
+      if (u.pathname.startsWith('/em/')) {
+        try { return route.fulfill({ status: 200, contentType: 'image/png', body: await readFile(join(HERE, 'node_modules/emoji-datasource-google/img/google/64', u.pathname.slice(4))) }); } catch { return route.fulfill({ status: 404, body: '' }); }
+      }
+      if (u.pathname.startsWith('/fs/')) {
+        const f = join(HERE, 'node_modules/@fontsource', decodeURIComponent(u.pathname.slice(4)));
+        const ct = f.endsWith('.css') ? 'text/css' : f.endsWith('.woff2') ? 'font/woff2' : 'font/woff';
+        try { return route.fulfill({ status: 200, contentType: ct, body: await readFile(f) }); } catch { return route.fulfill({ status: 404, body: '' }); }
+      }
+      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: ctx.__html });
+    });
+  }
+  ctx.__html = `<!doctype html><html><head><meta charset="utf-8">${FONT_CSS.map((c) => `<link rel="stylesheet" href="/fs/${c}">`).join('')}<style>${CSS}${NOTE_CSS}.em{height:1.08em;width:1.08em;vertical-align:-0.17em;display:inline-block}</style></head><body>${emojify(html)}</body></html>`;
+  const page = await ctx.newPage();
+  await page.goto('https://r.local/p', { waitUntil: 'load' });
+  await page.evaluate(async () => {
+    const t = document.body.innerText || 'Aá';
+    await Promise.all(['800 40px "Bricolage Grotesque"', '700 40px Manrope', '800 40px Manrope', '400 40px Inter', '700 40px Inter', '800 40px Inter'].map((f) => document.fonts.load(f, t)));
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
+  });
+  await page.evaluate(() => {
+    const n = document.getElementById('note'); if (!n) return;
+    const end = () => n.querySelector('.nf').getBoundingClientRect().bottom;
+    let fs = 60;
+    const set = () => { n.style.setProperty('--fs', fs + 'px'); n.style.setProperty('--ts', Math.round(fs * 2.05) + 'px'); n.style.setProperty('--gap', Math.round(fs * 0.72) + 'px'); };
+    set(); while (end() > 1540 && fs > 30) { fs -= 1; set(); }
+  });
+  await page.screenshot({ path: file, omitBackground: true });
+  await page.close();
+  return file;
+}
+
+// ------------------------------------------------------------ video
+// scéna: { img | split:[a,b], dur, blur, zoom:'in'|'out', ov:[{png, at}] }
+function renderScene(sc, file) {
+  const D = sc.dur, frames = Math.round(D * FPS);
+  const args = ['-v', 'error', '-y'];
+  let f = '';
+  if (sc.split) {
+    args.push('-loop', '1', '-t', String(D), '-i', sc.split[0], '-loop', '1', '-t', String(D), '-i', sc.split[1]);
+    f += `[0:v]scale=${W}:${H / 2}:force_original_aspect_ratio=increase,crop=${W}:${H / 2},setsar=1[a];[1:v]scale=${W}:${H / 2}:force_original_aspect_ratio=increase,crop=${W}:${H / 2},setsar=1[b];[a][b]vstack,fps=${FPS},format=yuv420p[bg0];`;
+  } else {
+    args.push('-loop', '1', '-framerate', String(FPS), '-t', String(D), '-i', sc.img);
+    const z = sc.zoom === 'out' ? `if(eq(on,0),1.14,max(zoom-${(0.14 / frames).toFixed(5)},1))` : `min(zoom+${(0.14 / frames).toFixed(5)},1.14)`;
+    f += `[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1,scale=${W * 2}:${H * 2},zoompan=z='${z}':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${W}x${H}:fps=${FPS}`;
+    if (sc.blur) f += `,boxblur=28:2,eq=brightness=-0.12:saturation=1.15`;
+    f += `,format=yuv420p[bg0];`;
+  }
+  const base = sc.split ? 2 : 1;
+  let last = 'bg0';
+  (sc.ov || []).forEach((o, i) => {
+    args.push('-loop', '1', '-t', String(D), '-i', o.png);
+    f += `[${base + i}:v]format=rgba,fade=t=in:st=${o.at || 0}:d=${o.fade ?? 0.3}:alpha=1[o${i}];[${last}][o${i}]overlay=0:0:format=auto[bg${i + 1}];`;
+    last = `bg${i + 1}`;
+  });
+  f += `[${last}]trim=duration=${D},setpts=PTS-STARTPTS,format=yuv420p[v]`;
+  args.push('-filter_complex', f, '-map', '[v]', '-r', String(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', file);
+  execFileSync('ffmpeg', args, { stdio: ['ignore', 'inherit', 'inherit'] });
+}
+function concat(files, out, cover) {
+  const list = join(WORK, 'list-' + Date.now() + '.txt');
+  require('node:fs').writeFileSync(list, files.map((f) => `file '${f}'`).join('\n'));
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '25', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', out]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(cover), '-i', out, '-frames:v', '1', '-q:v', '3', out.replace(/\.mp4$/, '.jpg')]);
+}
+
+const brand = (line = 'Každý den nové poklady · odkaz v profilu') => `<div class="brand"><i></i><div>Červený pomeranč<small>${esc(line)}</small></div></div>`;
+const facts = (o) => `${nights(o.n)} · ${BOARD[o.board] || 'strava dle nabídky'}<br>letenka z ${AIR[o.air] || o.air} · odlet ${dm(o.dep)}`;
+const stars = (n) => '★'.repeat(n);
+
+async function makeReel(item, n, dir) {
+  const t = join(WORK, `r${n}`); await mkdir(t, { recursive: true });
+  const P = (name) => join(t, name + '.png');
+  const scenes = [];
+  let caption = '', title = '', cover = 0.9;
+  if (item.kind === 'guess' || item.kind === 'drop' || item.kind === 'deal') {
+    const o = item.o[0], h = o.h, ph = await photos(o, t, 4);
+    const pl = place(h);
+    let hook, chip;
+    if (item.kind === 'guess') {
+      chip = item.hot ? 'Teď nejvíc ukládáte' : pl;
+      hook = `Kolik stojí <em>týden</em> v${NB}tomhle hotelu?`;
+      title = 'Hádej cenu';
+    } else if (item.kind === 'drop') {
+      chip = 'Zlevnilo';
+      hook = `O <em>${kc(o.drop)}</em> levnější než před pár dny`;
+      title = 'Zlevnilo';
+    } else {
+      chip = pl; hook = `Tohle za tu cenu <em>nedává smysl</em>`; title = 'Poklad dne';
+    }
+    scenes.push({ img: ph[0], dur: 3.0, zoom: 'in', ov: [{ png: await png(`<div class="gt"></div><div class="top"><span class="chip">${esc(chip)}</span><div class="hk">${hook}</div></div>`, P('a')), at: 0.1 }] });
+    scenes.push({ img: ph[1], dur: 2.8, zoom: 'out', ov: [{ png: await png(`<div class="gb"></div><div class="low"><span class="chip w">${esc(pl)}</span><div class="nm">${esc(h.name)}</div><div class="st">${stars(h.stars)}</div><div class="ln">${facts(o)}</div></div>`, P('b')), at: 0.15 }] });
+    if (item.kind === 'guess') {
+      scenes.push({ img: ph[2], dur: 2.6, zoom: 'in', ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="hk">Tipni si.<br><em>Kolik</em> na osobu?</div><div class="cmt">Napiš do komentářů ↓</div></div>`, P('c')), at: 0.1 }] });
+      scenes.push({ img: ph[3], dur: 1.2, zoom: 'out', ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="big">3… 2… 1…</div></div>`, P('d')), at: 0, fade: 0.1 }] });
+      scenes.push({ img: ph[0], dur: 3.6, blur: true, zoom: 'out', ov: [
+        { png: await png(`<div class="dim"></div><div class="mid"><div class="sub">${nights(o.n)} · ${esc(BOARD[o.board] || '')} · letenka</div><div class="pp">${kc(o.ppp)}</div><div class="sub">na osobu. Trefil ses?</div></div>${brand()}`, P('e')), at: 0.05, fade: 0.2 }] });
+      caption = `Kolik myslíš, že stojí týden tady? 🤔 Tipni si do komentářů, než dojedeš na konec videa 👇\n\n${h.name} ${stars(h.stars)} · ${pl}\n${nights(o.n)} · ${BOARD[o.board] || ''} · letenka z ${AIR[o.air] || o.air} · odlet ${dm(o.dep).replace(NB, ' ')}\n\nKaždý den vybíráme 12 zájezdů, které za svou cenu opravdu stojí. Odkaz v profilu 🍊\n\n${TAG(h.ctry)} #dovolena #zajezd #lastminute #allinclusive #cestovani`;
+      cover = 1.2;
+    } else {
+      const old = Math.max(...o.hist);
+      scenes.push({ img: ph[2], dur: 3.4, blur: true, zoom: 'in', ov: [
+        { png: await png(`<div class="dim"></div><div class="mid">${item.kind === 'drop' ? `<div class="old">${kc(old)}</div>` : ''}<div class="pp">${kc(o.ppp)}</div><div class="sub">na osobu · ${nights(o.n)} · ${esc(BOARD[o.board] || '')}</div></div>`, P('c')), at: 0.05 }] });
+      scenes.push({ img: ph[3], dur: 3.0, zoom: 'out', ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="hk">Bral${NB}bys?</div><div class="cmt">Napiš ANO, nebo NE ↓</div><div class="sub">a označ, s kým bys jel 👇</div></div>${brand()}`, P('d')), at: 0.1 }] });
+      caption = (item.kind === 'drop'
+        ? `Tenhle hotel za posledních pár dní zlevnil o ${kc(o.drop).replace(NB, ' ').replace(NB, ' ')} 📉 Bral bys? Napiš ANO, nebo NE, a označ, s kým bys jel 👇`
+        : `Tohle za tu cenu fakt nedává smysl 👀 Bral bys? Napiš ANO, nebo NE, a označ, s kým bys jel 👇`)
+        + `\n\n${h.name} ${stars(h.stars)} · ${pl}\n${nights(o.n)} · ${BOARD[o.board] || ''} · letenka z ${AIR[o.air] || o.air} · odlet ${dm(o.dep).replace(NB, ' ')}\nTeď za ${kc(o.ppp).replace(/ /g, ' ')} na osobu\n\nCeny hlídáme každé dvě hodiny. Odkaz v profilu 🍊\n\n${TAG(h.ctry)} #dovolena #zajezd #lastminute #slevy #cestovani`;
+    }
+  } else if (item.kind === 'ab') {
+    const [a, b] = item.o, pa = await photos(a, t, 2), pb = await photos(b, t, 2);
+    title = 'A, nebo B?';
+    const card = (x, L) => `<div class="gb"></div><div class="low"><span class="chip">${L} · ${esc(place(x.h))}</span><div class="nm">${esc(x.h.name)}</div><div class="st">${stars(x.h.stars)}</div><div class="ln">${facts(x)}</div></div>`;
+    scenes.push({ split: [pa[0], pb[0]], dur: 2.8, ov: [{ png: await png(`<div class="half"><div class="ab">A</div></div><div class="half b"><div class="ab">B</div></div><div class="split"></div>`, P('a0')), at: 0, fade: 0.01 }, { png: await png(`<div class="mid" style="top:960px"><div class="hk" style="text-align:center;font-size:96px;background:#111;padding:26px 30px;border-radius:26px">Za skoro stejné peníze.<br><em>Kam bys jel?</em></div></div>`, P('a1')), at: 0.25 }] });
+    scenes.push({ img: pa[0], dur: 2.6, zoom: 'in', ov: [{ png: await png(card(a, 'A'), P('b')), at: 0.1 }] });
+    scenes.push({ img: pa[1], dur: 1.6, zoom: 'out', ov: [{ png: await png(`<div class="gb"></div><div class="low"><span class="chip">A</span><div class="pp">${kc(a.ppp)}</div><div class="sub">na osobu</div></div>`, P('c')), at: 0.05 }] });
+    scenes.push({ img: pb[0], dur: 2.6, zoom: 'in', ov: [{ png: await png(card(b, 'B'), P('d')), at: 0.1 }] });
+    scenes.push({ img: pb[1], dur: 1.6, zoom: 'out', ov: [{ png: await png(`<div class="gb"></div><div class="low"><span class="chip">B</span><div class="pp">${kc(b.ppp)}</div><div class="sub">na osobu</div></div>`, P('e')), at: 0.05 }] });
+    scenes.push({ split: [pa[1], pb[1]], dur: 3.2, ov: [{ png: await png(`<div class="half"><div class="ab">A</div><div class="px">${kc(a.ppp)}</div></div><div class="half b"><div class="ab">B</div><div class="px">${kc(b.ppp)}</div></div><div class="split"></div><div class="mid" style="top:960px;text-align:center"><div class="cmt" style="margin:0;font-size:60px">Napiš A, nebo B ↓</div></div>`, P('f')), at: 0.05 }] });
+    const ln = (x, L) => `${L}) ${x.h.name} ${stars(x.h.stars)} · ${place(x.h)} · ${nights(x.n)}, ${BOARD[x.board] || ''} · ${kc(x.ppp).replace(/ /g, ' ')}`;
+    caption = `A, nebo B? 🤔 Za skoro stejné peníze. Napiš do komentářů, kam bys jel ty 👇\n\n${ln(a, 'A')}\n${ln(b, 'B')}\nCena na osobu včetně letenky.\n\nKaždý den vybíráme 12 zájezdů, které za svou cenu stojí. Odkaz v profilu 🍊\n\n${TAG(a.h.ctry)} ${TAG(b.h.ctry)} #dovolena #zajezd #lastminute #cestovani`;
+    cover = 1.5;
+  }
+  const segs = [];
+  for (let i = 0; i < scenes.length; i++) { const f = join(t, `s${i}.mp4`); renderScene(scenes[i], f); segs.push(f); }
+  const file = join(dir, `${n}.mp4`);
+  concat(segs, file, cover);
+  const dur = scenes.reduce((s, x) => s + x.dur, 0);
+  return { n, kind: item.kind, title, file: `${n}.mp4`, cover: `${n}.jpg`, dur: Math.round(dur), caption, gids: item.o.map((o) => o.h.gid), hotels: item.o.map((o) => `${o.h.name} (${o.h.ctry})`), price: item.o.map((o) => o.ppp) };
+}
+
+// ------------------------------------------------------------ poznámky (statický obrázek jako reel)
+const DAYNO = Math.floor(Date.parse(TODAY + 'T12:00:00Z') / 864e5);
+function dataNote(C) {
+  const soon = (o, d) => (Date.parse(o.dep + 'T00:00:00Z') - Date.now()) / 864e5 <= d;
+  const perCountry = (list, n) => { const seen = new Set(), r = []; for (const o of list) { if (seen.has(o.h.ctry)) continue; seen.add(o.h.ctry); r.push(o); if (r.length >= n) break; } return r; };
+  const EXO = new Set(['Thajsko', 'Maledivy', 'Dominikánská republika', 'Mexiko', 'Zanzibar', 'Kapverdské ostrovy', 'Spojené arabské emiráty', 'Omán', 'Srí Lanka', 'Mauricius', 'Kuba', 'Seychely']);
+  const themes = [
+    () => ({ t: 'Týden u moře s all inclusive pod 15 000 Kč 🌴', l: perCountry(C.filter((o) => /AI/.test(o.board) && o.n >= 6 && o.n <= 8 && o.ppp < 15000 && soon(o, 75)).sort((a, b) => a.ppp - b.ppp), 7), tags: '#dovolena #allinclusive #lastminute #levnadovolena #zajezd' }),
+    () => ({ t: 'Pětihvězdičkové hotely za cenu obyčejné dovolené 💎', l: perCountry(C.filter((o) => o.h.stars >= 5 && o.n >= 6 && o.n <= 8 && soon(o, 120)).sort((a, b) => a.ppp - b.ppp), 7), tags: '#dovolena #luxus #5hvezd #zajezd #cestovani' }),
+    () => ({ t: 'Za poslední dny zlevnilo 📉', l: perCountry(C.filter((o) => o.drop >= 1000 && o.dropPct >= 0.05).sort((a, b) => b.drop - a.drop), 7), drop: true, tags: '#dovolena #slevy #lastminute #zajezd #cestovani' }),
+    () => ({ t: 'Exotika do 30 000 Kč. Kam to letí nejlevněji ✈️', l: perCountry(C.filter((o) => EXO.has(o.h.ctry) && o.ppp <= 30000 && soon(o, 120)).sort((a, b) => a.ppp - b.ppp), 7), tags: '#exotika #dovolena #thajsko #dubaj #zajezd #cestovani' }),
+  ];
+  for (let k = 0; k < themes.length; k++) {
+    const th = themes[(DAYNO + k) % themes.length]();
+    if (th.l.length >= 5) return th;
+  }
+  return null;
+}
+async function makeNote(note, n, dir, caption, kind) {
+  const t = join(WORK, `n${n}`); await mkdir(t, { recursive: true });
+  const img = await png(noteHtml(note), join(t, 'note.png'));
+  const file = join(dir, `${n}.mp4`);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-loop', '1', '-framerate', String(FPS), '-t', '9', '-i', img, '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage', '-crf', '20', '-movflags', '+faststart', file]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', img, '-q:v', '2', join(dir, `${n}.jpg`)]);
+  return { n, kind, title: note.t.replace(/\s*\p{Extended_Pictographic}.*$/u, ''), file: `${n}.mp4`, cover: `${n}.jpg`, dur: 9, caption, gids: note.gids || [] };
+}
+async function makeNotes(C, start, dir) {
+  const out = [];
+  const dn = dataNote(C);
+  if (dn) {
+    const line = (o) => `${FLAG[o.h.ctry] || '🌍'} ${place(o.h)} ${String(o.h.stars).replace('.', ',')}★ – ${kc(o.ppp).replace(/\u00a0/g, ' ')}`;
+    const note = { t: dn.t, gids: dn.l.map((o) => o.h.gid), i: dn.l.map((o) => [FLAG[o.h.ctry] || '🌍', `<b>${esc(place(o.h))} ${String(o.h.stars).replace('.', ',')}★ – <u>${kc(o.ppp)}</u>.</b> ${dn.drop ? `Levněji o ${kc(o.drop)}. ` : ''}${nights(o.n)}, ${esc(BOARD[o.board] || 'strava dle nabídky')}, odlet ${dm(o.dep)}`]) };
+    note.i[Math.min(2, note.i.length - 1)][1] += '!!!';
+    const cap = `${dn.t}\n\n${dn.l.map(line).join('\n')}\n\nCeny na osobu včetně letenky, platí k dnešnímu ránu a hýbou se každý den. Hotely a odkazy najdeš na webu, odkaz v profilu 🍊\n\nNapiš do komentářů, kam letíš ty 👇\n\n${dn.tags}`;
+    try { out.push(await makeNote(note, start + out.length, dir, cap, 'note-data')); } catch (e) { console.log('poznámka selhala', e.message); }
+  }
+  const tip = TIPS[DAYNO % TIPS.length];
+  const cap = `${tip.t}\n\nUlož si to na později 📌 a napiš do komentářů, co bys přidal ty 👇\n\nKaždý den nová poznámka. Zájezdy, které za svou cenu opravdu stojí, najdeš na webu, odkaz v profilu 🍊\n\n${tip.tags}`;
+  try { out.push(await makeNote(tip, start + out.length, dir, cap, 'note-tip')); } catch (e) { console.log('tip selhal', e.message); }
+  return out;
+}
+
+// ------------------------------------------------------------ hlavní běh
+const idx = await stateIndex();
+const keepFrom = pragueDay(new Date(Date.now() - (KEEP_DAYS - 1) * 864e5));
+idx.days = idx.days.filter((d) => d.day >= keepFrom && !(process.env.REELS_FORCE && d.day === TODAY));
+await rm(OUT, { recursive: true, force: true }); await mkdir(OUT, { recursive: true });
+for (const d of idx.days) if (existsSync(join(STATE, d.day))) await cp(join(STATE, d.day), join(OUT, d.day), { recursive: true });
+
+if (await need().then((x) => x || !!process.env.REELS_FORCE)) {
+  try {
+    const { picks, C } = await pickOffers();
+    const dir = join(OUT, TODAY); await mkdir(dir, { recursive: true });
+    await rm(WORK, { recursive: true, force: true });
+    const items = [];
+    for (const [i, p] of picks.entries()) {
+      try { items.push(await makeReel(p, i + 1, dir)); console.log('reel', i + 1, p.kind, p.o.map((o) => o.h.name).join(' vs ')); }
+      catch (e) { console.log('reel selhal', p.kind, e.message); }
+    }
+    items.unshift(...(await makeNotes(C, items.length + 1, dir)));
+    if (items.length) idx.days.unshift({ day: TODAY, gen: new Date().toISOString(), items });
+  } finally { if (browser) await browser.close(); await rm(WORK, { recursive: true, force: true }); }
+}
+idx.days.sort((a, b) => b.day.localeCompare(a.day));
+await writeFile(join(OUT, 'index.json'), JSON.stringify(idx, null, 1));
+console.log('reels:', idx.days.map((d) => `${d.day}×${d.items.length}`).join(', ') || 'žádné');

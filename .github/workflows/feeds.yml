@@ -7,7 +7,12 @@ on:
     - cron: '50 6 * * *'   # ranní poklady (cca 7:50 v zimě, 8:50 v létě)
   push:
     branches: [main]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      reels:
+        description: 'Vyrobit reels hned (i když dnešní už jsou)'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -33,17 +38,29 @@ jobs:
           TP_TOKEN: ${{ secrets.TP_TOKEN }}
       - run: node seo.mjs
         working-directory: feeds
+      - name: Reels (jednou denně ráno)
+        working-directory: feeds
+        env:
+          REELS_FORCE: ${{ github.event.inputs.reels == 'true' && '1' || '' }}
+        run: |
+          mkdir -p state && (git archive origin/site reels | tar -x -C state) 2>/dev/null || echo "zatím žádné reels"
+          if node reels.mjs --need; then
+            npm i --no-save playwright@1.63.0
+            npx playwright install --with-deps chromium
+          fi
+          node reels.mjs || echo "reels selhaly, web jede dál"
       - name: Sestavení webu
         run: |
           rm -rf dist && mkdir -p dist/_state
           cp -r web/. dist/
           cp -r feeds/out/web dist/data
           cp -r feeds/out/seo/. dist/
+          if [ -d feeds/out/reels ]; then cp -r feeds/out/reels dist/reels; fi
           rm -f dist/seo-report.txt && cp feeds/out/seo/seo-report.txt dist/_state/seo-report.txt
           cp feeds/state/prices.json dist/_state/prices.json
           cp feeds/out/report.txt dist/_state/report.txt
           V=$(date -u +%Y%m%d%H%M); for f in dist/*.html; do sed -i "s#app.js\"#app.js?v=$V\"#; s#app.css\"#app.css?v=$V\"#" "$f"; done
-          printf '/data/*\n  Cache-Control: public, max-age=300\n/_state/*\n  X-Robots-Tag: noindex\n' > dist/_headers
+          printf '/data/*\n  Cache-Control: public, max-age=300\n/_state/*\n  X-Robots-Tag: noindex\n/reels/*\n  X-Robots-Tag: noindex\n  Cache-Control: public, max-age=300\n' > dist/_headers
       - name: Nasazení do větve site
         run: |
           cd dist
