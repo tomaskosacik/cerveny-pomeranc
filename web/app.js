@@ -472,7 +472,7 @@ function linkOf(o){
 var saved; try{saved=JSON.parse(localStorage.getItem('cp_saved')||'[]')}catch(e){saved=[]}
 function isSaved(id){return saved.indexOf(id)>=0;}
 function syncSaved(){var el=$('tbSaved');if(el)el.textContent=saved.length;}
-function toggleSave(id){var i=saved.indexOf(id);if(i>=0)saved.splice(i,1);else saved.push(id);try{localStorage.setItem('cp_saved',JSON.stringify(saved))}catch(e){}syncSaved();toast(i>=0?'Odebráno z uložených':'Uloženo ♥');if(i<0&&!IS_APP&&IS_MOBILE&&!lsGet('cp_installed')){window.__instShown=1;setTimeout(function(){showInstall('save');},1200);}document.querySelectorAll('[data-save="'+id+'"]').forEach(function(b){b.setAttribute('aria-pressed',isSaved(id))});}
+function toggleSave(id){var i=saved.indexOf(id);if(i>=0)saved.splice(i,1);else{saved.push(id);var so=byId(id);if(so)cpEv('save',{x:so.d?so.d.ctry:'',v:so.ppp,o:(so.hotel&&so.hotel.gid)||so.okey||''});}try{localStorage.setItem('cp_saved',JSON.stringify(saved))}catch(e){}syncSaved();toast(i>=0?'Odebráno z uložených':'Uloženo ♥');if(i<0&&!IS_APP&&IS_MOBILE&&!lsGet('cp_installed')){window.__instShown=1;setTimeout(function(){showInstall('save');},1200);}document.querySelectorAll('[data-save="'+id+'"]').forEach(function(b){b.setAttribute('aria-pressed',isSaved(id))});}
 syncSaved();
 
 // ------------------------------------------------------------------ grafika
@@ -534,7 +534,7 @@ function kv(pairs){return '<div class="kv">'+pairs.map(function(p){return '<div>
 function openOffer(id,noHash){
   var o=byId(id); if(!o)return;
   detailNudge();
-  cpEv('detail',{k:o.type,x:o.d?o.d.ctry:'',v:o.ppp});
+  cpEv('detail',{k:o.type,x:o.d?o.d.ctry:'',v:o.ppp,o:(o.hotel&&o.hotel.gid)||o.okey||''});
   var pax=+(($('fPax')||{}).value||2), ad=pax>=3?2:pax, kids=Math.max(0,pax-2);
   var total=o.type==='hotel'?o.ppp*o.n:o.ppp*ad+(o.type==='flight'?o.ppp*kids:Math.round(o.ppp*.45)*kids);
   var paxTxt=o.type==='hotel'?nights(o.n)+' (pokoj)':ad+(ad===1?' dospělého':' dospělé')+(kids?' + '+kids+(kids===1?' dítě':' děti'):'');
@@ -572,8 +572,8 @@ function openOffer(id,noHash){
   if(!noHash){try{history.replaceState(null,'','#nabidka-'+o.id)}catch(e){}}
   if(!DEMO&&o.type==='package') enrich(o);
   if($('watchBtn')) $('watchBtn').addEventListener('click',function(){toggleWatch(o,this);});
-  $('dGo').addEventListener('click',function(){cpEv('click',{k:o.partner?PARTNER[o.partner]:'?',x:o.d?o.d.ctry:'',v:o.ppp,src:o.type});evFlush();});
-  $('shareBtn').addEventListener('click',function(){cpEv('share',{x:o.d?o.d.ctry:''});var u=location.href.split('#')[0]+'#nabidka-'+o.id;if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('Odkaz zkopírován')},function(){toast(u)});else toast(u);});
+  $('dGo').addEventListener('click',function(){cpEv('click',{k:o.partner?PARTNER[o.partner]:'?',x:o.d?o.d.ctry:'',v:o.ppp,src:o.type,o:(o.hotel&&o.hotel.gid)||o.okey||''});evFlush();});
+  $('shareBtn').addEventListener('click',function(){cpEv('share',{x:o.d?o.d.ctry:'',o:(o.hotel&&o.hotel.gid)||o.okey||''});var u=location.href.split('#')[0]+'#nabidka-'+o.id;if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){toast('Odkaz zkopírován')},function(){toast(u)});else toast(u);});
 }
 function enrich(o){
   detailFile(o.file).then(function(D){
@@ -611,7 +611,7 @@ setInterval(tick,1000); tick();
 // ------------------------------------------------------------------ globální kliky
 document.addEventListener('click',function(e){
   var s=e.target.closest('[data-save]');if(s){e.stopPropagation();toggleSave(+s.getAttribute('data-save'));return;}
-  var w=e.target.closest('[data-watch]');if(w){e.stopPropagation();e.preventDefault();var wo=byId(+w.getAttribute('data-watch'));if(wo){var tb=w;var fake={set textContent(v){tb.textContent=v.replace('🔔 Hlídat cenu','🔔 hlídat cenu').replace('✓ Hlídáš cenu','✓ hlídáš');tb.setAttribute('aria-pressed',/✓/.test(v));},get disabled(){return tb.disabled},set disabled(v){tb.disabled=v}};toggleWatch(wo,fake);cpEv('watch',{x:wo.d?wo.d.ctry:''});}return;}
+  var w=e.target.closest('[data-watch]');if(w){e.stopPropagation();e.preventDefault();var wo=byId(+w.getAttribute('data-watch'));if(wo){var tb=w;var fake={set textContent(v){tb.textContent=v.replace('🔔 Hlídat cenu','🔔 hlídat cenu').replace('✓ Hlídáš cenu','✓ hlídáš');tb.setAttribute('aria-pressed',/✓/.test(v));},get disabled(){return tb.disabled},set disabled(v){tb.disabled=v}};toggleWatch(wo,fake);cpEv('watch',{x:wo.d?wo.d.ctry:'',o:(wo.hotel&&wo.hotel.gid)||wo.okey||''});}return;}
   if(e.target.closest('[data-act]')) return;
   var o=e.target.closest('[data-open]');if(o)openOffer(o.getAttribute('data-open'));
 });

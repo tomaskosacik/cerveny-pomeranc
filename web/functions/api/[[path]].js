@@ -190,12 +190,15 @@ async function statsDb(env) {
     await env.STATS.batch([
       env.STATS.prepare('CREATE TABLE IF NOT EXISTS ev (ts INTEGER, day TEXT, uid TEXT, ev TEXT, app INTEGER, src TEXT, k TEXT, x TEXT, v INTEGER, ctry TEXT)'),
       env.STATS.prepare('CREATE INDEX IF NOT EXISTS ev_day ON ev(day, ev)'),
+      env.STATS.prepare('CREATE TABLE IF NOT EXISTS oi (day TEXT, uid TEXT, ev TEXT, o TEXT, x TEXT, v INTEGER)'),
+      env.STATS.prepare('CREATE INDEX IF NOT EXISTS oi_day ON oi(day)'),
     ]);
     STATS_READY = true;
   }
   return env.STATS;
 }
-const EVS = new Set(['view', 'detail', 'click', 'inst_show', 'inst_ok', 'push_on', 'app_first', 'search', 'share', 'watch', 'seen', 'stay', 'ab', 'lock_cta', 'unlock']);
+const OI_EVS = new Set(['detail', 'save', 'watch', 'share', 'click']);
+const EVS = new Set(['view', 'detail', 'click', 'inst_show', 'inst_ok', 'push_on', 'app_first', 'search', 'share', 'watch', 'seen', 'stay', 'ab', 'lock_cta', 'unlock', 'save']);
 const cut = (v, n) => (v == null ? null : String(v).slice(0, n));
 async function logEvents(env, req, body) {
   const db = await statsDb(env); if (!db) return;
@@ -208,6 +211,8 @@ async function logEvents(env, req, body) {
   if (!list.length) return;
   const st = db.prepare('INSERT INTO ev (ts,day,uid,ev,app,src,k,x,v,ctry) VALUES (?,?,?,?,?,?,?,?,?,?)');
   await db.batch(list.map((e) => st.bind(now, day, uid, e.ev, e.app ? 1 : 0, cut(e.src, 60), cut(e.k, 60), cut(e.x, 80), Number.isFinite(+e.v) ? Math.round(+e.v) : null, ctry)));
+  const oi = list.filter((e) => e.o && OI_EVS.has(e.ev));
+  if (oi.length) { const so = db.prepare('INSERT INTO oi (day,uid,ev,o,x,v) VALUES (?,?,?,?,?,?)'); await db.batch(oi.map((e) => so.bind(day, uid, e.ev, cut(e.o, 60), cut(e.x, 80), Number.isFinite(+e.v) ? Math.round(+e.v) : null))); }
 }
 async function prehled(env) {
   const db = await statsDb(env);
@@ -336,6 +341,12 @@ export async function onRequest(ctx) {
         const key = await env.PUSH.get('prehled:key');
         if (!key || req.headers.get('x-key') !== key) return J({ error: 'špatný klíč' }, 403);
         return J(await prehled(env));
+      }
+      case 'zajem': {
+        const db = await statsDb(env); if (!db) return J({ o: [] });
+        const d0 = new Date(Date.now() - 3 * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+        const r = await db.prepare("SELECT o, MAX(x) x, COUNT(DISTINCT CASE WHEN ev='detail' THEN uid END) det, COUNT(DISTINCT CASE WHEN ev='save' THEN uid END) sav, COUNT(DISTINCT CASE WHEN ev='watch' THEN uid END) wat, COUNT(DISTINCT CASE WHEN ev='share' THEN uid END) sha, COUNT(DISTINCT CASE WHEN ev='click' THEN uid END) cli FROM oi WHERE day >= ? GROUP BY o ORDER BY (det + 3*sav + 4*wat + 3*sha + 4*cli) DESC LIMIT 40").bind(d0).all();
+        return new Response(JSON.stringify({ od: d0, o: r.results }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } });
       }
       case 'stats': {
         const ck = new Request(new URL('/api/stats', req.url)), cache = caches.default;
