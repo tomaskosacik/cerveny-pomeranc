@@ -49,7 +49,7 @@ const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') ||
 const NB = ' ';
 const kc = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NB) + NB + 'Kč';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const AIR = { PRG: 'Prahy', OSR: 'Ostravy', BRQ: 'Brna', PED: 'Pardubic', KTW: 'Katovic', VIE: 'Vídně', BTS: 'Bratislavy' };
+const AIR = { PRG: 'Prahy', OSR: 'Ostravy', BRQ: 'Brna', PED: 'Pardubic', KTW: 'Katovic', VIE: 'Vídně', BTS: 'Bratislavy', BUD: 'Budapešti', KRK: 'Krakova', WAW: 'Varšavy', LEJ: 'Lipska', DRS: 'Drážďan', BER: 'Berlína', MUC: 'Mnichova', NUE: 'Norimberka' };
 const BOARD = { AI: 'all inclusive', UAI: 'ultra all inclusive', HB: 'polopenze', BB: 'snídaně', FB: 'plná penze', RO: 'bez stravy' };
 const SHORT_CTRY = { 'Spojené arabské emiráty': 'Emiráty', 'Dominikánská republika': 'Dominikána', 'Kapverdské ostrovy': 'Kapverdy', 'Kanárské ostrovy': 'Kanáry' };
 const TAG = (s) => '#' + norm(s).replace(/[^a-z0-9]/g, '');
