@@ -60,6 +60,30 @@ export const HINTS = [
   { c: 'Seychely', h: ['Žijí tu obří želvy.', 'Roste tu největší semeno na světě.', 'Mahé a Praslin.'] },
 ];
 
+// Názor dne – otázka, na kterou má odpověď každý. a/b = dvě možnosti, q = otázka.
+export const OPINIONS = [
+  { q: 'Lehátko zabrané ručníkem v 7 ráno.', a: 'Chytrost', b: 'Trapnost' },
+  { q: 'All inclusive, nebo polopenze?', a: 'All inclusive', b: 'Polopenze' },
+  { q: 'Egypt, nebo Turecko? Můžeš jen jedno.', a: 'Egypt', b: 'Turecko' },
+  { q: 'V letadle sedíš…', a: 'U okýnka', b: 'U uličky' },
+  { q: 'Kufr balíš…', a: 'Týden dopředu', b: 'Hodinu před odjezdem' },
+  { q: 'Hotel přímo u pláže, nebo o 5 000 levnější o kus dál?', a: 'U pláže', b: 'Levnější' },
+  { q: 'Jednou za rok velká dovolená, nebo třikrát malá?', a: 'Jedna velká', b: 'Tři malé' },
+  { q: 'Na dovolené vstáváš…', a: 'Na východ slunce', b: 'Na oběd' },
+  { q: 'Bufet, nebo à la carte?', a: 'Bufet', b: 'À la carte' },
+  { q: 'Dovolená s kamarády, nebo jen ve dvou?', a: 'S partou', b: 'Ve dvou' },
+  { q: 'Telefon na dovolené…', a: 'Pořád u sebe', b: 'Zamknout do trezoru' },
+  { q: 'Pláž, nebo výlety?', a: 'Ležet u moře', b: 'Pořád někam jezdit' },
+  { q: 'Letět v noci, nebo ráno?', a: 'V noci', b: 'Ráno' },
+  { q: 'Za výhled na moře si připlatíš?', a: 'Jasně', b: 'Zbytečnost' },
+  { q: 'Last minute, nebo first minute?', a: 'Na poslední chvíli', b: 'Mít jistotu' },
+  { q: 'Bazén, nebo moře?', a: 'Bazén', b: 'Moře' },
+  { q: 'Zima u moře, nebo léto u moře?', a: 'Útěk ze zimy', b: 'Klasika v létě' },
+  { q: 'Na dovolenou s dětmi, nebo bez?', a: 'S dětmi', b: 'Bez' },
+  { q: 'Spropitné na pokoj dáváš?', a: 'Každý den', b: 'Nikdy' },
+  { q: 'Fotky z dovolené dáváš na sítě…', a: 'Hned', b: 'Až doma' },
+];
+
 // Formáty, které se v knihovně točí – pro stránku s přehledem a pro popisky.
 export const FORMATS = {
   'note-tip': { name: 'Poznámka – tip', why: 'Lidi si ji ukládají a sdílejí. Buduje sledující.' },
@@ -74,4 +98,5 @@ export const FORMATS = {
   drop: { name: 'Zlevnilo', why: 'Konkrétní pokles ceny. Bral bys? ANO/NE.' },
   deal: { name: 'Poklad dne', why: 'Nejlepší poměr cena/výkon. Bral bys? ANO/NE.' },
   moreless: { name: 'Víc, nebo míň?', why: 'Hra s dvěma cenami. Komentáře VÍC/MÍŇ.' },
+  opinion: { name: 'Názor dne', why: 'Otázka, na kterou má odpověď každý. Nejvíc komentářů, lidi se přou mezi sebou.' },
 };

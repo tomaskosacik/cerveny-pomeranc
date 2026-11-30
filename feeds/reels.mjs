@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { TIPS, FLAG, NOTE_CSS, noteHtml } from './reel-notes.mjs';
-import { MYTHS, HINTS, FORMATS } from './reel-library.mjs';
+import { MYTHS, HINTS, FORMATS, OPINIONS } from './reel-library.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const DATA = process.env.REELS_DATA || join(HERE, 'out/web');
@@ -338,7 +338,11 @@ async function makeReel(item, n, dir) {
   const file = join(dir, `${n}.mp4`);
   concat(segs, file, cover);
   const dur = scenes.reduce((s, x) => s + x.dur, 0);
-  return { n, kind: item.kind, title, file: `${n}.mp4`, cover: `${n}.jpg`, dur: Math.round(dur), caption, gids: item.o.map((o) => o.h.gid), hotels: item.o.map((o) => `${o.h.name} (${o.h.ctry})`), price: item.o.map((o) => o.ppp) };
+  const o0 = item.o[0];
+  const pin = item.kind === 'guess' ? `Správná cena: ${kcs(o0.ppp)} na osobu 🎯 ${o0.h.name}, ${nights(o0.n)}, ${BOARD[o0.board] || ''}. Kdo byl nejblíž? 👀`
+    : item.kind === 'ab' ? `Já jsem tým ${item.o[0].ppp <= item.o[1].ppp ? 'A' : 'B'} 🙋 Oba hotely s odkazy najdeš na cervenypomeranc.cz. A ty, A, nebo B? 👇`
+    : `Odkaz na hotel najdeš na cervenypomeranc.cz (odkaz v profilu). Cenu hlídáme každé dvě hodiny 🍊 Bral bys? 👇`;
+  return { n, pin, kind: item.kind, title, file: `${n}.mp4`, cover: `${n}.jpg`, dur: Math.round(dur), caption, gids: item.o.map((o) => o.h.gid), hotels: item.o.map((o) => `${o.h.name} (${o.h.ctry})`), price: item.o.map((o) => o.ppp) };
 }
 
 // ------------------------------------------------------------ poznámky (statický obrázek jako reel)
@@ -375,11 +379,11 @@ async function makeNotes(C, start, dir) {
     const note = { t: dn.t, gids: dn.l.map((o) => o.h.gid), i: dn.l.map((o) => [FLAG[o.h.ctry] || '🌍', `<b>${esc(place(o.h))} ${String(o.h.stars).replace('.', ',')}★ – <u>${kc(o.ppp)}</u>.</b> ${dn.drop ? `Levněji o ${kc(o.drop)}. ` : ''}${nights(o.n)}, ${esc(BOARD[o.board] || 'strava dle nabídky')}, odlet ${dm(o.dep)}`]) };
     note.i[Math.min(2, note.i.length - 1)][1] += '!!!';
     const cap = `${dn.t}\n\n${dn.l.map(line).join('\n')}\n\nCeny na osobu včetně letenky, platí k dnešnímu ránu a hýbou se každý den. Hotely a odkazy najdeš na webu, odkaz v profilu 🍊\n\nNapiš do komentářů, kam letíš ty 👇\n\n${dn.tags}`;
-    try { out.push(await makeNote(note, start + out.length, dir, cap, 'note-data')); } catch (e) { console.log('poznámka selhala', e.message); }
+    try { const it = await makeNote(note, start + out.length, dir, cap, 'note-data'); it.pin = 'Všechny hotely z poznámky s odkazy najdeš na cervenypomeranc.cz 🍊 Který bys bral? 👇'; out.push(it); } catch (e) { console.log('poznámka selhala', e.message); }
   }
   const tip = TIPS[DAYNO % TIPS.length];
   const cap = `${tip.t}\n\nUlož si to na později 📌 a napiš do komentářů, co bys přidal ty 👇\n\nKaždý den nová poznámka. Zájezdy, které za svou cenu opravdu stojí, najdeš na webu, odkaz v profilu 🍊\n\n${tip.tags}`;
-  try { out.push(await makeNote(tip, start + out.length, dir, cap, 'note-tip')); } catch (e) { console.log('tip selhal', e.message); }
+  try { const it = await makeNote(tip, start + out.length, dir, cap, 'note-tip'); it.pin = 'Co bys přidal ty? Nejlepší tip z komentářů dáme do další poznámky 👇'; out.push(it); } catch (e) { console.log('tip selhal', e.message); }
   return out;
 }
 
@@ -421,7 +425,9 @@ async function makeMoreLess(C, used, n, dir, r) {
     { img: pb[1], dur: 3.6, blur: true, zoom: 'out', ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="verdict ${more ? 'no' : 'ok'}">${more ? 'VÍC' : 'MÍŇ'}</div><div class="pp" style="margin-top:30px">${kc(b.ppp)}</div><div class="sub">o ${kc(diff)} ${more ? 'dráž' : 'levněj'}. Trefil ses?</div></div>${brand()}`, P('c')), at: 0.05, fade: 0.15 }] },
   ];
   const cap = `Víc, nebo míň? 🤔 První hotel stojí ${kcs(a.ppp)}. A ten druhý? Napiš do komentářů VÍC, nebo MÍŇ, než to uvidíš 👇\n\n1) ${offerLine(a)}\n2) ${offerLine(b)}\nCeny na osobu včetně letenky.\n\n${FOOT}\n\n${TAG(a.h.ctry)} #dovolena #zajezd #hra #cestovani`;
-  return build(n, dir, 'moreless', 'Víc, nebo míň?', sc, cap, 1.0, [a.h.gid, b.h.gid]);
+  const it = await build(n, dir, 'moreless', 'Víc, nebo míň?', sc, cap, 1.0, [a.h.gid, b.h.gid]);
+  it.pin = `Správně: ${more ? 'VÍC' : 'MÍŇ'} 👉 ${b.h.name} stojí ${kcs(b.ppp)}, o ${kcs(diff)} ${more ? 'víc' : 'míň'}. Kdo to trefil? 👀`;
+  return it;
 }
 
 // Kde to je? (kvíz A/B/C)
@@ -442,7 +448,9 @@ async function makeWhere(C, used, n, dir, r) {
     { img: ph[2], dur: 3.8, zoom: 'in', ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="hint">Správně je ${right}</div><div class="big" style="font-size:150px">${FLAG[o.h.ctry] || ''} ${esc(nm(o.h.ctry))}</div><div class="sub">${esc(o.h.name)} ${stars(o.h.stars)}<br>${nights(o.n)} · ${esc(BOARD[o.board] || '')} · ${kc(o.ppp)}</div></div>${brand()}`, P('c')), at: 0.05, fade: 0.15 }] },
   ];
   const cap = `Hádej, kde to je 🌍 A) ${nm(opts[0])}, B) ${nm(opts[1])}, nebo C) ${nm(opts[2])}? Napiš písmenko do komentářů, odpověď je na konci videa 👇\n\n${FOOT}\n\n#hadej #kviz #dovolena #cestovani #zajezd`;
-  return build(n, dir, 'where', 'Kde to je?', sc, cap, 1.0, [o.h.gid]);
+  const it = await build(n, dir, 'where', 'Kde to je?', sc, cap, 1.0, [o.h.gid]);
+  it.pin = `Správně je ${right}) ${nm(o.h.ctry)} ${FLAG[o.h.ctry] || ''} Hotel ${o.h.name}, ${nights(o.n)} za ${kcs(o.ppp)}. Kdo to věděl hned? 👇`;
+  return it;
 }
 
 // Kam za X Kč / Výběr dne (pět tipů za sebou)
@@ -455,7 +463,9 @@ async function makeList(kind, hook, chip, list, ask, capHead, tags, n, dir) {
   for (const [i, o] of list.entries()) sc.push({ img: ph[i], dur: 2.2, zoom: i % 2 ? 'out' : 'in', ov: [{ png: await png(`<div class="num">${i + 1}/${list.length}</div><div class="gb"></div><div class="low"><span class="chip w">${FLAG[o.h.ctry] || ''} ${esc(place(o.h))}</span><div class="nm">${esc(o.h.name)}</div><div class="st">${stars(o.h.stars)}</div><div class="pp" style="font-size:120px;margin-top:14px">${kc(o.ppp)}</div><div class="ln" style="margin-top:8px">${nights(o.n)} · ${esc(BOARD[o.board] || '')} · odlet ${dm(o.dep)}</div></div>`, P('s' + i)), at: 0.05, fade: 0.2 }] });
   sc.push({ img: ph[0], dur: 3.0, blur: true, ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="hk">${ask}</div><div class="cmt">Napiš číslo 1–${list.length} ↓</div><div class="sub">Ulož si to, ať to máš 📌</div></div>${brand()}`, P('e')), at: 0.05 }] });
   const cap = `${capHead}\n\n${list.map((o, i) => `${i + 1}) ${offerLine(o)}`).join('\n')}\nCeny na osobu včetně letenky, platí k dnešnímu ránu.\n\nKterý bys vzal? Napiš číslo do komentářů 👇 A ulož si to, ať to máš 📌\n\n${FOOT}\n\n${tags}`;
-  return build(n, dir, kind, hook.replace(/<[^>]+>/g, '').replace(/ /g, ' '), sc, cap, 1.0, list.map((o) => o.h.gid));
+  const lit = await build(n, dir, kind, hook.replace(/<[^>]+>/g, '').replace(/ /g, ' '), sc, cap, 1.0, list.map((o) => o.h.gid));
+  lit.pin = 'Všech pět s odkazy a aktuální cenou najdeš na cervenypomeranc.cz 🍊 Pošli to tomu, s kým letíš 📩';
+  return lit;
 }
 async function makeBudget(C, used, n, dir) {
   const B = [10000, 15000, 20000, 30000][DAYNO % 4];
@@ -491,7 +501,9 @@ async function makeMyth(C, used, n, dir, r) {
     { img: ph[0], dur: 4.2, blur: true, ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="verdict ${m.v ? 'ok' : 'no'}">${m.v ? 'PRAVDA' : 'MÝTUS'}</div><div class="sub" style="font-size:52px">${esc(m.e)}</div></div>${brand()}`, P('c')), at: 0.05, fade: 0.15 }] },
   ];
   const cap = `Pravda, nebo mýtus? 🤔\n„${m.s}“\n\nNapiš do komentářů P, nebo M. Odpověď je na konci videa 👇\n\n${FOOT}\n\n#pravdanebomytus #cestovani #dovolena #zajimavosti`;
-  return build(n, dir, 'myth', 'Pravda, nebo mýtus?', sc, cap, 0.8, []);
+  const it = await build(n, dir, 'myth', 'Pravda, nebo mýtus?', sc, cap, 0.8, []);
+  it.pin = `${m.v ? 'PRAVDA ✅' : 'MÝTUS ❌'} ${m.e} Věděl jsi to? 👇`;
+  return it;
 }
 
 // Hádej zemi podle tří nápověd
@@ -513,7 +525,26 @@ async function makeHints(C, used, n, dir, r) {
     { img: ph[0], dur: 3.8, zoom: 'in', ov: [{ png: await png(`<div class="gt"></div><div class="gb"></div><div class="top"><div class="big" style="font-size:150px">${FLAG[x.c] || ''} ${esc(nm)}</div>${isThere ? `<div class="sub">Týden tady teď od <b>${kc(o.ppp)}</b> na osobu</div>` : ''}</div>${brand()}`, P('r')), at: 0.05, fade: 0.15 }] },
   ];
   const cap = `Hádej zemi 🌍 Kolikátá nápověda ti stačila? Napiš do komentářů 👇\n\n1) ${x.h[0]}\n2) ${x.h[1]}\n3) ${x.h[2]}\n${isThere ? `\nTýden tam teď seženeš od ${kcs(o.ppp)} na osobu (${o.h.name} ${stars(o.h.stars)}).\n` : ''}\n${FOOT}\n\n${TAG(x.c)} #hadej #kviz #dovolena #cestovani`;
-  return build(n, dir, 'hints', 'Hádej zemi', sc, cap, 0.8, isThere ? [o.h.gid] : []);
+  const it = await build(n, dir, 'hints', 'Hádej zemi', sc, cap, 0.8, isThere ? [o.h.gid] : []);
+  it.pin = `Je to ${nm} ${FLAG[x.c] || ''}${isThere ? ` Týden tam teď od ${kcs(o.ppp)} na osobu.` : ''} Kolikátá nápověda ti stačila? 👇`;
+  return it;
+}
+
+// Názor dne (anketa A/B v komentářích)
+async function makeOpinion(C, used, n, dir, r) {
+  const q = OPINIONS[DAYNO % OPINIONS.length];
+  const pool = C.filter((o) => o.value >= 1).sort((a, b) => b.value - a.value).slice(0, 40);
+  const a = pick(pool, r), b = pick(pool.filter((x) => x.h.ctry !== a.h.ctry), r) || pick(pool, r);
+  const { t, P } = tmp(n); await mkdir(t, { recursive: true });
+  const pa = await photos(a, t, 1), pb = await photos(b, t, 1);
+  const sc = [
+    { split: [pa[0], pb[0]], dur: 5.5, ov: [{ png: await png(`<div class="half"><div class="ab">A</div><div class="px" style="font-size:72px;background:rgba(0,0,0,.6);padding:14px 26px;border-radius:18px">${esc(q.a)}</div></div><div class="half b"><div class="ab">B</div><div class="px" style="font-size:72px;background:rgba(0,0,0,.6);padding:14px 26px;border-radius:18px">${esc(q.b)}</div></div><div class="split"></div><div class="mid" style="top:960px"><div class="hk" style="text-align:center;font-size:84px;background:#111;padding:26px 30px;border-radius:26px">${esc(q.q)}</div></div>`, P('a')), at: 0.1, fade: 0.2 }] },
+    { split: [pa[0], pb[0]], dur: 3.5, ov: [{ png: await png(`<div class="half"><div class="ab">A</div><div class="px" style="font-size:72px;background:rgba(0,0,0,.6);padding:14px 26px;border-radius:18px">${esc(q.a)}</div></div><div class="half b"><div class="ab">B</div><div class="px" style="font-size:72px;background:rgba(0,0,0,.6);padding:14px 26px;border-radius:18px">${esc(q.b)}</div></div><div class="split"></div><div class="mid" style="top:960px;text-align:center"><div class="cmt" style="margin:0;font-size:58px">Napiš A, nebo B ↓</div></div>`, P('b')), at: 0.05 }] },
+  ];
+  const cap = `${q.q} 🤔\nA) ${q.a}\nB) ${q.b}\n\nNapiš do komentářů A, nebo B. A pošli to tomu, kdo to má jinak než ty 😄\n\n${FOOT}\n\n#dovolena #cestovani #anketa #zajezd`;
+  const it = await build(n, dir, 'opinion', 'Názor dne', sc, cap, 1.0, []);
+  it.pin = `Já jsem tým ${r() < 0.5 ? 'A' : 'B'} 🙋 Napiš proč ty to máš jinak 👇`;
+  return it;
 }
 
 // Doporučené časy pro 10 příspěvků denně
@@ -545,7 +576,7 @@ if (await need().then((x) => x || !!process.env.REELS_FORCE)) {
       [DAYNO % 2 ? 'theme' : 'budget', (n) => (DAYNO % 2 ? makeTheme(C, used, n, dir) : makeBudget(C, used, n, dir))],
       ['hints', (n) => makeHints(C, used, n, dir, r)],
       ['drop', async (n) => P.drop && makeReel(P.drop, n, dir)],
-      ['moreless', (n) => makeMoreLess(C, used, n, dir, r)],
+      [DAYNO % 2 ? 'opinion' : 'moreless', (n) => (DAYNO % 2 ? makeOpinion(C, used, n, dir, r) : makeMoreLess(C, used, n, dir, r))],
     ];
     const items = [];
     for (const [i, [kind, fn]] of plan.entries()) {
@@ -559,6 +590,8 @@ if (await need().then((x) => x || !!process.env.REELS_FORCE)) {
           it.n = n; it.file = `${n}.mp4`; it.cover = `${n}.jpg`;
         }
         it.time = SLOTS[i]; it.why = (FORMATS[it.kind] || {}).why || '';
+        const SEND = { guess: 'Pošli to tomu, kdo pořád tvrdí, že dovolená je drahá 😄', ab: 'Pošli to tomu, s kým letíš, ať rozhodne 📩', where: 'Pošli to kámošovi, ať si tipne taky 📩', myth: 'Pošli to tomu, kdo tvrdí opak 😄', hints: 'Pošli to kámošovi, ať si tipne taky 📩', moreless: 'Pošli to tomu, kdo si myslí, že má odhad na ceny 😄', 'note-tip': 'Pošli to tomu, s kým letíš 📩', 'note-data': 'Pošli to tomu, kdo ti slíbil moře 😉' };
+        if (SEND[it.kind] && !it.caption.includes('Pošli to')) { const k = it.caption.indexOf('\n\n'); it.caption = k > 0 ? it.caption.slice(0, k) + '\n' + SEND[it.kind] + it.caption.slice(k) : it.caption + '\n\n' + SEND[it.kind]; }
         items.push(it); console.log('reel', n, kind, it.title);
       } catch (e) { console.log('reel selhal', kind, e.message); }
     }

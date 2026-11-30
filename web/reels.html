@@ -22,6 +22,7 @@ h2{font-size:17px;margin:22px 0 10px}h2 small{color:var(--mute);font-weight:500;
 .bt a,.bt .sv{background:var(--or);color:#fff}.bt button{background:var(--ink);color:var(--bg)}
 .empty{color:var(--mute)}
 .tm{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;font-size:12px;border-radius:8px;padding:3px 8px;margin-right:8px}
+.pin{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--ink2)}.pin p{margin:6px 0 8px;color:var(--ink);font-size:14px}.pin button{border:0;border-radius:10px;padding:9px 12px;font:700 13px system-ui,sans-serif;background:var(--ink);color:var(--bg);width:100%}
 .why{color:var(--mute);font-size:12.5px;margin-top:4px}
 </style></head><body><div class="w">
 <header><img src="/icon-192.png?v=2" alt=""><div><h1>Reels na dnes</h1><small id="gen">načítám…</small></div><a href="/prehled.html">Přehled</a></header>
@@ -29,7 +30,7 @@ h2{font-size:17px;margin:22px 0 10px}h2 small{color:var(--mute);font-weight:500;
 <div id="list"></div>
 </div>
 <script>
-var KIND={'note-data':'Poznámka s cenami','note-tip':'Poznámka – tip','guess':'Hádej cenu','ab':'A, nebo B?','drop':'Zlevnilo','deal':'Poklad dne','where':'Kde to je?','myth':'Pravda, nebo mýtus?','budget':'Kam za X Kč','theme':'Výběr dne','hints':'Hádej zemi','moreless':'Víc, nebo míň?'};
+var KIND={'note-data':'Poznámka s cenami','note-tip':'Poznámka – tip','guess':'Hádej cenu','ab':'A, nebo B?','drop':'Zlevnilo','deal':'Poklad dne','where':'Kde to je?','myth':'Pravda, nebo mýtus?','budget':'Kam za X Kč','theme':'Výběr dne','hints':'Hádej zemi','moreless':'Víc, nebo míň?','opinion':'Názor dne'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function dd(d){var p=d.split('-');return +p[2]+'. '+(+p[1])+'.'}
 fetch('/reels/index.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(I){
@@ -42,6 +43,7 @@ fetch('/reels/index.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;
       h+='<div class="c"><video src="'+base+it.file+'" poster="'+base+it.cover+'" controls playsinline preload="none"></video>'
         +'<div>'+(it.time&&di===0?'<span class="tm">'+esc(it.time)+'</span>':'')+'<span class="k">'+esc(KIND[it.kind]||it.kind)+'</span><b>'+esc(it.title)+'</b>'+(it.why?'<div class="why">'+esc(it.why)+'</div>':'')+'</div>'
         +'<textarea readonly>'+esc(it.caption)+'</textarea>'
+        +(it.pin?'<div class="pin"><b>📌 Tvůj první komentář</b> – napiš ho a připni.'+(/where|myth|hints|moreless|guess/.test(it.kind)?' U hry ho dej až po hodině, ať lidi nejdřív tipují.':'')+'<p>'+esc(it.pin)+'</p><button type="button" data-cpp>Kopírovat komentář</button></div>':'')
         +'<div class="bt"><button type="button" class="sv" data-sv="'+base+it.file+'" data-nm="pomeranc-'+d.day+'-'+it.n+'.mp4">Do Fotek</button><button type="button" data-cp>Kopírovat popisek</button></div></div>';});
     h+='</div>';});
   var L=document.getElementById('list');L.innerHTML=h;
@@ -59,6 +61,9 @@ fetch('/reels/index.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;
       }else{location.href=u;}
     });
   });
+  L.addEventListener('click',function(e){var b=e.target.closest('[data-cpp]');if(!b)return;var t=b.parentNode.querySelector('p').textContent;
+    function ok(){b.textContent='Zkopírováno ✓';setTimeout(function(){b.textContent='Kopírovat komentář'},1800)}
+    if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,ok);});
   L.addEventListener('click',function(e){var b=e.target.closest('[data-cp]');if(!b)return;var t=b.closest('.c').querySelector('textarea');
     function ok(){b.textContent='Zkopírováno ✓';setTimeout(function(){b.textContent='Kopírovat popisek'},1800)}
     if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,function(){t.select();document.execCommand('copy');ok()});else{t.select();document.execCommand('copy');ok()}});
