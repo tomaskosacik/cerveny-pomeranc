@@ -425,7 +425,7 @@ async function makeMoreLess(C, used, n, dir, r) {
 }
 
 // Kde to je? (kvíz A/B/C)
-const CONFUSE = { 'Egypt': ['Tunisko', 'Omán', 'Spojené arabské emiráty'], 'Turecko': ['Řecko', 'Kypr', 'Bulharsko'], 'Řecko': ['Kypr', 'Turecko', 'Itálie'], 'Kanárské ostrovy': ['Kapverdské ostrovy', 'Španělsko', 'Portugalsko'], 'Thajsko': ['Srí Lanka', 'Maledivy', 'Mauricius'], 'Dominikánská republika': ['Mexiko', 'Kuba', 'Mauricius'], 'Maledivy': ['Seychely', 'Mauricius', 'Zanzibar'], 'Spojené arabské emiráty': ['Omán', 'Egypt', 'Turecko'], 'Kypr': ['Řecko', 'Turecko', 'Malta'], 'Tunisko': ['Egypt', 'Turecko', 'Maroko'], 'Mexiko': ['Dominikánská republika', 'Kuba', 'Kapverdské ostrovy'], 'Zanzibar': ['Maledivy', 'Seychely', 'Mauricius'] };
+const CONFUSE = { 'Egypt': ['Tunisko', 'Omán', 'Spojené arabské emiráty'], 'Turecko': ['Řecko', 'Kypr', 'Bulharsko'], 'Řecko': ['Kypr', 'Turecko', 'Itálie'], 'Kanárské ostrovy': ['Kapverdské ostrovy', 'Řecko', 'Kypr'], 'Thajsko': ['Srí Lanka', 'Maledivy', 'Mauricius'], 'Dominikánská republika': ['Mexiko', 'Kuba', 'Mauricius'], 'Maledivy': ['Seychely', 'Mauricius', 'Zanzibar'], 'Spojené arabské emiráty': ['Omán', 'Egypt', 'Turecko'], 'Kypr': ['Řecko', 'Turecko', 'Malta'], 'Tunisko': ['Egypt', 'Turecko', 'Maroko'], 'Mexiko': ['Dominikánská republika', 'Kuba', 'Kapverdské ostrovy'], 'Zanzibar': ['Maledivy', 'Seychely', 'Mauricius'] };
 async function makeWhere(C, used, n, dir, r) {
   const o = pick(C.filter((x) => !used.has(x.h.gid) && CONFUSE[x.h.ctry] && x.value >= 1 && x.photos.length >= 3).sort((a, b) => b.value - a.value).slice(0, 25), r);
   if (!o) throw new Error('bez hotelu');
@@ -510,7 +510,7 @@ async function makeHints(C, used, n, dir, r) {
     { img: ph[0], dur: 2.8, blur: true, ov: [{ png: await png(hint(0), P('h0')), at: 0.05 }] },
     { img: ph[1], dur: 2.8, blur: true, ov: [{ png: await png(hint(1), P('h1')), at: 0.05 }] },
     { img: ph[1], dur: 2.8, blur: true, ov: [{ png: await png(hint(2), P('h2')), at: 0.05 }] },
-    { img: ph[0], dur: 3.8, zoom: 'in', ov: [{ png: await png(`<div class="gt"></div><div class="top"><div class="big" style="font-size:150px">${FLAG[x.c] || ''} ${esc(nm)}</div>${isThere ? `<div class="sub">Týden tady teď od <b>${kc(o.ppp)}</b> na osobu</div>` : ''}</div>${brand()}`, P('r')), at: 0.05, fade: 0.15 }] },
+    { img: ph[0], dur: 3.8, zoom: 'in', ov: [{ png: await png(`<div class="gt"></div><div class="gb"></div><div class="top"><div class="big" style="font-size:150px">${FLAG[x.c] || ''} ${esc(nm)}</div>${isThere ? `<div class="sub">Týden tady teď od <b>${kc(o.ppp)}</b> na osobu</div>` : ''}</div>${brand()}`, P('r')), at: 0.05, fade: 0.15 }] },
   ];
   const cap = `Hádej zemi 🌍 Kolikátá nápověda ti stačila? Napiš do komentářů 👇\n\n1) ${x.h[0]}\n2) ${x.h[1]}\n3) ${x.h[2]}\n${isThere ? `\nTýden tam teď seženeš od ${kcs(o.ppp)} na osobu (${o.h.name} ${stars(o.h.stars)}).\n` : ''}\n${FOOT}\n\n${TAG(x.c)} #hadej #kviz #dovolena #cestovani`;
   return build(n, dir, 'hints', 'Hádej zemi', sc, cap, 0.8, isThere ? [o.h.gid] : []);
