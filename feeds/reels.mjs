@@ -36,10 +36,12 @@ const TODAY = pragueDay();
 const readJson = async (p, def) => { try { return JSON.parse(await readFile(p, 'utf8')); } catch { return def; } };
 
 async function stateIndex() { return readJson(join(STATE, 'index.json'), { days: [] }); }
+// zvyš při změně formátů – dnešní sada se pak vyrobí znovu i bez ručního spuštění
+const REELS_VERSION = 3;
 async function need() {
   if (process.env.REELS_FORCE) return true;
   const idx = await stateIndex();
-  return pragueHour() >= 7 && !idx.days.some((d) => d.day === TODAY && d.items && d.items.length);
+  return pragueHour() >= 7 && !idx.days.some((d) => d.day === TODAY && d.items && d.items.length && d.v === REELS_VERSION);
 }
 
 if (process.argv.includes('--need')) process.exit((await need()) ? 0 : 1);
@@ -679,11 +681,12 @@ const SLOTS = ['7:30', '9:00', '10:30', '12:00', '13:30', '15:00', '16:30', '18:
 // ------------------------------------------------------------ hlavní běh
 const idx = await stateIndex();
 const keepFrom = pragueDay(new Date(Date.now() - (KEEP_DAYS - 1) * 864e5));
-idx.days = idx.days.filter((d) => d.day >= keepFrom && !(process.env.REELS_FORCE && d.day === TODAY));
+const REGEN = await need();
+idx.days = idx.days.filter((d) => d.day >= keepFrom && !(REGEN && d.day === TODAY));
 await rm(OUT, { recursive: true, force: true }); await mkdir(OUT, { recursive: true });
 for (const d of idx.days) if (existsSync(join(STATE, d.day))) await cp(join(STATE, d.day), join(OUT, d.day), { recursive: true });
 
-if (await need().then((x) => x || !!process.env.REELS_FORCE)) {
+if (REGEN) {
   try {
     const { picks, C, used } = await pickOffers();
     const dir = join(OUT, TODAY); await mkdir(dir, { recursive: true });
@@ -724,7 +727,7 @@ if (await need().then((x) => x || !!process.env.REELS_FORCE)) {
         items.push(it); console.log('reel', n, kind, it.title);
       } catch (e) { console.log('reel selhal', kind, e.message); }
     }
-    if (items.length) idx.days.unshift({ day: TODAY, gen: new Date().toISOString(), items });
+    if (items.length) idx.days.unshift({ day: TODAY, v: REELS_VERSION, gen: new Date().toISOString(), items });
   } finally { if (browser) await browser.close(); await rm(WORK, { recursive: true, force: true }); }
 }
 idx.days.sort((a, b) => b.day.localeCompare(a.day));
