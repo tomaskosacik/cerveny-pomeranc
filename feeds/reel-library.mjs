@@ -98,5 +98,8 @@ export const FORMATS = {
   drop: { name: 'Zlevnilo', why: 'Konkrétní pokles ceny. Bral bys? ANO/NE.' },
   deal: { name: 'Poklad dne', why: 'Nejlepší poměr cena/výkon. Bral bys? ANO/NE.' },
   moreless: { name: 'Víc, nebo míň?', why: 'Hra s dvěma cenami. Komentáře VÍC/MÍŇ.' },
+  poster: { name: 'Plakát dne', why: 'Hlasitá cena přes celou obrazovku, ikonky, blikající výzva. Nejvíc zhlédnutí.' },
+  'poster-drop': { name: 'Plakát – zlevnilo', why: 'Konkrétní pokles ceny jako plakát s razítkem.' },
+  pecky: { name: 'Pecky dne 1/6', why: 'Šest nabídek rychle za sebou, WOW nálepky. Komentáře s číslem.' },
   opinion: { name: 'Názor dne', why: 'Otázka, na kterou má odpověď každý. Nejvíc komentářů, lidi se přou mezi sebou.' },
 };

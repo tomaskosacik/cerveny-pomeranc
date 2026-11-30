@@ -188,6 +188,38 @@ body{font-family:Manrope,'Noto Color Emoji',sans-serif;color:#fff;position:relat
 .num{position:absolute;right:72px;top:210px;font:800 44px Manrope,sans-serif;background:rgba(0,0,0,.55);padding:12px 22px;border-radius:14px}
 .vs{position:absolute;left:50%;top:960px;transform:translate(-50%,-50%);width:200px;height:200px;border-radius:50%;background:#111;border:8px solid #fff;font:800 70px/184px 'Bricolage Grotesque','Noto Color Emoji',sans-serif;text-align:center}
 `;
+const ANIM_CSS = `
+@keyframes slam{0%{transform:scale(2.6) rotate(-6deg);opacity:0}55%{transform:scale(.92) rotate(1deg);opacity:1}75%{transform:scale(1.06)}100%{transform:scale(1) rotate(0)}}
+@keyframes pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes slideL{0%{transform:translateX(-120%)}70%{transform:translateX(4%)}100%{transform:translateX(0)}}
+@keyframes slideR{0%{transform:translateX(120%)}70%{transform:translateX(-4%)}100%{transform:translateX(0)}}
+@keyframes stamp{0%{transform:scale(3.2) rotate(-28deg);opacity:0}60%{transform:scale(.9) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.35}}
+@keyframes shake{0%,100%{transform:rotate(-8deg)}25%{transform:rotate(-4deg)}75%{transform:rotate(-12deg)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.A{animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.po{position:absolute;left:0;right:0;top:0;bottom:0}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.8))}
+.stp{position:absolute;left:60px;top:190px;background:#e5261b;color:#fff;font:800 50px/1 'Bricolage Grotesque',sans-serif;padding:18px 30px;border:6px solid #fff;border-radius:18px;letter-spacing:1px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform-origin:center}
+.dst{position:absolute;left:56px;right:40px;top:330px;font:800 170px/.92 'Bricolage Grotesque',sans-serif;letter-spacing:-5px;color:#fff;text-transform:uppercase;-webkit-text-stroke:4px #1a0f08;paint-order:stroke fill;text-shadow:0 8px 0 #f2621f,0 14px 30px rgba(0,0,0,.5)}
+.za{font:800 70px 'Bricolage Grotesque',sans-serif;color:#fff;-webkit-text-stroke:3px #1a0f08;paint-order:stroke fill;margin-right:18px;vertical-align:middle}
+.prc{position:absolute;left:50px;right:40px;top:560px;transform-origin:20% 50%}
+.prc b{display:inline-block;font:800 200px/.95 'Bricolage Grotesque',sans-serif;letter-spacing:-7px;color:#ffd23f;-webkit-text-stroke:6px #7a1408;paint-order:stroke fill;text-shadow:0 10px 0 #c81e1e,0 18px 40px rgba(0,0,0,.55);vertical-align:middle}
+.pp2{font:800 44px Manrope,sans-serif;color:#fff;margin:6px 0 0 8px;text-shadow:0 3px 12px rgba(0,0,0,.7)}
+.nts{position:absolute;right:56px;top:470px;background:#ffd23f;color:#1a0f08;font:800 54px/1 'Bricolage Grotesque',sans-serif;padding:22px 26px;border-radius:50%;width:210px;height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(10deg);border:6px solid #1a0f08}
+.nts small{font:800 32px Manrope,sans-serif}
+.ics{position:absolute;left:44px;right:44px;top:900px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.ic{background:#fff;color:#1a0f08;border-radius:26px;padding:24px 10px 20px;text-align:center;font:800 30px/1.15 Manrope,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);border-bottom:8px solid #f2621f}
+.ic .em{width:76px;height:76px;display:block;margin:0 auto 12px}
+.hn{position:absolute;left:56px;right:56px;top:1120px;font:800 52px/1.1 Manrope,sans-serif;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+.hn span{color:#ffd23f}
+.cta{position:absolute;left:44px;right:44px;top:1370px;background:#f2621f;color:#fff;font:800 54px/1.1 'Bricolage Grotesque',sans-serif;text-align:center;padding:28px 20px;border-radius:24px;border:6px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.cnt{position:absolute;right:56px;top:190px;background:#1a0f08;color:#fff;font:800 56px 'Bricolage Grotesque',sans-serif;padding:14px 28px;border-radius:18px;border:5px solid #fff}
+.boom{position:absolute;width:330px;height:330px;display:flex;align-items:center;justify-content:center;background:#ffd23f;color:#c81e1e;font:800 92px 'Bricolage Grotesque',sans-serif;clip-path:polygon(50% 0,61% 18%,82% 8%,78% 30%,100% 34%,84% 50%,100% 66%,78% 70%,82% 92%,61% 82%,50% 100%,39% 82%,18% 92%,22% 70%,0 66%,16% 50%,0 34%,22% 30%,18% 8%,39% 18%);transform:rotate(-12deg)}
+.bub{position:absolute;background:#fff;color:#1a0f08;font:800 58px/1.12 'Bricolage Grotesque',sans-serif;padding:28px 34px;border-radius:34px;border:6px solid #1a0f08;box-shadow:8px 8px 0 #1a0f08}
+.bub:after{content:"";position:absolute;left:70px;bottom:-40px;border:20px solid transparent;border-top:26px solid #1a0f08}
+`;
 let browser, ctx;
 const FONT_CSS = ['bricolage-grotesque/800.css', 'manrope/700.css', 'manrope/800.css', 'inter/400.css', 'inter/700.css', 'inter/800.css'];
 let EMAP;
@@ -204,7 +236,7 @@ function emojify(html) {
     return img ? `<img class="em" src="/em/${img}" alt="">` : m;
   });
 }
-async function png(html, file) {
+async function openPage(html, extraCss = '') {
   if (!browser) {
     const { chromium } = require('playwright'); browser = await chromium.launch();
     ctx = await browser.newContext({ viewport: { width: W, height: H } });
@@ -221,7 +253,7 @@ async function png(html, file) {
       return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: ctx.__html });
     });
   }
-  ctx.__html = `<!doctype html><html><head><meta charset="utf-8">${FONT_CSS.map((c) => `<link rel="stylesheet" href="/fs/${c}">`).join('')}<style>${CSS}${NOTE_CSS}.em{height:1.08em;width:1.08em;vertical-align:-0.17em;display:inline-block}</style></head><body>${emojify(html)}</body></html>`;
+  ctx.__html = `<!doctype html><html><head><meta charset="utf-8">${FONT_CSS.map((c) => `<link rel="stylesheet" href="/fs/${c}">`).join('')}<style>${CSS}${NOTE_CSS}${ANIM_CSS}${extraCss}.em{height:1.08em;width:1.08em;vertical-align:-0.17em;display:inline-block}</style></head><body>${emojify(html)}</body></html>`;
   const page = await ctx.newPage();
   await page.goto('https://r.local/p', { waitUntil: 'load' });
   await page.evaluate(async () => {
@@ -230,6 +262,10 @@ async function png(html, file) {
     await document.fonts.ready;
     await Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
   });
+  return page;
+}
+async function png(html, file) {
+  const page = await openPage(html);
   await page.evaluate(() => {
     const n = document.getElementById('note'); if (!n) return;
     const end = () => n.querySelector('.nf').getBoundingClientRect().bottom;
@@ -240,6 +276,20 @@ async function png(html, file) {
   await page.screenshot({ path: file, omitBackground: true });
   await page.close();
   return file;
+}
+
+// animace: HTML s CSS animacemi → sekvence průhledných PNG (snímek po snímku, deterministicky)
+async function frames(html, dur, dir) {
+  await mkdir(dir, { recursive: true });
+  const page = await openPage(html);
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
+  const N = Math.round(dur * FPS);
+  for (let i = 0; i < N; i++) {
+    await page.evaluate((ms) => document.getAnimations().forEach((a) => { a.currentTime = ms; }), (i * 1000) / FPS);
+    await page.screenshot({ path: join(dir, String(i).padStart(4, '0') + '.png'), omitBackground: true });
+  }
+  await page.close();
+  return dir;
 }
 
 // ------------------------------------------------------------ video
@@ -261,6 +311,11 @@ function renderScene(sc, file) {
   const base = sc.split ? 2 : 1;
   let last = 'bg0';
   (sc.ov || []).forEach((o, i) => {
+    if (o.seq) {
+      args.push('-framerate', String(FPS), '-i', join(o.seq, '%04d.png'));
+      f += `[${base + i}:v]format=rgba[o${i}];[${last}][o${i}]overlay=0:0:format=auto:eof_action=repeat[bg${i + 1}];`;
+      last = `bg${i + 1}`; return;
+    }
     args.push('-loop', '1', '-t', String(D), '-i', o.png);
     f += `[${base + i}:v]format=rgba,fade=t=in:st=${o.at || 0}:d=${o.fade ?? 0.3}:alpha=1[o${i}];[${last}][o${i}]overlay=0:0:format=auto[bg${i + 1}];`;
     last = `bg${i + 1}`;
@@ -547,6 +602,77 @@ async function makeOpinion(C, used, n, dir, r) {
   return it;
 }
 
+// ------------------------------------------------------------ hlasité formáty (plakát, pecky)
+const UP = (c) => (SHORT_CTRY[c] || c).toUpperCase();
+const dstSize = (t) => (t.length <= 7 ? 170 : t.length <= 10 ? 136 : t.length <= 13 ? 112 : 92);
+const BSHORT = { AI: 'All inclusive', UAI: 'Ultra all incl.', HB: 'Polopenze', BB: 'Snídaně', FB: 'Plná penze', RO: 'Bez stravy' };
+const range = (o) => { const d = new Date(o.dep + 'T12:00:00Z'), e = new Date(d.getTime() + o.n * 864e5); return d.getUTCMonth() === e.getUTCMonth() ? `${d.getUTCDate()}.–${e.getUTCDate()}. ${e.getUTCMonth() + 1}.` : `${d.getUTCDate()}. ${d.getUTCMonth() + 1}.–${e.getUTCDate()}. ${e.getUTCMonth() + 1}.`; };
+const priceHtml = (o, delay) => `<div class="prc A" style="animation:slam .55s ${delay}s both, pulse 1s ${delay + 1.1}s infinite"><div class="za" style="display:block;margin:0 0 -6px 10px">ZA</div><b>${Math.round(o.ppp).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NB)}<span style="font-size:110px;letter-spacing:-2px">${NB}Kč</span></b><div class="pp2">na osobu · letenka v ceně</div></div>`;
+
+async function makePoster(o, kind, n, dir) {
+  const { t, P } = tmp(n); await mkdir(t, { recursive: true });
+  const ph = await photos(o, t, 1);
+  const C0 = UP(o.h.ctry);
+  const stampTxt = kind === 'drop' ? `ZLEVNILO O ${kc(o.drop)}` : kind === 'lux' ? 'LUXUS VE SLEVĚ' : 'PECKA DNE 🔥';
+  const ics = [['✈️', `Letecky z ${AIR[o.air] || o.air}`], ['🍹', BSHORT[o.board] || 'Strava dle nabídky'], ['📅', range(o)], ['🏨', `Hotel ${Math.round(o.h.stars)}★`]];
+  const html = `<div class="vig A" style="animation:fadeIn .3s both"></div>
+    <div class="stp A" style="animation:stamp .45s .15s both, shake 1.4s 1.4s infinite">${esc(stampTxt)}</div>
+    <div class="dst A" style="font-size:${dstSize(C0)}px;animation:slideL .5s 0s both">${esc(C0)}</div>
+    ${priceHtml(o, 0.55)}
+    <div class="ics">${ics.map(([e, x], i) => `<div class="ic A" style="animation:pop .35s ${(1.25 + i * 0.18).toFixed(2)}s both">${e}${esc(x)}</div>`).join('')}</div>
+    <div class="hn A" style="animation:fadeIn .4s 2.0s both">${esc(o.h.name)} <span>${stars(Math.round(o.h.stars))}</span><br><small style="font-size:38px;opacity:.9">${esc(place(o.h))} · ${nights(o.n)}</small></div>
+    <div class="cta A" style="animation:pop .4s 2.3s both, blink 1s 2.9s infinite">👉 ODKAZ NA NABÍDKU V PROFILU</div>`;
+  const seq = await frames(html, 7.5, join(t, 'f'));
+  const sc = [{ img: ph[0], dur: 7.5, zoom: 'in', ov: [{ seq }] }];
+  const cap = `${SHORT_CTRY[o.h.ctry] || o.h.ctry} za ${kcs(o.ppp)} na osobu 🔥${kind === 'drop' ? ` Zlevnilo o ${kcs(o.drop)}!` : ''}\n\n🏨 ${o.h.name} ${stars(Math.round(o.h.stars))} · ${place(o.h)}\n✈️ letecky z ${AIR[o.air] || o.air} · 📅 ${range(o).replace(/ /g, ' ')} · ${nights(o.n)}\n🍹 ${BOARD[o.board] || 'strava dle nabídky'}\n\nNapiš BERU, jestli bys jel 👇 A pošli to tomu, s kým bys jel 📩\nOdkaz na nabídku najdeš na cervenypomeranc.cz (odkaz v profilu) 🍊\n\n${TAG(o.h.ctry)} #dovolena #lastminute #zajezd #levnadovolena`;
+  const it = await build(n, dir, kind === 'drop' ? 'poster-drop' : 'poster', kind === 'drop' ? 'Plakát – zlevnilo' : 'Plakát dne', sc, cap, 3.0, [o.h.gid]);
+  it.pin = `Nabídka s odkazem: cervenypomeranc.cz → ${o.h.name} 🍊 Cenu hlídáme každé dvě hodiny, kdyby se změnila, dáme vědět v příběhu.`;
+  return it;
+}
+
+function peckyList(C, used) {
+  const free = C.filter((o) => !used.has(o.h.gid) && o.n >= 5 && o.n <= 10);
+  const EXO = new Set(['Thajsko', 'Maledivy', 'Dominikánská republika', 'Mexiko', 'Zanzibar', 'Kapverdské ostrovy', 'Spojené arabské emiráty', 'Omán', 'Srí Lanka', 'Mauricius', 'Kuba', 'Seychely']);
+  const th = [
+    { t: 'U moře s all inclusive do 15 000', l: () => free.filter((o) => /AI/.test(o.board) && o.ppp <= 15000 && soonD(o, 90)).sort((a, b) => b.value - a.value) },
+    { t: 'Pět hvězd za cenu čtyř', l: () => free.filter((o) => o.h.stars >= 5 && o.ppp <= 35000 && soonD(o, 150)).sort((a, b) => a.ppp - b.ppp) },
+    { t: 'Odlet do týdne', l: () => free.filter((o) => soonD(o, 8)).sort((a, b) => b.value - a.value) },
+    { t: 'Exotika do 30 000', l: () => free.filter((o) => EXO.has(o.h.ctry) && o.ppp <= 30000 && soonD(o, 150)).sort((a, b) => a.ppp - b.ppp) },
+    { t: 'Hotely, které hosté milují', l: () => free.filter((o) => o.h.rating >= 9 && o.h.reviews >= 50).sort((a, b) => a.ppp - b.ppp) },
+  ];
+  for (let k = 0; k < th.length; k++) { const x = th[(DAYNO + k) % th.length]; const l = perCtry(x.l(), 6); if (l.length >= 5) { l.forEach((o) => used.add(o.h.gid)); return { t: x.t, l }; } }
+  return null;
+}
+async function makePecky(C, used, n, dir) {
+  const P0 = peckyList(C, used); if (!P0) throw new Error('málo pecek');
+  const { t, P } = tmp(n); await mkdir(t, { recursive: true });
+  const L = P0.l, N = L.length, ph = [];
+  for (const o of L) ph.push((await photos(o, t, 1))[0]);
+  const sc = [];
+  const intro = `<div class="vig"></div><div class="boom A" style="left:600px;top:230px;animation:pop .35s .1s both">WOW!</div>
+    <div class="bub A" style="left:60px;right:120px;top:640px;animation:slam .5s .35s both">To jsou dneska pecky! 🔥</div>
+    <div class="dst A" style="top:920px;font-size:96px;animation:slideL .45s .9s both">${esc(P0.t)}</div>`;
+  sc.push({ img: ph[0], dur: 2.2, blur: true, ov: [{ seq: await frames(intro, 2.2, join(t, 'fi')) }] });
+  const ST = ['WOW!', 'TOP!', 'OMG!', 'BOMBA!'];
+  for (const [i, o] of L.entries()) {
+    const C0 = UP(o.h.ctry);
+    const html = `<div class="vig"></div><div class="cnt A" style="animation:pop .3s 0s both">${i + 1}/${N}</div>
+      <div class="dst A" style="top:300px;font-size:${dstSize(C0)}px;animation:slideL .4s .05s both">${esc(C0)}</div>
+      ${priceHtml(o, 0.35)}
+      <div class="hn A" style="top:900px;animation:fadeIn .3s .8s both">${esc(o.h.name)} <span>${stars(Math.round(o.h.stars))}</span><br><small style="font-size:38px;opacity:.95">${nights(o.n)} · ${esc(BSHORT[o.board] || '')} · z ${AIR[o.air] || o.air} · ${range(o)}</small></div>
+      ${i % 2 ? `<div class="boom A" style="width:260px;height:260px;font-size:70px;right:40px;top:1130px;animation:pop .3s .9s both">${ST[(i >> 1) % ST.length]}</div>` : ''}`;
+    sc.push({ img: ph[i], dur: 2.1, zoom: i % 2 ? 'out' : 'in', ov: [{ seq: await frames(html, 2.1, join(t, 'f' + i)) }] });
+  }
+  const outro = `<div class="vig"></div><div class="bub A" style="left:60px;right:160px;top:420px;animation:slam .5s .1s both">Který bereš? 😍</div>
+    <div class="cta A" style="top:760px;animation:pop .4s .6s both, blink 1s 1.2s infinite">Napiš číslo 1–${N} 👇</div>
+    <div class="hn A" style="top:1000px;text-align:center;animation:fadeIn .4s 1s both">Všech ${N} s odkazem na<br><span>cervenypomeranc.cz</span></div>`;
+  sc.push({ img: ph[0], dur: 2.6, blur: true, ov: [{ seq: await frames(outro, 2.6, join(t, 'fo')) }] });
+  const cap = `To jsou dneska pecky! 🔥 ${P0.t}:\n\n${L.map((o, i) => `${i + 1}) ${FLAG[o.h.ctry] || ''} ${offerLine(o)}`).join('\n')}\nCeny na osobu včetně letenky.\n\nKterý bereš? Napiš číslo do komentářů 👇 A pošli to tomu, s kým letíš 📩\nVšechny s odkazem najdeš na cervenypomeranc.cz (odkaz v profilu) 🍊\n\n#lastminute #dovolena #zajezd #levnadovolena #cestovani`;
+  const it = await build(n, dir, 'pecky', 'Pecky dne', sc, cap, 3.0, L.map((o) => o.h.gid));
+  it.pin = `Všech ${N} s odkazem a aktuální cenou najdeš na cervenypomeranc.cz 🍊 Já bych bral číslo ${1 + (DAYNO % N)}. A ty? 👇`;
+  return it;
+}
+
 // Doporučené časy pro 10 příspěvků denně
 const SLOTS = ['7:30', '9:00', '10:30', '12:00', '13:30', '15:00', '16:30', '18:00', '19:30', '21:00'];
 
@@ -566,17 +692,20 @@ if (await need().then((x) => x || !!process.env.REELS_FORCE)) {
     const P = Object.fromEntries(picks.map((p) => [p.kind === 'deal' ? 'drop' : p.kind, p]));
     const notes = await makeNotes(C, 100, dir); // 100 = tip, 101 = ceny (dočasná čísla, níže přečíslujeme)
     const byKind = Object.fromEntries(notes.map((x) => [x.kind, x]));
+    const posterPick = C.filter((o) => !used.has(o.h.gid) && /AI/.test(o.board) && o.n >= 6 && o.n <= 9 && o.value >= 1.15 && soonD(o, 90)).sort((a, b) => b.value - a.value)[0];
+    if (posterPick) used.add(posterPick.h.gid);
+    const rot = DAYNO % 3;
     const plan = [
       ['note-tip', async () => byKind['note-tip']],
-      ['guess', async (n) => P.guess && makeReel(P.guess, n, dir)],
+      ['poster', (n) => (posterPick ? makePoster(posterPick, 'deal', n, dir) : null)],
       ['where', (n) => makeWhere(C, used, n, dir, r)],
       ['note-data', async () => byKind['note-data']],
       ['myth', (n) => makeMyth(C, used, n, dir, r)],
-      ['ab', async (n) => P.ab && makeReel(P.ab, n, dir)],
-      [DAYNO % 2 ? 'theme' : 'budget', (n) => (DAYNO % 2 ? makeTheme(C, used, n, dir) : makeBudget(C, used, n, dir))],
+      ['pecky', (n) => makePecky(C, used, n, dir)],
+      ['guess', async (n) => P.guess && makeReel(P.guess, n, dir)],
       ['hints', (n) => makeHints(C, used, n, dir, r)],
-      ['drop', async (n) => P.drop && makeReel(P.drop, n, dir)],
-      [DAYNO % 2 ? 'opinion' : 'moreless', (n) => (DAYNO % 2 ? makeOpinion(C, used, n, dir, r) : makeMoreLess(C, used, n, dir, r))],
+      ['poster-drop', async (n) => P.drop && makePoster(P.drop.o[0], P.drop.kind === 'drop' ? 'drop' : (P.drop.o[0].h.stars >= 5 ? 'lux' : 'deal'), n, dir)],
+      [['ab', 'opinion', 'moreless'][rot], (n) => (rot === 0 ? P.ab && makeReel(P.ab, n, dir) : rot === 1 ? makeOpinion(C, used, n, dir, r) : makeMoreLess(C, used, n, dir, r))],
     ];
     const items = [];
     for (const [i, [kind, fn]] of plan.entries()) {

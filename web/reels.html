@@ -30,7 +30,7 @@ h2{font-size:17px;margin:22px 0 10px}h2 small{color:var(--mute);font-weight:500;
 <div id="list"></div>
 </div>
 <script>
-var KIND={'note-data':'Poznámka s cenami','note-tip':'Poznámka – tip','guess':'Hádej cenu','ab':'A, nebo B?','drop':'Zlevnilo','deal':'Poklad dne','where':'Kde to je?','myth':'Pravda, nebo mýtus?','budget':'Kam za X Kč','theme':'Výběr dne','hints':'Hádej zemi','moreless':'Víc, nebo míň?','opinion':'Názor dne'};
+var KIND={'note-data':'Poznámka s cenami','note-tip':'Poznámka – tip','guess':'Hádej cenu','ab':'A, nebo B?','drop':'Zlevnilo','deal':'Poklad dne','where':'Kde to je?','myth':'Pravda, nebo mýtus?','budget':'Kam za X Kč','theme':'Výběr dne','hints':'Hádej zemi','moreless':'Víc, nebo míň?','opinion':'Názor dne','poster':'Plakát dne','poster-drop':'Plakát – zlevnilo','pecky':'Pecky dne'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function dd(d){var p=d.split('-');return +p[2]+'. '+(+p[1])+'.'}
 fetch('/reels/index.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(I){
