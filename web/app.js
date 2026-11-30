@@ -217,7 +217,7 @@ function destFor(country,locality,isl){
 }
 function fromData(J){
   DATA=J; var gen=new Date(J.gen);
-  var HS=J.h.map(function(h){return {gid:h[0],name:h[1],stars:h[2]||0,ctry:h[3],loc:h[4],rating:h[5]||null,reviews:h[6]||null,img:h[7],pt:h[8],isl:h[9],beach:null};});
+  var HS=J.h.map(function(h){return {gid:h[0],name:h[1],stars:Math.max(0,Math.min(5,h[2]||0)),ctry:h[3],loc:h[4],rating:h[5]||null,reviews:h[6]||null,img:h[7],pt:h[8],isl:h[9],beach:null};});
   J.o.forEach(function(r){
     var h=HS[r[0]], d=destFor(h.ctry,h.loc,h.isl), dep=new Date(r[2]+'T00:00:00'), n=r[3]||7;
     var hist=r[10]&&r[10].length>1?r[10]:[r[6]];

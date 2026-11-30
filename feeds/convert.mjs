@@ -108,7 +108,7 @@ function parseDovolena(src) {
     const key = 'dovolena:' + hid;
     addHotel(key, {
       key, partner: 'dovolena', pid: hid, feed: src.name,
-      name: txt(h.name), stars: num(h.category),
+      name: txt(h.name), stars: Math.max(0, Math.min(5, num(h.category) || 0)),
       country: txt(h.destination?.country), locality: txt(h.destination?.locality),
       lat: gps?.[0], lng: gps?.[1],
       image: txt(h.image), gallery: (h.gallery?.image ?? []).map(txt).filter(Boolean).slice(0, 8),
@@ -140,7 +140,7 @@ function parseInvia(src) {
     const key = 'invia:' + hid;
     addHotel(key, {
       key, partner: 'invia', pid: hid, feed: src.name,
-      name: txt(o.hotel), stars: num(hi.stars),
+      name: txt(o.hotel), stars: Math.max(0, Math.min(5, num(hi.stars) || 0)),
       country: txt(o.destination?.country), locality: txt(o.destination?.locality),
       lat: num(hi.coords?.lat), lng: num(hi.coords?.lng),
       image: txt(o.image), gallery: (o.photos?.photo ?? []).map(txt).filter(Boolean).slice(0, 8),

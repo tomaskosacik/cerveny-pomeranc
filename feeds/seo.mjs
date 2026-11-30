@@ -212,7 +212,7 @@ function offersHtml(p) {
     if (t.under >= 10) why.push(`o ${Math.min(t.under, 60)} % levnější než jiné ${Math.round(h.stars)}★ hotely tady`);
     if (h.rating >= 8.5) why.push(`hosté dávají ${String(h.rating).replace('.', ',')}/10`);
     return `<article class="off"><div class="on">${String(i + 1).padStart(2, '0')}</div><div class="ob">
-<h3>${esc(h.name)} <span class="st" aria-label="${Math.round(h.stars)} hvězdiček">${'★'.repeat(Math.round(h.stars))}</span>${h.rating ? ` <span class="rt">${String(h.rating).replace('.', ',')}</span>` : ''}</h3>
+<h3>${esc(h.name)} <span class="st" aria-label="${Math.max(0, Math.round(h.stars || 0))} hvězdiček">${'★'.repeat(Math.max(0, Math.round(h.stars || 0)))}</span>${h.rating ? ` <span class="rt">${String(h.rating).replace('.', ',')}</span>` : ''}</h3>
 <div class="ol">${esc(place)}</div>
 <div class="of">${esc((AIRPORTS[t.air] || {}).name || t.air)} · ${dfmt(t.dep)}–${dfmt(addDays(t.dep, t.n || 7))} · ${t.n || '?'} nocí · ${esc(BOARD[t.board] || 'strava dle nabídky')}</div>
 ${why.length ? `<div class="ow">✓ ${esc(why.join(' · '))}</div>` : ''}</div>
