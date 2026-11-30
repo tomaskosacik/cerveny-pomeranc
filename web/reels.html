@@ -21,13 +21,15 @@ h2{font-size:17px;margin:22px 0 10px}h2 small{color:var(--mute);font-weight:500;
 .bt{display:flex;gap:8px}.bt a,.bt button{flex:1;text-align:center;border:0;border-radius:12px;padding:12px 10px;font:700 14px system-ui,sans-serif;cursor:pointer;text-decoration:none}
 .bt a{background:var(--or);color:#fff}.bt button{background:var(--ink);color:var(--bg)}
 .empty{color:var(--mute)}
+.tm{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;font-size:12px;border-radius:8px;padding:3px 8px;margin-right:8px}
+.why{color:var(--mute);font-size:12.5px;margin-top:4px}
 </style></head><body><div class="w">
 <header><img src="/icon-192.png?v=2" alt=""><div><h1>Reels na dnes</h1><small id="gen">načítám…</small></div><a href="/prehled.html">Přehled</a></header>
-<p class="how">Každé ráno kolem 8:00 tu jsou nová videa z dnešních nabídek. <b>Uložit</b> otevře video – na iPhonu pak <b>Sdílet → Uložit video</b>. Popisek zkopíruješ jedním klepnutím. Hudbu přidej až v Instagramu (aktuální zvuk z knihovny má lepší dosah).</p>
+<p class="how">Každé ráno kolem 8:00 tu je 10 nových videí: hry, kvízy, zajímavosti a dnešní ceny. Černé číslo je doporučený čas zveřejnění, ať jdou rozprostřeně přes den. <b>Uložit</b> otevře video – na iPhonu pak <b>Sdílet → Uložit video</b>. Popisek zkopíruješ jedním klepnutím. Hudbu přidej až v Instagramu (aktuální zvuk z knihovny má lepší dosah).</p>
 <div id="list"></div>
 </div>
 <script>
-var KIND={'note-data':'Poznámka s cenami','note-tip':'Poznámka – tip','guess':'Hádej cenu','ab':'A, nebo B?','drop':'Zlevnilo','deal':'Poklad dne'};
+var KIND={'note-data':'Poznámka s cenami','note-tip':'Poznámka – tip','guess':'Hádej cenu','ab':'A, nebo B?','drop':'Zlevnilo','deal':'Poklad dne','where':'Kde to je?','myth':'Pravda, nebo mýtus?','budget':'Kam za X Kč','theme':'Výběr dne','hints':'Hádej zemi','moreless':'Víc, nebo míň?'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function dd(d){var p=d.split('-');return +p[2]+'. '+(+p[1])+'.'}
 fetch('/reels/index.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(I){
@@ -38,7 +40,7 @@ fetch('/reels/index.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;
     h+='<h2>'+(di===0?'Dnes':'Dříve')+'<small>'+dd(d.day)+' · '+d.items.length+' videí</small></h2><div class="g">';
     d.items.forEach(function(it){var base='/reels/'+d.day+'/';
       h+='<div class="c"><video src="'+base+it.file+'" poster="'+base+it.cover+'" controls playsinline preload="none"></video>'
-        +'<div><span class="k">'+esc(KIND[it.kind]||it.kind)+'</span><b>'+esc(it.title)+'</b></div>'
+        +'<div>'+(it.time&&di===0?'<span class="tm">'+esc(it.time)+'</span>':'')+'<span class="k">'+esc(KIND[it.kind]||it.kind)+'</span><b>'+esc(it.title)+'</b>'+(it.why?'<div class="why">'+esc(it.why)+'</div>':'')+'</div>'
         +'<textarea readonly>'+esc(it.caption)+'</textarea>'
         +'<div class="bt"><a href="'+base+it.file+'" download="pomeranc-'+d.day+'-'+it.n+'.mp4" target="_blank" rel="noopener">Uložit video</a><button type="button" data-cp>Kopírovat popisek</button></div></div>';});
     h+='</div>';});

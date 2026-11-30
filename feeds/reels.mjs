@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { TIPS, FLAG, NOTE_CSS, noteHtml } from './reel-notes.mjs';
+import { MYTHS, HINTS, FORMATS } from './reel-library.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const DATA = process.env.REELS_DATA || join(HERE, 'out/web');
@@ -121,7 +122,7 @@ async function pickOffers() {
   const d = C.filter((o) => free(o) && o.drop >= 1500 && o.dropPct >= 0.07).sort((a, b) => b.drop * (1 + b.dropPct) - a.drop * (1 + a.dropPct))[0]
     || C.filter((o) => free(o) && o.value >= 1.2).sort((a, b) => b.value - a.value)[0];
   if (d) out.push({ kind: d.drop >= 1500 ? 'drop' : 'deal', o: [take(d)] });
-  return { picks: out, C };
+  return { picks: out, C, used };
 }
 
 // ------------------------------------------------------------ fotky
@@ -180,6 +181,11 @@ body{font-family:Manrope,'Noto Color Emoji',sans-serif;color:#fff;position:relat
 .half.b{top:960px}.half.b .ab{top:auto;bottom:60px}
 .half .px{position:absolute;right:60px;top:70px;}.half.b .px{top:auto;bottom:70px;}.half .px{font:800 76px 'Bricolage Grotesque','Noto Color Emoji',sans-serif;text-shadow:0 4px 24px rgba(0,0,0,.6)}
 .split{position:absolute;left:0;right:0;top:960px;height:8px;margin-top:-4px;background:#fff}
+.opt{font:800 92px/1.25 'Bricolage Grotesque','Noto Color Emoji',sans-serif;margin-top:24px}.opt span{display:inline-block;min-width:96px;color:#ff8a3d}
+.verdict{font:800 190px/0.9 'Bricolage Grotesque',sans-serif;letter-spacing:-5px}.verdict.ok{color:#3ddc84}.verdict.no{color:#ff5a3c}
+.hint{font:800 40px Manrope,sans-serif;letter-spacing:4px;text-transform:uppercase;color:#ff8a3d;margin-bottom:18px}
+.hk.s{font-size:84px}
+.num{position:absolute;right:72px;top:210px;font:800 44px Manrope,sans-serif;background:rgba(0,0,0,.55);padding:12px 22px;border-radius:14px}
 .vs{position:absolute;left:50%;top:960px;transform:translate(-50%,-50%);width:200px;height:200px;border-radius:50%;background:#111;border:8px solid #fff;font:800 70px/184px 'Bricolage Grotesque','Noto Color Emoji',sans-serif;text-align:center}
 `;
 let browser, ctx;
@@ -377,6 +383,142 @@ async function makeNotes(C, start, dir) {
   return out;
 }
 
+// ------------------------------------------------------------ další formáty (knihovna)
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const pick = (arr, r) => arr[Math.floor(r() * arr.length)];
+const shuffle = (arr, r) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const kcs = (n) => kc(n).replace(/ /g, ' ');
+const soonD = (o, d) => (Date.parse(o.dep + 'T00:00:00Z') - Date.now()) / 864e5 <= d;
+const perCtry = (list, n) => { const seen = new Set(), r = []; for (const o of list) { if (seen.has(o.h.ctry)) continue; seen.add(o.h.ctry); r.push(o); if (r.length >= n) break; } return r; };
+const offerLine = (o) => `${o.h.name} ${stars(o.h.stars)} · ${place(o.h)} · ${nights(o.n)}, ${BOARD[o.board] || ''} · odlet ${dm(o.dep).replace(NB, ' ')} · ${kcs(o.ppp)}`;
+const FOOT = 'Zájezdy, které za svou cenu opravdu stojí, vybíráme každý den. Odkaz v profilu 🍊';
+
+async function build(n, dir, kind, title, scenes, caption, cover, gids) {
+  const t = join(WORK, `x${n}`); await mkdir(t, { recursive: true });
+  const segs = [];
+  for (let i = 0; i < scenes.length; i++) { const f = join(t, `s${i}.mp4`); renderScene(scenes[i], f); segs.push(f); }
+  const file = join(dir, `${n}.mp4`);
+  concat(segs, file, cover);
+  return { n, kind, title, file: `${n}.mp4`, cover: `${n}.jpg`, dur: Math.round(scenes.reduce((s, x) => s + x.dur, 0)), caption, gids: gids || [] };
+}
+const tmp = (n) => { const t = join(WORK, `x${n}`); return { t, P: (name) => join(t, name + '.png') }; };
+const countdown = async (P, img) => ({ img, dur: 1.2, blur: true, ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="big">3… 2… 1…</div></div>`, P('cd')), at: 0, fade: 0.1 }] });
+
+// Víc, nebo míň?
+async function makeMoreLess(C, used, n, dir, r) {
+  const pool = shuffle(C.filter((o) => !used.has(o.h.gid) && o.value >= 0.9 && o.n >= 6 && o.n <= 8), r);
+  let pair = null;
+  for (const a of pool) { const b = pool.find((x) => x !== a && x.h.ctry === a.h.ctry && Math.abs(x.ppp - a.ppp) / Math.min(x.ppp, a.ppp) > 0.18 && Math.abs(x.ppp - a.ppp) / Math.min(x.ppp, a.ppp) < 0.8); if (b) { pair = [a, b]; break; } }
+  if (!pair) throw new Error('bez dvojice');
+  const [a, b] = pair; used.add(a.h.gid); used.add(b.h.gid);
+  const { t, P } = tmp(n); await mkdir(t, { recursive: true });
+  const pa = await photos(a, t, 1), pb = await photos(b, t, 2);
+  const more = b.ppp > a.ppp, diff = Math.abs(b.ppp - a.ppp);
+  const sc = [
+    { img: pa[0], dur: 3.0, zoom: 'in', ov: [{ png: await png(`<div class="gt"></div><div class="top"><span class="chip">Víc, nebo míň?</span><div class="hk s">Tenhle stojí <em>${kc(a.ppp)}</em></div><div class="ln">${esc(a.h.name)} ${stars(a.h.stars)}<br>${esc(place(a.h))} · ${nights(a.n)} · ${esc(BOARD[a.board] || '')}</div></div>`, P('a')), at: 0.1 }] },
+    { img: pb[0], dur: 3.2, zoom: 'out', ov: [{ png: await png(`<div class="gt"></div><div class="top"><span class="chip">Víc, nebo míň?</span><div class="hk s">A tenhle?</div><div class="ln">${esc(b.h.name)} ${stars(b.h.stars)}<br>${esc(place(b.h))} · ${nights(b.n)} · ${esc(BOARD[b.board] || '')}</div><div class="cmt">Napiš VÍC, nebo MÍŇ ↓</div></div>`, P('b')), at: 0.1 }] },
+    await countdown(P, pb[1]),
+    { img: pb[1], dur: 3.6, blur: true, zoom: 'out', ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="verdict ${more ? 'no' : 'ok'}">${more ? 'VÍC' : 'MÍŇ'}</div><div class="pp" style="margin-top:30px">${kc(b.ppp)}</div><div class="sub">o ${kc(diff)} ${more ? 'dráž' : 'levněj'}. Trefil ses?</div></div>${brand()}`, P('c')), at: 0.05, fade: 0.15 }] },
+  ];
+  const cap = `Víc, nebo míň? 🤔 První hotel stojí ${kcs(a.ppp)}. A ten druhý? Napiš do komentářů VÍC, nebo MÍŇ, než to uvidíš 👇\n\n1) ${offerLine(a)}\n2) ${offerLine(b)}\nCeny na osobu včetně letenky.\n\n${FOOT}\n\n${TAG(a.h.ctry)} #dovolena #zajezd #hra #cestovani`;
+  return build(n, dir, 'moreless', 'Víc, nebo míň?', sc, cap, 1.0, [a.h.gid, b.h.gid]);
+}
+
+// Kde to je? (kvíz A/B/C)
+const CONFUSE = { 'Egypt': ['Tunisko', 'Omán', 'Spojené arabské emiráty'], 'Turecko': ['Řecko', 'Kypr', 'Bulharsko'], 'Řecko': ['Kypr', 'Turecko', 'Itálie'], 'Kanárské ostrovy': ['Kapverdské ostrovy', 'Španělsko', 'Portugalsko'], 'Thajsko': ['Srí Lanka', 'Maledivy', 'Mauricius'], 'Dominikánská republika': ['Mexiko', 'Kuba', 'Mauricius'], 'Maledivy': ['Seychely', 'Mauricius', 'Zanzibar'], 'Spojené arabské emiráty': ['Omán', 'Egypt', 'Turecko'], 'Kypr': ['Řecko', 'Turecko', 'Malta'], 'Tunisko': ['Egypt', 'Turecko', 'Maroko'], 'Mexiko': ['Dominikánská republika', 'Kuba', 'Kapverdské ostrovy'], 'Zanzibar': ['Maledivy', 'Seychely', 'Mauricius'] };
+async function makeWhere(C, used, n, dir, r) {
+  const o = pick(C.filter((x) => !used.has(x.h.gid) && CONFUSE[x.h.ctry] && x.value >= 1 && x.photos.length >= 3).sort((a, b) => b.value - a.value).slice(0, 25), r);
+  if (!o) throw new Error('bez hotelu');
+  used.add(o.h.gid);
+  const { t, P } = tmp(n); await mkdir(t, { recursive: true });
+  const ph = await photos(o, t, 3);
+  const opts = shuffle([o.h.ctry, ...shuffle(CONFUSE[o.h.ctry], r).slice(0, 2)], r);
+  const L = ['A', 'B', 'C'], right = L[opts.indexOf(o.h.ctry)];
+  const nm = (c) => SHORT_CTRY[c] || c;
+  const sc = [
+    { img: ph[0], dur: 2.6, zoom: 'in', ov: [{ png: await png(`<div class="gt"></div><div class="top"><span class="chip">Hádej, kde to je</span><div class="hk">Ve které zemi je tenhle hotel?</div></div>`, P('a')), at: 0.1 }] },
+    { img: ph[1], dur: 3.6, zoom: 'out', ov: [{ png: await png(`<div class="gb"></div><div class="low">${opts.map((c, i) => `<div class="opt"><span>${L[i]}</span>${FLAG[c] || ''} ${esc(nm(c))}</div>`).join('')}<div class="cmt">Napiš A, B, nebo C ↓</div></div>`, P('b')), at: 0.1 }] },
+    await countdown(P, ph[2]),
+    { img: ph[2], dur: 3.8, zoom: 'in', ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="hint">Správně je ${right}</div><div class="big" style="font-size:150px">${FLAG[o.h.ctry] || ''} ${esc(nm(o.h.ctry))}</div><div class="sub">${esc(o.h.name)} ${stars(o.h.stars)}<br>${nights(o.n)} · ${esc(BOARD[o.board] || '')} · ${kc(o.ppp)}</div></div>${brand()}`, P('c')), at: 0.05, fade: 0.15 }] },
+  ];
+  const cap = `Hádej, kde to je 🌍 A) ${nm(opts[0])}, B) ${nm(opts[1])}, nebo C) ${nm(opts[2])}? Napiš písmenko do komentářů, odpověď je na konci videa 👇\n\n${FOOT}\n\n#hadej #kviz #dovolena #cestovani #zajezd`;
+  return build(n, dir, 'where', 'Kde to je?', sc, cap, 1.0, [o.h.gid]);
+}
+
+// Kam za X Kč / Výběr dne (pět tipů za sebou)
+async function makeList(kind, hook, chip, list, ask, capHead, tags, n, dir) {
+  if (list.length < 4) throw new Error('málo nabídek');
+  const { t, P } = tmp(n); await mkdir(t, { recursive: true });
+  const ph = [];
+  for (const o of list) ph.push((await photos(o, t, 1))[0]);
+  const sc = [{ img: ph[0], dur: 2.4, zoom: 'in', blur: true, ov: [{ png: await png(`<div class="dim"></div><div class="mid"><span class="chip">${esc(chip)}</span><div class="hk">${hook}</div></div>`, P('h')), at: 0.05 }] }];
+  for (const [i, o] of list.entries()) sc.push({ img: ph[i], dur: 2.2, zoom: i % 2 ? 'out' : 'in', ov: [{ png: await png(`<div class="num">${i + 1}/${list.length}</div><div class="gb"></div><div class="low"><span class="chip w">${FLAG[o.h.ctry] || ''} ${esc(place(o.h))}</span><div class="nm">${esc(o.h.name)}</div><div class="st">${stars(o.h.stars)}</div><div class="pp" style="font-size:120px;margin-top:14px">${kc(o.ppp)}</div><div class="ln" style="margin-top:8px">${nights(o.n)} · ${esc(BOARD[o.board] || '')} · odlet ${dm(o.dep)}</div></div>`, P('s' + i)), at: 0.05, fade: 0.2 }] });
+  sc.push({ img: ph[0], dur: 3.0, blur: true, ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="hk">${ask}</div><div class="cmt">Napiš číslo 1–${list.length} ↓</div><div class="sub">Ulož si to, ať to máš 📌</div></div>${brand()}`, P('e')), at: 0.05 }] });
+  const cap = `${capHead}\n\n${list.map((o, i) => `${i + 1}) ${offerLine(o)}`).join('\n')}\nCeny na osobu včetně letenky, platí k dnešnímu ránu.\n\nKterý bys vzal? Napiš číslo do komentářů 👇 A ulož si to, ať to máš 📌\n\n${FOOT}\n\n${tags}`;
+  return build(n, dir, kind, hook.replace(/<[^>]+>/g, '').replace(/ /g, ' '), sc, cap, 1.0, list.map((o) => o.h.gid));
+}
+async function makeBudget(C, used, n, dir) {
+  const B = [10000, 15000, 20000, 30000][DAYNO % 4];
+  const list = perCtry(C.filter((o) => !used.has(o.h.gid) && o.ppp <= B && o.n >= 6 && o.n <= 8 && soonD(o, 120)).sort((a, b) => b.value - a.value), 5);
+  list.forEach((o) => used.add(o.h.gid));
+  return makeList('budget', `Kam k moři za <em>${kc(B)}</em>?`, 'Ulož si to', list, 'Kterou bys vzal?', `Kam k moři za ${kcs(B)}? 🌴 Pět tipů, které za tu cenu opravdu stojí:`, '#dovolena #levnadovolena #lastminute #zajezd #cestovani', n, dir);
+}
+async function makeTheme(C, used, n, dir) {
+  const free = C.filter((o) => !used.has(o.h.gid));
+  const themes = [
+    () => ({ hook: 'Odlet do <em>týdne</em>. Kam ještě stihneš?', chip: 'Last minute', l: perCtry(free.filter((o) => soonD(o, 8)).sort((a, b) => a.ppp - b.ppp), 5), head: 'Odlet do týdne ✈️ Kam to ještě stihneš a za kolik:', tags: '#lastminute #dovolena #zajezd #cestovani' }),
+    () => ({ hook: 'Pět hvězd za cenu <em>obyčejné</em> dovolené', chip: '5★ levně', l: perCtry(free.filter((o) => o.h.stars >= 5 && o.n >= 6 && o.n <= 8 && soonD(o, 150)).sort((a, b) => a.ppp - b.ppp), 5), head: 'Pět hvězd za cenu obyčejné dovolené 💎', tags: '#luxus #5hvezd #dovolena #zajezd' }),
+    () => ({ hook: 'Hotely, které hosté <em>milují</em>', chip: 'Hodnocení 9+', l: perCtry(free.filter((o) => o.h.rating >= 9 && o.h.reviews >= 50 && o.n >= 6 && o.n <= 8).sort((a, b) => a.ppp - b.ppp), 5), head: 'Hotely, které hosté milují ❤️ Hodnocení 9 a víc z desítek recenzí:', tags: '#hotel #dovolena #zajezd #cestovani' }),
+  ];
+  for (let k = 0; k < themes.length; k++) {
+    const th = themes[(DAYNO + k) % themes.length]();
+    if (th.l.length >= 4) { th.l.forEach((o) => used.add(o.h.gid)); return makeList('theme', th.hook, th.chip, th.l, 'Kterou bys vzal?', th.head, th.tags, n, dir); }
+  }
+  throw new Error('bez tématu');
+}
+
+// Pravda, nebo mýtus?
+async function makeMyth(C, used, n, dir, r) {
+  const m = MYTHS[DAYNO % MYTHS.length];
+  const bgPool = C.filter((o) => (m.c ? o.h.ctry === m.c : true) && o.value >= 1).sort((a, b) => b.value - a.value).slice(0, 20);
+  const o = pick(bgPool.length ? bgPool : C.slice(0, 20), r);
+  const { t, P } = tmp(n); await mkdir(t, { recursive: true });
+  const ph = await photos(o, t, 2);
+  const sc = [
+    { img: ph[0], dur: 3.6, zoom: 'in', ov: [{ png: await png(`<div class="dim"></div><div class="mid"><span class="chip">Pravda, nebo mýtus?</span><div class="hk s">„${esc(m.s)}“</div></div>`, P('a')), at: 0.1 }] },
+    { img: ph[1], dur: 2.4, zoom: 'out', ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="ln" style="font-size:52px">„${esc(m.s)}“</div><div class="cmt">Napiš P, nebo M ↓</div></div>`, P('b')), at: 0.05 }] },
+    await countdown(P, ph[1]),
+    { img: ph[0], dur: 4.2, blur: true, ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="verdict ${m.v ? 'ok' : 'no'}">${m.v ? 'PRAVDA' : 'MÝTUS'}</div><div class="sub" style="font-size:52px">${esc(m.e)}</div></div>${brand()}`, P('c')), at: 0.05, fade: 0.15 }] },
+  ];
+  const cap = `Pravda, nebo mýtus? 🤔\n„${m.s}“\n\nNapiš do komentářů P, nebo M. Odpověď je na konci videa 👇\n\n${FOOT}\n\n#pravdanebomytus #cestovani #dovolena #zajimavosti`;
+  return build(n, dir, 'myth', 'Pravda, nebo mýtus?', sc, cap, 0.8, []);
+}
+
+// Hádej zemi podle tří nápověd
+async function makeHints(C, used, n, dir, r) {
+  const list = HINTS.filter((x) => C.some((o) => o.h.ctry === x.c));
+  const x = (list.length ? list : HINTS)[DAYNO % (list.length || HINTS.length)];
+  const there = C.filter((o) => o.h.ctry === x.c && o.n >= 6 && o.n <= 8).sort((a, b) => a.ppp - b.ppp);
+  const o = there.find((q) => !used.has(q.h.gid)) || there[0] || pick(C.slice(0, 30), r);
+  if (o && o.h.ctry === x.c) used.add(o.h.gid);
+  const { t, P } = tmp(n); await mkdir(t, { recursive: true });
+  const ph = await photos(o, t, 2);
+  const hint = (i) => `<div class="dim"></div><div class="mid"><div class="hint">Nápověda ${i + 1}/3</div><div class="hk s">${esc(x.h[i])}</div>${i === 2 ? '<div class="cmt">Kolikátá ti stačila? ↓</div>' : ''}</div>`;
+  const nm = SHORT_CTRY[x.c] || x.c, isThere = o.h.ctry === x.c;
+  const sc = [
+    { img: ph[0], dur: 2.2, blur: true, ov: [{ png: await png(`<div class="dim"></div><div class="mid"><span class="chip">Hádej zemi</span><div class="hk">Poznáš ji na první nápovědu?</div></div>`, P('a')), at: 0.05 }] },
+    { img: ph[0], dur: 2.8, blur: true, ov: [{ png: await png(hint(0), P('h0')), at: 0.05 }] },
+    { img: ph[1], dur: 2.8, blur: true, ov: [{ png: await png(hint(1), P('h1')), at: 0.05 }] },
+    { img: ph[1], dur: 2.8, blur: true, ov: [{ png: await png(hint(2), P('h2')), at: 0.05 }] },
+    { img: ph[0], dur: 3.8, zoom: 'in', ov: [{ png: await png(`<div class="gt"></div><div class="top"><div class="big" style="font-size:150px">${FLAG[x.c] || ''} ${esc(nm)}</div>${isThere ? `<div class="sub">Týden tady teď od <b>${kc(o.ppp)}</b> na osobu</div>` : ''}</div>${brand()}`, P('r')), at: 0.05, fade: 0.15 }] },
+  ];
+  const cap = `Hádej zemi 🌍 Kolikátá nápověda ti stačila? Napiš do komentářů 👇\n\n1) ${x.h[0]}\n2) ${x.h[1]}\n3) ${x.h[2]}\n${isThere ? `\nTýden tam teď seženeš od ${kcs(o.ppp)} na osobu (${o.h.name} ${stars(o.h.stars)}).\n` : ''}\n${FOOT}\n\n${TAG(x.c)} #hadej #kviz #dovolena #cestovani`;
+  return build(n, dir, 'hints', 'Hádej zemi', sc, cap, 0.8, isThere ? [o.h.gid] : []);
+}
+
+// Doporučené časy pro 10 příspěvků denně
+const SLOTS = ['7:30', '9:00', '10:30', '12:00', '13:30', '15:00', '16:30', '18:00', '19:30', '21:00'];
+
 // ------------------------------------------------------------ hlavní běh
 const idx = await stateIndex();
 const keepFrom = pragueDay(new Date(Date.now() - (KEEP_DAYS - 1) * 864e5));
@@ -386,18 +528,44 @@ for (const d of idx.days) if (existsSync(join(STATE, d.day))) await cp(join(STAT
 
 if (await need().then((x) => x || !!process.env.REELS_FORCE)) {
   try {
-    const { picks, C } = await pickOffers();
+    const { picks, C, used } = await pickOffers();
     const dir = join(OUT, TODAY); await mkdir(dir, { recursive: true });
     await rm(WORK, { recursive: true, force: true });
+    const r = rng(DAYNO * 7919);
+    const P = Object.fromEntries(picks.map((p) => [p.kind === 'deal' ? 'drop' : p.kind, p]));
+    const notes = await makeNotes(C, 100, dir); // 100 = tip, 101 = ceny (dočasná čísla, níže přečíslujeme)
+    const byKind = Object.fromEntries(notes.map((x) => [x.kind, x]));
+    const plan = [
+      ['note-tip', async () => byKind['note-tip']],
+      ['guess', async (n) => P.guess && makeReel(P.guess, n, dir)],
+      ['where', (n) => makeWhere(C, used, n, dir, r)],
+      ['note-data', async () => byKind['note-data']],
+      ['myth', (n) => makeMyth(C, used, n, dir, r)],
+      ['ab', async (n) => P.ab && makeReel(P.ab, n, dir)],
+      [DAYNO % 2 ? 'theme' : 'budget', (n) => (DAYNO % 2 ? makeTheme(C, used, n, dir) : makeBudget(C, used, n, dir))],
+      ['hints', (n) => makeHints(C, used, n, dir, r)],
+      ['drop', async (n) => P.drop && makeReel(P.drop, n, dir)],
+      ['moreless', (n) => makeMoreLess(C, used, n, dir, r)],
+    ];
     const items = [];
-    for (const [i, p] of picks.entries()) {
-      try { items.push(await makeReel(p, i + 1, dir)); console.log('reel', i + 1, p.kind, p.o.map((o) => o.h.name).join(' vs ')); }
-      catch (e) { console.log('reel selhal', p.kind, e.message); }
+    for (const [i, [kind, fn]] of plan.entries()) {
+      const n = i + 1;
+      try {
+        const it = await fn(n);
+        if (!it) { console.log('reel přeskočen', kind); continue; }
+        if (it.n !== n) { // poznámka: přejmenovat soubory na pořadí dne
+          for (const ext of ['mp4', 'jpg']) await cp(join(dir, `${it.n}.${ext}`), join(dir, `${n}.${ext}`));
+          for (const ext of ['mp4', 'jpg']) await rm(join(dir, `${it.n}.${ext}`), { force: true });
+          it.n = n; it.file = `${n}.mp4`; it.cover = `${n}.jpg`;
+        }
+        it.time = SLOTS[i]; it.why = (FORMATS[it.kind] || {}).why || '';
+        items.push(it); console.log('reel', n, kind, it.title);
+      } catch (e) { console.log('reel selhal', kind, e.message); }
     }
-    items.unshift(...(await makeNotes(C, items.length + 1, dir)));
     if (items.length) idx.days.unshift({ day: TODAY, gen: new Date().toISOString(), items });
   } finally { if (browser) await browser.close(); await rm(WORK, { recursive: true, force: true }); }
 }
 idx.days.sort((a, b) => b.day.localeCompare(a.day));
+idx.formats = FORMATS;
 await writeFile(join(OUT, 'index.json'), JSON.stringify(idx, null, 1));
 console.log('reels:', idx.days.map((d) => `${d.day}×${d.items.length}`).join(', ') || 'žádné');
