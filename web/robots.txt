@@ -3,4 +3,6 @@ Allow: /
 Disallow: /prehled.html
 Disallow: /api/
 Disallow: /reels
+Disallow: /pecky
+Disallow: /studio
 Sitemap: https://cervenypomeranc.cz/sitemap.xml

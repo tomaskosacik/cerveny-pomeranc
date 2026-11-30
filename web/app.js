@@ -625,6 +625,7 @@ welcomeApp(); autoInstall();
 if(!DEMO) document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&DATA&&Date.now()>Date.parse(DATA.next)+10*60e3&&!$('drawer').classList.contains('on'))location.reload();});
 document.addEventListener('click',function(e){if(e.target.closest('[data-install]')){e.preventDefault();showInstall('manual');}});
 var mh=location.hash.match(/^#nabidka-(\d+)$/);if(mh)openOffer(mh[1],true);
+var vh=location.hash.match(/^#vyber-(.+)$/);if(vh){var VG=decodeURIComponent(vh[1]).split(','),VB={};ITEMS.forEach(function(o){var g=o.hotel&&o.hotel.gid;if(g&&VG.indexOf(g)>=0&&(!VB[g]||o.ppp<VB[g].ppp))VB[g]=o;});setTimeout(function(){window.__showFn&&window.__showFn(function(o){return o.hotel&&VB[o.hotel.gid]===o;},'🔥 Vybrané pecky');},300);}
 var hh=location.hash.match(/^#hotel-(.+)$/);if(hh){var hg=decodeURIComponent(hh[1]),cand=ITEMS.filter(function(o){return o.hotel&&o.hotel.gid===hg}).sort(function(a,b){return a.ppp-b.ppp})[0];if(cand)openOffer(cand.id);}
 
 function letenkovePoklady(){

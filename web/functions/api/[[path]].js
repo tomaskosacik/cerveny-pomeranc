@@ -281,6 +281,14 @@ export async function onRequest(ctx) {
   const { request: req, env } = ctx;
   const url = new URL(req.url);
   if (url.pathname === '/api/go') return goOut(env, req, url);
+  if (url.pathname === '/api/img') {
+    // obrázky hotelů přes naši doménu, aby šly sdílet a kreslit do plakátu (jen hostitelé z feedů)
+    let t; try { t = new URL(url.searchParams.get('u') || ''); } catch { t = null; }
+    if (!t || t.protocol !== 'https:' || !['image.dovolena.cz', 'dcontent.inviacdn.net'].includes(t.hostname)) return new Response('Neplatný obrázek', { status: 400 });
+    const r = await fetch(t.href, { cf: { cacheTtl: 86400, cacheEverything: true } });
+    if (!r.ok) return new Response('Obrázek nedostupný', { status: 502 });
+    return new Response(r.body, { headers: { 'Content-Type': r.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'Access-Control-Allow-Origin': '*', 'X-Robots-Tag': 'noindex' } });
+  }
   if (!env.PUSH) return J({ error: 'Push zatím není zapnutý (chybí KV PUSH).' }, 503);
   const path = url.pathname.replace(/^\/api\/?/, '');
   const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
