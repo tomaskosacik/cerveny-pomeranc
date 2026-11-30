@@ -26,6 +26,7 @@ const OUT = join(HERE, 'out/reels');
 const WORK = join(HERE, 'out/.reels-work');
 const KEEP_DAYS = 3;
 const W = 1080, H = 1920, FPS = 30;
+const FF = process.env.FFMPEG || 'ffmpeg';
 
 const pragueDay = (d = new Date()) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
 const pragueHour = () => +new Date().toLocaleString('en-GB', { timeZone: 'Europe/Prague', hour: '2-digit', hour12: false });
@@ -127,14 +128,14 @@ async function pickOffers() {
 async function getPhoto(url, file, i) {
   if (process.env.REELS_FAKE_IMG) {
     const c = ['0x1f6fa8', '0xf28a3c', '0x0fa3a3', '0x2c6f9e', '0xe98a3f', '0x167aa0'][i % 6];
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `gradients=s=1200x800:c0=${c}:c1=0xffe0b0:x0=0:y0=0:x1=1200:y1=800:d=1`, '-frames:v', '1', file]);
+    execFileSync(FF, ['-v', 'error', '-y', '-f', 'lavfi', '-i', `gradients=s=1200x800:c0=${c}:c1=0xffe0b0:x0=0:y0=0:x1=1200:y1=800:d=1`, '-frames:v', '1', file]);
     return file;
   }
   const r = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'Mozilla/5.0 CervenyPomeranc-reels' } });
   if (!r.ok) throw new Error('foto ' + r.status);
   const raw = file + '.raw';
   await writeFile(raw, Buffer.from(await r.arrayBuffer()));
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-frames:v', '1', '-q:v', '2', file]);
+  execFileSync(FF, ['-v', 'error', '-y', '-i', raw, '-frames:v', '1', '-q:v', '2', file]);
   const s = await stat(file); if (s.size < 15000) throw new Error('malá fotka');
   return file;
 }
@@ -260,13 +261,13 @@ function renderScene(sc, file) {
   });
   f += `[${last}]trim=duration=${D},setpts=PTS-STARTPTS,format=yuv420p[v]`;
   args.push('-filter_complex', f, '-map', '[v]', '-r', String(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', file);
-  execFileSync('ffmpeg', args, { stdio: ['ignore', 'inherit', 'inherit'] });
+  execFileSync(FF, args, { stdio: ['ignore', 'inherit', 'inherit'] });
 }
 function concat(files, out, cover) {
   const list = join(WORK, 'list-' + Date.now() + '.txt');
   require('node:fs').writeFileSync(list, files.map((f) => `file '${f}'`).join('\n'));
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '25', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', out]);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(cover), '-i', out, '-frames:v', '1', '-q:v', '3', out.replace(/\.mp4$/, '.jpg')]);
+  execFileSync(FF, ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '25', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', out]);
+  execFileSync(FF, ['-v', 'error', '-y', '-ss', String(cover), '-i', out, '-frames:v', '1', '-q:v', '3', out.replace(/\.mp4$/, '.jpg')]);
 }
 
 const brand = (line = 'Každý den nové poklady · odkaz v profilu') => `<div class="brand"><i></i><div>Červený pomeranč<small>${esc(line)}</small></div></div>`;
@@ -356,8 +357,8 @@ async function makeNote(note, n, dir, caption, kind) {
   const t = join(WORK, `n${n}`); await mkdir(t, { recursive: true });
   const img = await png(noteHtml(note), join(t, 'note.png'));
   const file = join(dir, `${n}.mp4`);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-loop', '1', '-framerate', String(FPS), '-t', '9', '-i', img, '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage', '-crf', '20', '-movflags', '+faststart', file]);
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', img, '-q:v', '2', join(dir, `${n}.jpg`)]);
+  execFileSync(FF, ['-v', 'error', '-y', '-loop', '1', '-framerate', String(FPS), '-t', '9', '-i', img, '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage', '-crf', '20', '-movflags', '+faststart', file]);
+  execFileSync(FF, ['-v', 'error', '-y', '-i', img, '-q:v', '2', join(dir, `${n}.jpg`)]);
   return { n, kind, title: note.t.replace(/\s*\p{Extended_Pictographic}.*$/u, ''), file: `${n}.mp4`, cover: `${n}.jpg`, dur: 9, caption, gids: note.gids || [] };
 }
 async function makeNotes(C, start, dir) {

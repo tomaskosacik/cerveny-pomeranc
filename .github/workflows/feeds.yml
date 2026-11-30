@@ -45,8 +45,9 @@ jobs:
         run: |
           mkdir -p state && (git archive origin/site reels | tar -x -C state) 2>/dev/null || echo "zatím žádné reels"
           if node reels.mjs --need; then
-            npm i --no-save playwright@1.63.0
+            npm i --no-save playwright@1.63.0 ffmpeg-static@5
             npx playwright install --with-deps chromium
+            export FFMPEG=$(node -p "require('ffmpeg-static')")
           fi
           node reels.mjs || echo "reels selhaly, web jede dál"
       - name: Sestavení webu
