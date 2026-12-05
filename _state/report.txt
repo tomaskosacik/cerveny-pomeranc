@@ -1,0 +1,73 @@
+dovolena/albanie: hotely 18, nové termíny 336
+dovolena/bulharsko: hotely 162, nové termíny 2813
+dovolena/cerna-hora: hotely 4, nové termíny 52
+dovolena/chorvatsko: hotely 0, nové termíny 0
+dovolena/dominikanska-republika: hotely 112, nové termíny 993
+dovolena/egypt: hotely 151, nové termíny 1553
+dovolena/eurovikendy: hotely 134, nové termíny 3291
+dovolena/indonesie: hotely 29, nové termíny 651
+dovolena/italie: hotely 148, nové termíny 2102
+dovolena/kapverdy: hotely 36, nové termíny 581
+dovolena/kuba: hotely 113, nové termíny 964
+dovolena/kypr: hotely 136, nové termíny 2584
+dovolena/maledivy: hotely 56, nové termíny 938
+dovolena/malta: hotely 0, nové termíny 0
+dovolena/maroko: hotely 0, nové termíny 0
+dovolena/mauricius: hotely 82, nové termíny 1797
+dovolena/mexiko: hotely 81, nové termíny 908
+dovolena/oman: hotely 35, nové termíny 610
+dovolena/portugalsko: hotely 34, nové termíny 621
+dovolena/recko: hotely 288, nové termíny 3895
+dovolena/sae: hotely 124, nové termíny 1995
+dovolena/seychely: hotely 45, nové termíny 804
+dovolena/spanelsko: hotely 147, nové termíny 2142
+dovolena/sri-lanka: hotely 25, nové termíny 416
+dovolena/thajsko: hotely 166, nové termíny 1587
+dovolena/tunisko: hotely 129, nové termíny 2066
+dovolena/turecko: hotely 111, nové termíny 1463
+dovolena/vse-pobytove: hotely 270, nové termíny 535
+dovolena/zanzibar: hotely 44, nové termíny 685
+invia/bomby: nabídky 150, nové 147
+invia/bulharsko: nabídky 150, nové 150
+invia/dominikanska-republika: nabídky 150, nové 149
+invia/egypt: nabídky 150, nové 150
+invia/italie: nabídky 150, nové 150
+invia/kanary: nabídky 150, nové 149
+invia/kapverdy: nabídky 150, nové 148
+invia/kypr: nabídky 150, nové 150
+invia/maledivy: nabídky 150, nové 150
+invia/mauricius: nabídky 150, nové 150
+invia/mexiko: nabídky 150, nové 149
+invia/nejprodavanejsi: nabídky 150, nové 115
+invia/recko: nabídky 150, nové 149
+invia/sae: nabídky 150, nové 150
+invia/spanelsko: nabídky 150, nové 150
+invia/thajsko: nabídky 150, nové 147
+invia/tunisko: nabídky 150, nové 150
+invia/turecko: nabídky 150, nové 148
+invia/zanzibar: nabídky 150, nové 150
+Web: 3578 hotelů, 11873 termínů ve výpisu, 41 souborů detailu
+
+Letenky: {"rows":1131}
+kiwi odkazy: https://tp.media/r?campaign_id=111&marker=808265&p=4136&trs=603430&u=
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky PRG: 1000 cen, 91 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky VIE: 1000 cen, 110 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky KTW: 397 cen, 89 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky BUD: 1000 cen, 99 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky BTS: 962 cen, 131 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky BRQ: 13 cen, 12 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky OSR: 10 cen, 6 destinací
+letenky PRG business: 26 cen, 16 destinací
+letenky VIE business: 70 cen, 33 destinací
+letenky BUD business: 20 cen, 16 destinací
+
+CELKEM hotely 3578 (Dovolená 2416, Invia 1580, u obou 418)
+Budoucí termíny 39183 (Dovolená 36382, Invia 2801)
+Země: Řecko 408, Itálie 333, Thajsko 265, Turecko 223, Španělsko 218, Egypt 215, Bulharsko 205, Spojené arabské emiráty 205, Kanárské ostrovy 171, Kypr 165, Tunisko 159, Dominikánská republika 129, Kuba 113, Maledivy 111, Mexiko 110, Mauricius 109, Zanzibar 72, Seychely 45, Portugalsko 44, Kapverdské ostrovy 38, Omán 35, Indonésie 29, Srí Lanka 25, Rakousko 23, Slovensko 21, Albánie 18, Francie 18, Velká Británie 16, Česká republika 10, Švédsko 7, Holandsko 7, Polsko 6, Irsko 5, Černá Hora 4, Monako 4, Norsko 3, Svět 3, Chorvatsko 2, Malta 2, Lotyšsko 1, Bali 1
