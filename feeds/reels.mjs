@@ -686,7 +686,7 @@ const SFX = {
   pop: "0.6*sin(2*PI*(900-700*t*8)*t)*exp(-30*t)",
 };
 const SFXLEN = { thud: 0.7, whoosh: 0.32, ding: 1.2, pop: 0.12 };
-function addSfx(file, events) {
+function addSfx(file, events, dur) {
   const args = ['-v', 'error', '-y', '-i', file];
   let f = '';
   events.forEach((e, i) => {
@@ -694,9 +694,9 @@ function addSfx(file, events) {
     const filt = e.k === 'whoosh' ? 'bandpass=f=1800:width_type=o:w=2,' : e.k === 'thud' ? 'lowpass=f=900,' : '';
     f += `[${i + 1}:a]${filt}volume=${e.v ?? 1},adelay=${Math.round(e.t * 1000)}|${Math.round(e.t * 1000)}[a${i}];`;
   });
-  f += events.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${events.length}:normalize=0,apad[a]`;
+  f += events.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${events.length}:normalize=0,apad=whole_dur=${dur},atrim=0:${dur}[a]`;
   const out = file.replace(/\.mp4$/, '.sfx.mp4');
-  args.push('-filter_complex', f, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', out);
+  args.push('-filter_complex', f, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-t', String(dur), '-movflags', '+faststart', out);
   execFileSync(FF, args);
   require('node:fs').renameSync(out, file);
 }
@@ -748,7 +748,7 @@ async function makeIntro(C, used, n, dir) {
   const ev = [{ k: 'whoosh', t: 0.1, v: 0.5 }, { k: 'thud', t: 0.45, v: 1.2 }, { k: 'pop', t: 0.65 }];
   L.forEach((_, i) => { const s0 = 1.5 + i * 2.2; ev.push({ k: 'whoosh', t: Math.max(0, s0 - 0.12), v: 0.7 }, { k: 'pop', t: s0 + 0.3, v: 0.8 }); });
   ev.push({ k: 'whoosh', t: 1.5 + N * 2.2 - 0.12, v: 0.7 }, { k: 'ding', t: 1.5 + N * 2.2 + 0.45, v: 1 });
-  addSfx(join(dir, `${n}.mp4`), ev);
+  addSfx(join(dir, `${n}.mp4`), ev, sc.reduce((x, y) => x + y.dur, 0));
   it.pin = `Všechny pecky s odkazem a aktuální cenou najdeš na cervenypomeranc.cz 🍊 Cenu hlídáme každé dvě hodiny.`;
   return it;
 }

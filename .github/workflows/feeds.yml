@@ -49,7 +49,7 @@ jobs:
             npx playwright install --with-deps chromium
             export FFMPEG=$(node -p "require('ffmpeg-static')")
           fi
-          node reels.mjs || echo "reels selhaly, web jede dál"
+          timeout 1500 node reels.mjs || echo "reels selhaly, web jede dál"
       - name: Sestavení webu
         run: |
           rm -rf dist && mkdir -p dist/_state
