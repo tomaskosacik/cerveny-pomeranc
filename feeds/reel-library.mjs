@@ -98,6 +98,8 @@ export const FORMATS = {
   drop: { name: 'Zlevnilo', why: 'Konkrétní pokles ceny. Bral bys? ANO/NE.' },
   deal: { name: 'Poklad dne', why: 'Nejlepší poměr cena/výkon. Bral bys? ANO/NE.' },
   moreless: { name: 'Víc, nebo míň?', why: 'Hra s dvěma cenami. Komentáře VÍC/MÍŇ.' },
+  intro: { name: 'Pomeranč – pecky se slevou', why: 'Pomeranč dopadne s bouchnutím, pak 4 nabídky s největší slevou a výzva ke kliknutí. Se zvukem.' },
+  lux: { name: 'Luxus ve slevě (obrázek)', why: 'Hutný statický obrázek: 5★ hotely, přeškrtnutá cena pro dva a nová. Do feedu jako fotka, do reels jako 9 s.' },
   poster: { name: 'Plakát dne', why: 'Hlasitá cena přes celou obrazovku, ikonky, blikající výzva. Nejvíc zhlédnutí.' },
   'poster-drop': { name: 'Plakát – zlevnilo', why: 'Konkrétní pokles ceny jako plakát s razítkem.' },
   pecky: { name: 'Pecky dne 1/6', why: 'Šest nabídek rychle za sebou, WOW nálepky. Komentáře s číslem.' },

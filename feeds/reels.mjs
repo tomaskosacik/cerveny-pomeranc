@@ -37,7 +37,7 @@ const readJson = async (p, def) => { try { return JSON.parse(await readFile(p, '
 
 async function stateIndex() { return readJson(join(STATE, 'index.json'), { days: [] }); }
 // zvyš při změně formátů – dnešní sada se pak vyrobí znovu i bez ručního spuštění
-const REELS_VERSION = 3;
+const REELS_VERSION = 4;
 async function need() {
   if (process.env.REELS_FORCE) return true;
   const idx = await stateIndex();
@@ -80,7 +80,7 @@ async function pickOffers() {
     if (photos.length < 3) continue;
     const hist = Array.isArray(r[10]) && r[10].length > 1 ? r[10] : [r[6]];
     const mx = Math.max(...hist);
-    const o = { h, photos, dep, n, air: r[4], board: r[5] || '', ppp: r[6], hist, drop: mx - r[6], dropPct: mx ? (mx - r[6]) / mx : 0, ppn: r[6] / n, okey: r[8] };
+    const o = { h, photos, dep, n, air: r[4], board: r[5] || '', ppp: r[6], disc: r[7] || 0, hist, drop: mx - r[6], dropPct: mx ? (mx - r[6]) / mx : 0, ppn: r[6] / n, okey: r[8] };
     const cur = best.get(h.gid);
     const pref = (x) => (x.n >= 6 && x.n <= 8 ? 0 : 1);
     if (!cur || pref(o) < pref(cur) || (pref(o) === pref(cur) && o.ppp < cur.ppp)) best.set(h.gid, o);
@@ -244,6 +244,9 @@ async function openPage(html, extraCss = '') {
     ctx = await browser.newContext({ viewport: { width: W, height: H } });
     await ctx.route('https://r.local/**', async (route) => {
       const u = new URL(route.request().url());
+      if (u.pathname.startsWith('/as/')) {
+        try { return route.fulfill({ status: 200, contentType: 'image/jpeg', body: await readFile(join(HERE, 'assets', u.pathname.slice(4))) }); } catch { return route.fulfill({ status: 404, body: '' }); }
+      }
       if (u.pathname.startsWith('/em/')) {
         try { return route.fulfill({ status: 200, contentType: 'image/png', body: await readFile(join(HERE, 'node_modules/emoji-datasource-google/img/google/64', u.pathname.slice(4))) }); } catch { return route.fulfill({ status: 404, body: '' }); }
       }
@@ -675,8 +678,129 @@ async function makePecky(C, used, n, dir) {
   return it;
 }
 
+// ------------------------------------------------------------ zvukové efekty (syntetizované, bez licencí)
+const SFX = {
+  thud: "0.95*sin(2*PI*(48+40*exp(-18*t))*t)*exp(-7*t)+0.45*(random(0)-0.5)*exp(-28*t)",
+  whoosh: "0.5*(random(0)*2-1)*pow(sin(PI*t/0.32),2)",
+  ding: "0.32*sin(2*PI*1318*t)*exp(-5*t)+0.2*sin(2*PI*1976*t)*exp(-7*t)+0.12*sin(2*PI*2637*t)*exp(-9*t)",
+  pop: "0.6*sin(2*PI*(900-700*t*8)*t)*exp(-30*t)",
+};
+const SFXLEN = { thud: 0.7, whoosh: 0.32, ding: 1.2, pop: 0.12 };
+function addSfx(file, events) {
+  const args = ['-v', 'error', '-y', '-i', file];
+  let f = '';
+  events.forEach((e, i) => {
+    args.push('-f', 'lavfi', '-i', `aevalsrc=exprs='${SFX[e.k]}':s=44100:d=${SFXLEN[e.k]}`);
+    const filt = e.k === 'whoosh' ? 'bandpass=f=1800:width_type=o:w=2,' : e.k === 'thud' ? 'lowpass=f=900,' : '';
+    f += `[${i + 1}:a]${filt}volume=${e.v ?? 1},adelay=${Math.round(e.t * 1000)}|${Math.round(e.t * 1000)}[a${i}];`;
+  });
+  f += events.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${events.length}:normalize=0,apad[a]`;
+  const out = file.replace(/\.mp4$/, '.sfx.mp4');
+  args.push('-filter_complex', f, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', out);
+  execFileSync(FF, args);
+  require('node:fs').renameSync(out, file);
+}
+
+// Pomeranč úvod: pomeranč dopadne (bouchnutí), pak nabídky s největší slevou, výzva
+async function makeIntro(C, used, n, dir) {
+  const L = perCtry(C.filter((o) => !used.has(o.h.gid) && o.n >= 5 && o.n <= 10 && soonD(o, 60) && (o.disc >= 10 || o.dropPct >= 0.06))
+    .sort((a, b) => (b.disc + b.dropPct * 100) - (a.disc + a.dropPct * 100)), 4);
+  if (L.length < 3) throw new Error('málo slev');
+  L.forEach((o) => used.add(o.h.gid));
+  const { t, P } = tmp(n); await mkdir(t, { recursive: true });
+  const ph = []; for (const o of L) ph.push((await photos(o, t, 1))[0]);
+  const black = join(t, 'black.png');
+  execFileSync(FF, ['-v', 'error', '-y', '-f', 'lavfi', '-i', `color=c=black:s=${W}x${H}`, '-frames:v', '1', black]);
+  const sc = [];
+  // 0–1.5 s: pomeranč padá, dopad v 0,45 s, záblesk, otřes, nápis
+  const intro = `<style>
+    @keyframes fall{0%{transform:translateY(-120%) scale(1.25)}100%{transform:translateY(0) scale(1.25)}}
+    @keyframes hit{0%{transform:scale(1.25) translate(0,0)}15%{transform:scale(1.32) translate(-14px,10px)}30%{transform:scale(1.28) translate(12px,-8px)}45%{transform:scale(1.3) translate(-8px,6px)}100%{transform:scale(1.2) translate(0,0)}}
+    @keyframes flash{0%{opacity:.85}100%{opacity:0}}
+  </style>
+  <div style="position:absolute;inset:0;background:#120b06;overflow:hidden">
+    <img src="/as/pomeranc.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:fall .45s cubic-bezier(.55,0,1,.45) both, hit .7s .45s ease-out both">
+    <div style="position:absolute;inset:0;background:#fff;opacity:0;animation:flash .35s .45s ease-out forwards"></div>
+    <div class="vig"></div>
+    <div class="stp A" style="top:220px;animation:stamp .4s .6s both">DNEŠNÍ PECKY 🔥</div>
+    <div class="dst A" style="top:1080px;font-size:132px;animation:slam .5s .75s both">K MOŘI SE JEDE <span style="color:#ffd23f">TEĎ</span></div>
+  </div>`;
+  sc.push({ img: black, dur: 1.5, ov: [{ seq: await frames(intro, 1.5, join(t, 'fi')) }] });
+  const N = L.length;
+  for (const [i, o] of L.entries()) {
+    const C0 = UP(o.h.ctry), off = o.disc >= 10 ? `−${Math.round(o.disc)} %` : `−${kc(o.drop)}`;
+    const html = `<div class="vig"></div><div class="cnt A" style="animation:pop .25s 0s both">${i + 1}/${N}</div>
+      <div class="stp A" style="animation:stamp .35s .05s both">SLEVA ${off}</div>
+      <div class="dst A" style="top:330px;font-size:${dstSize(C0)}px;animation:slideL .35s .05s both">${esc(C0)}</div>
+      ${priceHtml(o, 0.3)}
+      ${o.drop >= 1000 ? `<div class="pp2 A" style="position:absolute;left:58px;top:830px;font-size:46px;text-decoration:line-through;text-decoration-color:#ff5a3c;text-decoration-thickness:5px;opacity:.85;animation:fadeIn .3s .6s both">${kc(Math.max(...o.hist))}</div>` : ''}
+      <div class="hn A" style="top:920px;animation:fadeIn .3s .65s both">${esc(o.h.name)} <span>${stars(Math.round(o.h.stars))}</span><br><small style="font-size:38px;opacity:.95">${nights(o.n)} · ${esc(BSHORT[o.board] || '')} · z ${AIR[o.air] || o.air} · ${range(o)}</small></div>`;
+    sc.push({ img: ph[i], dur: 2.2, zoom: i % 2 ? 'out' : 'in', ov: [{ seq: await frames(html, 2.2, join(t, 'f' + i)) }] });
+  }
+  const outro = `<div class="vig"></div>
+    <div class="bub A" style="left:60px;right:120px;top:300px;animation:slam .45s .05s both">Ceny dneška. Zítra můžou být pryč. ⏰</div>
+    <div class="cta A" style="top:700px;font-size:60px;animation:pop .35s .45s both, blink .8s 1s infinite">👉 KLIKNI NA ODKAZ V PROFILU</div>
+    <div class="hn A" style="top:930px;text-align:center;animation:fadeIn .3s .7s both">Všechny pecky na<br><span>cervenypomeranc.cz</span><br><small style="font-size:40px">Ulož si to 📌 a pošli tomu, s kým jedeš</small></div>`;
+  sc.push({ img: ph[0], dur: 1.9, blur: true, ov: [{ seq: await frames(outro, 1.9, join(t, 'fo')) }] });
+  const cap = `K moři se dá jet TEĎ 🌴 Tohle jsou dnešní pecky s největší slevou:\n\n${L.map((o, i) => `${i + 1}) ${FLAG[o.h.ctry] || ''} ${offerLine(o)}${o.disc >= 10 ? ` (sleva ${Math.round(o.disc)} %)` : o.drop >= 1000 ? ` (zlevnilo o ${kcs(o.drop)})` : ''}`).join('\n')}\nCeny na osobu včetně letenky, platí k dnešku.\n\n👉 Klikni na odkaz v profilu, všechny najdeš na cervenypomeranc.cz 🍊\nKterou bereš? Napiš číslo 👇 A pošli to tomu, s kým jedeš 📩\n\n#dovolena #lastminute #zajezd #levnadovolena #more #cestovani`;
+  const it = await build(n, dir, 'intro', 'Pomeranč – pecky se slevou', sc, cap, 2.0, L.map((o) => o.h.gid));
+  // zvuky: dopad pomeranče, švihy mezi nabídkami, cinknutí u výzvy
+  const ev = [{ k: 'whoosh', t: 0.1, v: 0.5 }, { k: 'thud', t: 0.45, v: 1.2 }, { k: 'pop', t: 0.65 }];
+  L.forEach((_, i) => { const s0 = 1.5 + i * 2.2; ev.push({ k: 'whoosh', t: Math.max(0, s0 - 0.12), v: 0.7 }, { k: 'pop', t: s0 + 0.3, v: 0.8 }); });
+  ev.push({ k: 'whoosh', t: 1.5 + N * 2.2 - 0.12, v: 0.7 }, { k: 'ding', t: 1.5 + N * 2.2 + 0.45, v: 1 });
+  addSfx(join(dir, `${n}.mp4`), ev);
+  it.pin = `Všechny pecky s odkazem a aktuální cenou najdeš na cervenypomeranc.cz 🍊 Cenu hlídáme každé dvě hodiny.`;
+  return it;
+}
+
+// Luxus ve slevě – hutný statický obrázek 1080×1350 (+ verze na výšku pro reels/příběh)
+async function makeLux(C, used, n, dir) {
+  const two = (o) => o.ppp * 2, old2 = (o) => (o.ppp * 2) / (1 - o.disc / 100);
+  const pool = C.filter((o) => o.h.stars >= 5 && o.disc >= 20 && o.disc <= 50 && two(o) >= 60000 && soonD(o, 200)).sort((a, b) => (old2(b) - two(b)) - (old2(a) - two(a)));
+  const L = [], per = {};
+  for (const o of pool) { if (used.has(o.h.gid) || (per[o.h.ctry] || 0) >= 2) continue; per[o.h.ctry] = (per[o.h.ctry] || 0) + 1; L.push(o); if (L.length >= 4) break; }
+  if (L.length < 3) throw new Error('málo luxusu');
+  L.forEach((o) => used.add(o.h.gid));
+  const { t } = tmp(n); await mkdir(t, { recursive: true });
+  const thumbs = [];
+  for (const o of L) { const f = (await photos(o, t, 1))[0]; thumbs.push('data:image/jpeg;base64,' + (await readFile(f)).toString('base64')); }
+  const k = (v) => Math.round(v / 1000) * 1000;
+  const rows = L.map((o, i) => `<div style="display:flex;gap:22px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(212,175,55,.35);border-radius:22px;padding:18px;margin-bottom:20px">
+      <div style="flex:none;width:210px;height:170px;border-radius:14px;background:url(${thumbs[i]}) center/cover"></div>
+      <div style="flex:1;min-width:0">
+        <div style="font:800 30px Manrope,sans-serif;color:#d4af37;letter-spacing:1px">${FLAG[o.h.ctry] || ''} ${esc(place(o.h)).toUpperCase()}</div>
+        <div style="font:800 34px/1.15 Manrope,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.h.name)} <span style="color:#d4af37">★★★★★</span></div>
+        <div style="font:700 26px Manrope,sans-serif;color:rgba(255,255,255,.7);margin-top:2px">${nights(o.n)} · ${esc(BSHORT[o.board] || '')} · ${range(o)}</div>
+        <div style="display:flex;align-items:baseline;gap:16px;margin-top:6px">
+          <span style="font:700 32px Manrope,sans-serif;color:rgba(255,255,255,.55);text-decoration:line-through;text-decoration-color:#e5261b;text-decoration-thickness:4px">${kc(k(old2(o)))}</span>
+          <span style="font:800 52px 'Bricolage Grotesque',sans-serif;color:#fff">${kc(two(o))}</span>
+        </div>
+      </div>
+      <div style="flex:none;width:118px;height:118px;border-radius:50%;background:#e5261b;color:#fff;display:flex;align-items:center;justify-content:center;font:800 38px 'Bricolage Grotesque',sans-serif;transform:rotate(-10deg);border:4px solid #fff">−${Math.round(o.disc)}%</div>
+    </div>`).join('');
+  const html = `<div style="position:absolute;left:0;top:0;width:1080px;height:1350px;background:radial-gradient(ellipse at 50% 0,#2a2114,#0b0906 60%);padding:56px 48px 40px;font-family:Manrope,sans-serif">
+    <div style="font:800 30px Manrope,sans-serif;letter-spacing:8px;color:#d4af37">💎 LUXUS VE SLEVĚ</div>
+    <div style="font:800 96px/.95 'Bricolage Grotesque',sans-serif;color:#fff;letter-spacing:-3px;margin:10px 0 8px">Pět hvězd <span style="color:#d4af37">až −${Math.round(Math.max(...L.map((o) => o.disc)))} %</span></div>
+    <div style="font:700 30px Manrope,sans-serif;color:rgba(255,255,255,.75);margin-bottom:26px">Ceny pro dva včetně letenky. Dnešní slevy cestovek.</div>
+    ${rows}
+    <div style="position:absolute;left:48px;right:48px;bottom:36px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(212,175,55,.4);padding-top:20px">
+      <div style="font:800 34px Manrope,sans-serif;color:#fff">👉 Všechny na <span style="color:#d4af37">cervenypomeranc.cz</span></div>
+      <div style="font:800 28px Manrope,sans-serif;color:#0b0906;background:#d4af37;padding:12px 20px;border-radius:12px">Odkaz v profilu</div>
+    </div></div>`;
+  const page = await openPage(html);
+  await page.setViewportSize({ width: 1080, height: 1350 });
+  const img = join(dir, `${n}.jpg`);
+  const pngf = join(t, 'lux.png');
+  await page.screenshot({ path: pngf }); await page.close();
+  execFileSync(FF, ['-v', 'error', '-y', '-i', pngf, '-q:v', '2', img]);
+  // verze na výšku: obrázek uprostřed na rozmazaném pozadí, 9 s
+  execFileSync(FF, ['-v', 'error', '-y', '-loop', '1', '-framerate', String(FPS), '-t', '9', '-i', pngf, '-filter_complex', `[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=30:2,eq=brightness=-0.25[bg];[0:v]scale=${W}:-2[fg];[bg][fg]overlay=0:(H-h)/2,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage', '-crf', '20', '-movflags', '+faststart', join(dir, `${n}.mp4`)]);
+  const cap = `💎 Luxus ve slevě: pět hvězd až o ${Math.round(Math.max(...L.map((o) => o.disc)))} % levněji\n\n${L.map((o) => `${FLAG[o.h.ctry] || ''} ${o.h.name} ★★★★★ · ${place(o.h)} · ${nights(o.n)}, ${BOARD[o.board] || ''}\n   ${kcs(k(old2(o)))} ➜ ${kcs(two(o))} pro dva (sleva ${Math.round(o.disc)} %)`).join('\n')}\n\nCeny pro dva včetně letenky, platí k dnešku.\nKterý bys bral? 👇 Ulož si to 📌\nVšechny najdeš na cervenypomeranc.cz (odkaz v profilu) 🍊\n\n#luxus #dovolena #5hvezd #zajezd #cestovani`;
+  return { n, kind: 'lux', title: 'Luxus ve slevě (obrázek)', file: `${n}.mp4`, cover: `${n}.jpg`, dur: 9, caption: cap, gids: L.map((o) => o.h.gid), pin: 'Všechny luxusní hotely s odkazem najdeš na cervenypomeranc.cz 💎 Ceny hlídáme každé dvě hodiny.' };
+}
+
 // Doporučené časy pro 10 příspěvků denně
-const SLOTS = ['7:30', '9:00', '10:30', '12:00', '13:30', '15:00', '16:30', '18:00', '19:30', '21:00'];
+const SLOTS = ['7:30', '9:00', '10:30', '12:00', '13:30', '15:00', '16:30', '18:00', '19:30', '21:00', '20:15'];
 
 // ------------------------------------------------------------ hlavní běh
 const idx = await stateIndex();
@@ -700,7 +824,7 @@ if (REGEN) {
     const rot = DAYNO % 3;
     const plan = [
       ['note-tip', async () => byKind['note-tip']],
-      ['poster', (n) => (posterPick ? makePoster(posterPick, 'deal', n, dir) : null)],
+      ['intro', (n) => makeIntro(C, used, n, dir)],
       ['where', (n) => makeWhere(C, used, n, dir, r)],
       ['note-data', async () => byKind['note-data']],
       ['myth', (n) => makeMyth(C, used, n, dir, r)],
@@ -709,6 +833,7 @@ if (REGEN) {
       ['hints', (n) => makeHints(C, used, n, dir, r)],
       ['poster-drop', async (n) => P.drop && makePoster(P.drop.o[0], P.drop.kind === 'drop' ? 'drop' : (P.drop.o[0].h.stars >= 5 ? 'lux' : 'deal'), n, dir)],
       [['ab', 'opinion', 'moreless'][rot], (n) => (rot === 0 ? P.ab && makeReel(P.ab, n, dir) : rot === 1 ? makeOpinion(C, used, n, dir, r) : makeMoreLess(C, used, n, dir, r))],
+      ['lux', (n) => makeLux(C, used, n, dir)],
     ];
     const items = [];
     for (const [i, [kind, fn]] of plan.entries()) {
