@@ -483,9 +483,9 @@ function goDirect(o){
 }
 function verdict(o){
   var h=o.hist||[]; if(h.length<3) return null;
-  var mn=Math.min.apply(null,h.slice(0,-1)), d=h.length;
-  if(o.ppp<=mn) return {c:'ok',t:'Nejlevnější za '+d+' dní',s:'Teď je dobrá chvíle'};
-  if(o.ppp<=mn*1.04) return {c:'ok2',t:'Blízko minima',s:'Za '+d+' dní byla jen o '+kc(o.ppp-mn)+' levnější'};
+  var mn=Math.min.apply(null,h.slice(0,-1)), n=h.length, d=n+(n<5?' dny':' dní');
+  if(o.ppp<=mn) return {c:'ok',t:'Nejlevnější za '+d,s:'Teď je dobrá chvíle'};
+  if(o.ppp<=mn*1.04) return {c:'ok2',t:'Blízko minima',s:'Za '+d+' byla jen o '+kc(o.ppp-mn)+' levnější'};
   return {c:'wait',t:'Bývalo levněji o '+kc(o.ppp-mn),s:'Může ještě klesnout, hlídej'};
 }
 function linkOf(o){
@@ -705,7 +705,11 @@ function burza(){
   var C={};P.forEach(function(o){var h=o.hist;if(!h||h.length<2)return;var y=h[h.length-2];if(!y)return;var c=C[o.d.ctry]||(C[o.d.ctry]={n:0,s:0});c.n++;c.s+=(o.ppp-y)/y;});
   var tk=Object.keys(C).filter(function(k){return C[k].n>=15}).map(function(k){return {k:k,v:C[k].s/C[k].n*100,n:C[k].n}}).sort(function(a,b){return b.n-a.n}).slice(0,10);
   var tick=tk.map(function(t){var v=Math.round(t.v*10)/10;return '<span class="tk '+(v<0?'dn':v>0?'up':'')+'"><b>'+esc(t.k)+'</b> '+(v<0?'▼ ':v>0?'▲ ':'• ')+String(Math.abs(v)).replace('.',',')+' %</span>';}).join('');
-  var seen={},pick=P.filter(function(o){return o.dropPct>=.04||(verdict(o)||{}).c==='ok';}).sort(function(a,b){return (b.dropPct*100+(b.disc||0)/3)-(a.dropPct*100+(a.disc||0)/3);}).filter(function(o){var nk=norm(o.hotel.name).replace(/[^a-z0-9]/g,'').slice(0,18),ck=o.d.ctry;if(seen[o.hotel.gid]||seen[nk]||(seen['c'+ck]||0)>=2)return false;seen[o.hotel.gid]=1;seen[nk]=1;seen['c'+ck]=(seen['c'+ck]||0)+1;return true;}).slice(0,9);
+  // nejvíc se prodává Egypt, Turecko, Řecko, Kanáry, Emiráty: ty mají přednost, exotika maximálně 3 karty
+  var POP={'Egypt':10,'Turecko':9,'Řecko':8,'Kanárské ostrovy':7,'Spojené arabské emiráty':7,'Tunisko':5,'Kapverdské ostrovy':5,'Kypr':5,'Španělsko':4,'Bulharsko':4},EXO=0;
+  function sc(o){return o.dropPct*100+(o.disc||0)/3+((verdict(o)||{}).c==='ok'?6:0)+(POP[o.d.ctry]||0)*1.6;}
+  var seen={},pick=P.filter(function(o){return o.dropPct>=.03||(verdict(o)||{}).c==='ok';}).sort(function(a,b){return sc(b)-sc(a);}).filter(function(o){var nk=norm(o.hotel.name).replace(/[^a-z0-9]/g,'').slice(0,18),ck=o.d.ctry;if(seen[o.hotel.gid]||seen[nk]||(seen['c'+ck]||0)>=2||(!POP[ck]&&EXO>=3))return false;seen[o.hotel.gid]=1;seen[nk]=1;seen['c'+ck]=(seen['c'+ck]||0)+1;if(!POP[ck])EXO++;return true;}).slice(0,9);
+  var hi=pick.findIndex(function(o){return POP[o.d.ctry];});if(hi>0){pick.unshift(pick.splice(hi,1)[0]);}
   if(pick.length<3){el.hidden=true;return;}
   function pn(o){var n=PARTNER[o.partner]||'partnera';return n==='Invia'?'Invie':n==='Dovolená.cz'?'Dovolené.cz':n;}
   function card(o,big){var v=verdict(o),old=o.drop>=500?oldPrice(o):0;
