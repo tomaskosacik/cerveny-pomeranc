@@ -345,6 +345,36 @@ await mkdir(HERE + 'state', { recursive: true });
 await writeFile(OUT + 'web/main.json', JSON.stringify({ gen: now, next, h: hotelsOut, o: rows }));
 for (const [cs, D] of Object.entries(detail)) await writeFile(`${OUT}web/d/${cs}.json`, JSON.stringify(D));
 await writeFile(STATE, JSON.stringify(nextState));
+
+// state/hotels.json – dlouhá historie každého hotelu po dnech: [den, nejlevnější termín, nejlevnější týden 6–8 nocí]
+// Drží se natrvalo (max ~13 měsíců), je to náš datový náskok: nikdo jiný historii hotelů napříč cestovkami nemá.
+{
+  const HST = HERE + 'state/hotels.json';
+  let hs = {}; try { hs = JSON.parse(await readFile(HST, 'utf8')); } catch {}
+  const wk = (o) => o.nights >= 6 && o.nights <= 8;
+  const cutoff = +new Date(Date.parse(today) - 120 * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
+  const out = {};
+  for (const [g, arr] of Object.entries(hs)) if (arr.length && arr[arr.length - 1][0] >= cutoff) out[g] = arr; // hotely, které dočasně zmizely
+  for (const m of merged) {
+    let arr = out[m.gid];
+    if (!arr) { // první záznam: dosypat ze 14denní historie termínů, které ještě běží
+      const per = new Map();
+      for (const o of m.offs) for (const [d, p] of (state[o.key]?.h || [])) {
+        const e = per.get(d) || [d, Infinity, Infinity];
+        e[1] = Math.min(e[1], p); if (wk(o)) e[2] = Math.min(e[2], p); per.set(d, e);
+      }
+      arr = [...per.values()].filter((e) => e[0] !== +day).sort((a, b) => a[0] - b[0]).map((e) => [e[0], e[1], Number.isFinite(e[2]) ? e[2] : 0]);
+    }
+    const live = m.offs.filter((o) => o.from >= today);
+    if (!live.length) { out[m.gid] = arr; continue; }
+    const w = live.filter(wk);
+    arr = arr.filter((e) => e[0] !== +day);
+    arr.push([+day, live[0].price, w.length ? w[0].price : 0]);
+    out[m.gid] = arr.slice(-400);
+  }
+  await writeFile(HST, JSON.stringify(out));
+  console.log(`historie hotelů: ${Object.keys(out).length}`);
+}
 report.push(`Web: ${hotelsOut.length} hotelů, ${rows.length} termínů ve výpisu, ${Object.keys(detail).length} souborů detailu`);
 await writeFile(OUT + 'offers.xml', x);
 await writeFile(OUT + 'hotels.xml', y);

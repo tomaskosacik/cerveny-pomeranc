@@ -50,3 +50,35 @@ h2{font-size:22px;letter-spacing:-.02em;margin:0 0 10px}
 .dst{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.dst h2{margin:0;font-size:21px}.dst h2 a{color:var(--ink);text-decoration:none}
 .dst p{margin:6px 0 0;font-size:14px;color:var(--ink2)}.dp b{color:var(--ink)}.dr{display:flex;flex-wrap:wrap;gap:6px}.dr a{font-size:13px}
 .ft{max-width:880px;margin:0 auto;padding:20px 16px 40px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}.ft a{color:var(--ink2)}
+/* stránky hotelů */
+.gal{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:120px;gap:6px;margin:14px 0;border-radius:16px;overflow:hidden}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;background:var(--line)}
+.gal img:first-child{grid-row:span 2}
+.gal img:nth-child(n+6){display:none}
+@media (max-width:640px){.gal{grid-template-columns:1fr 1fr;grid-auto-rows:110px}.gal img:first-child{grid-column:span 2;grid-row:span 2}.gal img:nth-child(n+4){display:none}}
+.hbuy{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:14px 16px;margin:12px 0}
+.hbuy small{display:block;color:var(--mute);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.hbuy b{display:block;font-size:34px;letter-spacing:-.03em;line-height:1.1}
+.hbuy span{color:var(--ink2);font-size:14px}
+.go.big{font-size:16px;padding:13px 18px;border-radius:12px;margin:0}
+.go.gs{display:inline-block;margin:0;padding:6px 10px;font-size:14px}
+.hv{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:12px 14px;margin:10px 0;border:1px solid var(--line);background:var(--card)}
+.hv b{font-size:17px}.hv span{color:var(--ink2);font-size:14.5px}.hv em{font-style:normal;font:700 13px ui-monospace,monospace;color:var(--mute)}
+.hv.ok{background:color-mix(in srgb,var(--gr) 14%,var(--card));border-color:var(--gr)}.hv.ok b{color:var(--gr)}
+.hv.ok2{border-color:var(--gr)}
+.hv.wait{background:var(--or2);border-color:var(--or)}
+.hhl{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.hhl li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14.5px}
+.hhl li::before{content:"✓ ";color:var(--gr);font-weight:800}
+@media (max-width:640px){.hhl{grid-template-columns:1fr}}
+.hch{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.hch .ln{fill:none;stroke:var(--or);stroke-width:3;stroke-linejoin:round}.hch .ar{fill:var(--or2);opacity:.6}
+.hch .mn{fill:var(--gr)}.hch .cu{fill:var(--or)}.hch text{font:600 12px system-ui,sans-serif;fill:var(--mute)}
+.tb td small{color:var(--mute);font-weight:500}
+.cmp td.win a{background:var(--gr)}
+.hp .off{grid-template-columns:minmax(0,1fr) auto}
+@media (max-width:640px){.hp .off{grid-template-columns:1fr}.hp .op{grid-column:1}}
+.hl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.hl2 a{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;color:var(--ink);text-decoration:none;line-height:1.3}
+.hl2 a b{font-size:15px}.hl2 small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.off h3 a{color:var(--ink);text-decoration:none}.off h3 a:hover{text-decoration:underline}

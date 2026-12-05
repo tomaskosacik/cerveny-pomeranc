@@ -30,6 +30,7 @@ jobs:
         run: |
           mkdir -p feeds/state
           git fetch --depth 1 origin site && git show origin/site:_state/prices.json > feeds/state/prices.json || echo "první běh"
+          git show origin/site:_state/hotels.json > feeds/state/hotels.json 2>/dev/null || rm -f feeds/state/hotels.json
       - run: npm ci
         working-directory: feeds
       - run: node convert.mjs
@@ -59,6 +60,7 @@ jobs:
           if [ -d feeds/out/reels ]; then cp -r feeds/out/reels dist/reels; fi
           rm -f dist/seo-report.txt && cp feeds/out/seo/seo-report.txt dist/_state/seo-report.txt
           cp feeds/state/prices.json dist/_state/prices.json
+          cp feeds/state/hotels.json dist/_state/hotels.json
           cp feeds/out/report.txt dist/_state/report.txt
           V=$(date -u +%Y%m%d%H%M); for f in dist/*.html; do sed -i "s#app.js\"#app.js?v=$V\"#; s#app.css\"#app.css?v=$V\"#" "$f"; done
           printf '/data/*\n  Cache-Control: public, max-age=300\n/_state/*\n  X-Robots-Tag: noindex\n/reels/*\n  X-Robots-Tag: noindex\n  Cache-Control: public, max-age=300\n' > dist/_headers
