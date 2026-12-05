@@ -257,6 +257,14 @@ const GO_HOSTS = ['dovolena.cz', 'invia.cz', 'kiwi.com', 'tp.media', 'tp.st', 'a
 const BOT_RE = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|meta-external|python|curl|wget|httpclient|java\/|go-http|axios|node-fetch|okhttp|scrapy|semrush|ahrefs|mj12|dataforseo|bytespider|gptbot|claude|ccbot|petal|applebot|yandex|baidu|bing|google(?!.*mobile.*safari)|validator|monitor|checker/i;
 async function goOut(env, req, url) {
   let t; try { t = new URL(url.searchParams.get('u') || ''); } catch { t = null; }
+  const f = url.searchParams.get('f') || '', k = url.searchParams.get('k') || '', g = url.searchParams.get('g') || '', pt = url.searchParams.get('p') || '';
+  if (!t && /^[a-z0-9-]{1,60}$/.test(f) && env.ASSETS) {
+    try {
+      const r = await env.ASSETS.fetch(new Request(url.origin + '/data/d/' + f + '.json'));
+      if (r.ok) { const D = await r.json(); const raw = (D.u && D.u[k]) || (D.h && D.h[g] && D.h[g].hu && D.h[g].hu[pt]); if (raw) t = new URL(raw); }
+    } catch (e) {}
+    if (!t) return Response.redirect(url.origin + '/', 302);
+  }
   const ok = t && t.protocol === 'https:' && GO_HOSTS.some((h) => t.hostname === h || t.hostname.endsWith('.' + h));
   if (!ok) return new Response('Neplatný odkaz', { status: 400 });
   const ua = req.headers.get('user-agent') || '';

@@ -377,7 +377,15 @@ function detailNudge(){
   lsSet('cp_inst_nudge',Date.now()); window.__instShown=1;
   setTimeout(function(){showInstall('detail');},1500);
 }
+var __aci=false;
+function afterClickInstall(){
+  if(__aci||IS_APP||!IS_MOBILE||lsGet('cp_installed')) return; __aci=true;
+  var d=+lsGet('cp_inst_dismiss')||0; if(Date.now()-d<3*86400e3) return;
+  function back(){if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',back);setTimeout(function(){if(!window.__instShown){lsSet('cp_inst_dismiss',Date.now());showInstall('auto');}},1200);}}
+  document.addEventListener('visibilitychange',back);
+}
 function autoInstall(){
+  return; // nové: nabídka ikony až po prvním prokliku k partnerovi (afterClickInstall)
   if(IS_APP||!IS_MOBILE||lsGet('cp_installed')) return;
   var d=+lsGet('cp_inst_dismiss')||0; if(Date.now()-d<3*86400e3) return;
   var done=false;function go(){if(done||window.__instShown)return;done=true;lsSet('cp_inst_dismiss',Date.now());window.removeEventListener('scroll',onS);showInstall('auto');}
@@ -461,6 +469,25 @@ function sub(o){
 }
 function unit(o){return o.type==='hotel'?'/ noc za pokoj':o.type==='flight'?'zpáteční / os.':'/ osoba';}
 function goLink(u,s){return /^https:\/\//.test(u||'')?'/api/go?u='+encodeURIComponent(u)+(s?'&s='+encodeURIComponent(s):''):u;}
+function directUrl(o){
+  if(!o||DEMO) return null;
+  if(o.url) return goLink(o.url,'app');
+  if(o.type==='package'&&o.okey) return '/api/go?f='+encodeURIComponent(o.file)+'&k='+encodeURIComponent(o.okey)+'&g='+encodeURIComponent(o.hotel.gid||'')+'&p='+encodeURIComponent(o.partner||'')+'&s=app';
+  return null;
+}
+function goDirect(o){
+  var u=directUrl(o); if(!u) return false;
+  cpEv('click',{k:o.partner?PARTNER[o.partner]:'?',x:o.d?o.d.ctry:'',v:o.ppp,src:o.type,o:(o.hotel&&o.hotel.gid)||o.okey||''});evFlush();
+  var w=window.open(u,'_blank','noopener'); if(!w) location.href=u;
+  afterClickInstall(); return true;
+}
+function verdict(o){
+  var h=o.hist||[]; if(h.length<3) return null;
+  var mn=Math.min.apply(null,h.slice(0,-1)), d=h.length;
+  if(o.ppp<=mn) return {c:'ok',t:'Nejlevnější za '+d+' dní',s:'Teď je dobrá chvíle'};
+  if(o.ppp<=mn*1.04) return {c:'ok2',t:'Blízko minima',s:'Za '+d+' dní byla jen o '+kc(o.ppp-mn)+' levnější'};
+  return {c:'wait',t:'Bývalo levněji o '+kc(o.ppp-mn),s:'Může ještě klesnout, hlídej'};
+}
 function linkOf(o){
   if(o.url) return goLink(o.url,'app');
   if(!DEMO) return '#';
@@ -514,7 +541,7 @@ function row(o){
   return '<article class="row" data-open="'+o.id+'" tabindex="0" aria-label="'+esc(title(o)+', '+kc(o.ppp))+'">'+
     '<div style="min-width:0">'+lbl(o)+'<div class="dest">'+esc(title(o))+'</div><div class="sub">'+sub(o)+'</div>'+
     '<div class="meta">'+where+'<span><svg class="i"><use href="#i-cal"/></svg>'+dc(o.dep)+'–'+dc(o.ret)+'</span></div></div>'+
-    (o.hist.length>=3?'<div class="trend">'+pct+'<svg class="sp" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true">'+spark(o.hist,120,44,true)+'</svg><small>cena '+o.hist.length+' dní</small></div>':'<div class="trend">'+pct+'</div>')+
+    (o.hist.length>=3?'<div class="trend">'+pct+'<svg class="sp" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true">'+spark(o.hist,120,44,true)+'</svg><small>cena '+o.hist.length+' dní · <a href="#" data-detail="'+o.id+'" class="dlink">graf a termíny</a></small></div>':'<div class="trend">'+pct+'</div>')+
     '<div class="pr"><div class="p">'+kc(o.ppp)+'</div>'+under+'<div class="upd">Aktualizováno '+ago(o.checkedMin)+'</div></div>'+
     '<div class="acts"><button type="button" class="heart" data-save="'+o.id+'" aria-pressed="'+isSaved(o.id)+'" aria-label="Uložit"><svg><use href="#hrt"/></svg></button><button type="button" class="go" data-open="'+o.id+'" aria-label="Detail nabídky"><svg class="i"><use href="#i-arrow"/></svg></button></div></article>';
 }
@@ -613,7 +640,8 @@ document.addEventListener('click',function(e){
   var s=e.target.closest('[data-save]');if(s){e.stopPropagation();toggleSave(+s.getAttribute('data-save'));return;}
   var w=e.target.closest('[data-watch]');if(w){e.stopPropagation();e.preventDefault();var wo=byId(+w.getAttribute('data-watch'));if(wo){var tb=w;var fake={set textContent(v){tb.textContent=v.replace('🔔 Hlídat cenu','🔔 hlídat cenu').replace('✓ Hlídáš cenu','✓ hlídáš');tb.setAttribute('aria-pressed',/✓/.test(v));},get disabled(){return tb.disabled},set disabled(v){tb.disabled=v}};toggleWatch(wo,fake);cpEv('watch',{x:wo.d?wo.d.ctry:'',o:(wo.hotel&&wo.hotel.gid)||wo.okey||''});}return;}
   if(e.target.closest('[data-act]')) return;
-  var o=e.target.closest('[data-open]');if(o)openOffer(o.getAttribute('data-open'));
+  var dd=e.target.closest('[data-detail]');if(dd){e.preventDefault();openOffer(dd.getAttribute('data-detail'));return;}
+  var o=e.target.closest('[data-open]');if(o){var oo=byId(o.getAttribute('data-open'));if(!goDirect(oo))openOffer(o.getAttribute('data-open'));}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeOffer();closeMenu();}if(e.key==='Enter'){var t=e.target.closest&&e.target.closest('[data-open]');if(t&&t.tagName!=='BUTTON')openOffer(t.getAttribute('data-open'));}});
 window.addEventListener('hashchange',function(){var m=location.hash.match(/^#nabidka-(\d+)$/);if(m)openOffer(m[1],true);});
@@ -668,7 +696,34 @@ function letenkovePoklady(){
   $('lpMore').addEventListener('click',function(){S.lim+=16;render();});
   render();
 }
+
+// ------------------------------------------------------------------ burza dovolených (úvod)
+function burza(){
+  var el=$('burza'); if(!el||DEMO) return;
+  var P=ITEMS.filter(function(o){return o.type==='package'&&o.hotel&&o.hotel.img&&o.air&&o.n>=5&&o.n<=10&&o.hotel.stars>=4&&(o.dep-Date.now())/864e5>=3;});
+  if(!P.length){el.hidden=true;return;}
+  var C={};P.forEach(function(o){var h=o.hist;if(!h||h.length<2)return;var y=h[h.length-2];if(!y)return;var c=C[o.d.ctry]||(C[o.d.ctry]={n:0,s:0});c.n++;c.s+=(o.ppp-y)/y;});
+  var tk=Object.keys(C).filter(function(k){return C[k].n>=15}).map(function(k){return {k:k,v:C[k].s/C[k].n*100,n:C[k].n}}).sort(function(a,b){return b.n-a.n}).slice(0,10);
+  var tick=tk.map(function(t){var v=Math.round(t.v*10)/10;return '<span class="tk '+(v<0?'dn':v>0?'up':'')+'"><b>'+esc(t.k)+'</b> '+(v<0?'▼ ':v>0?'▲ ':'• ')+String(Math.abs(v)).replace('.',',')+' %</span>';}).join('');
+  var seen={},pick=P.filter(function(o){return o.dropPct>=.04||(verdict(o)||{}).c==='ok';}).sort(function(a,b){return (b.dropPct*100+(b.disc||0)/3)-(a.dropPct*100+(a.disc||0)/3);}).filter(function(o){var nk=norm(o.hotel.name).replace(/[^a-z0-9]/g,'').slice(0,18),ck=o.d.ctry;if(seen[o.hotel.gid]||seen[nk]||(seen['c'+ck]||0)>=2)return false;seen[o.hotel.gid]=1;seen[nk]=1;seen['c'+ck]=(seen['c'+ck]||0)+1;return true;}).slice(0,9);
+  if(pick.length<3){el.hidden=true;return;}
+  function pn(o){var n=PARTNER[o.partner]||'partnera';return n==='Invia'?'Invie':n==='Dovolená.cz'?'Dovolené.cz':n;}
+  function card(o,big){var v=verdict(o),old=o.drop>=500?oldPrice(o):0;
+    return '<a class="bk'+(big?' big':'')+'" href="'+esc(directUrl(o)||'#')+'" target="_blank" rel="sponsored noopener" data-bk="'+o.id+'">'+
+      '<div class="bph"><img src="'+esc(o.hotel.img)+'" alt="" loading="'+(big?'eager':'lazy')+'" referrerpolicy="no-referrer">'+(o.dropPct>=.04?'<span class="bdrop">▼ '+Math.round(o.dropPct*100)+' %</span>':'')+(v?'<span class="bv '+v.c+'">'+esc(v.t)+'</span>':'')+'</div>'+
+      '<div class="bb"><div class="bpl">'+esc(o.d.city||o.d.ctry)+'</div><div class="bnm">'+esc(o.hotel.name)+' <span>'+'★'.repeat(Math.round(o.hotel.stars))+'</span></div>'+
+      '<div class="bln">'+dc(o.dep)+'–'+dc(o.ret)+' · '+nights(o.n)+' · '+esc(BOARD[o.board]||o.board||'')+' · '+esc(AIR_FROM[o.air]||o.air)+'</div>'+
+      '<div class="bpr"><b>'+kc(o.ppp)+'</b>'+(old?'<s>'+kc(old)+'</s>':'')+'<small>/ os.</small>'+(o.hist&&o.hist.length>=3?'<svg class="bsp" viewBox="0 0 120 36" preserveAspectRatio="none" aria-hidden="true">'+spark(o.hist,120,36,false)+'</svg>':'')+'</div>'+
+      (v&&big?'<div class="bvs">'+esc(v.s)+'</div>':'')+
+      '<span class="bgo">Na nabídku u '+esc(pn(o))+' →</span></div></a>';}
+  el.innerHTML=(tick?'<div class="btick" aria-label="Změna cen od včerejška"><div class="btrack">'+tick+tick+'</div></div>':'')+
+    '<div class="bhead"><h2>Burza dovolených</h2><p>Ceny hlídáme každé 2 hodiny a víme, jestli je dnešní cena opravdu dobrá.</p></div>'+
+    card(pick[0],true)+'<div class="bgrid">'+pick.slice(1).map(function(o){return card(o,false)}).join('')+'</div>';
+  el.addEventListener('click',function(e){var a=e.target.closest('[data-bk]');if(!a)return;var o=byId(a.getAttribute('data-bk'));if(!o)return;
+    cpEv('click',{k:o.partner?PARTNER[o.partner]:'?',x:o.d?o.d.ctry:'',v:o.ppp,src:'burza',o:(o.hotel&&o.hotel.gid)||o.okey||''});evFlush();afterClickInstall();});
+}
 function home(){
+  try{burza();}catch(e){}
   var P=bestOf(MAIN.filter(function(o){return o.type==='package'&&o.hotel}));
   var ALLP=MAIN.filter(function(o){return o.type==='package'&&o.hotel});
   function sgk(o){return o.d.ctry+'|'+(o.board==='UAI'?'AI':o.board)+'|'+o.dep.getFullYear()+'-'+o.dep.getMonth()+'|'+o.hotel.stars;}
@@ -960,6 +1015,7 @@ function home(){
   // odkaz z vánoční reklamy: #darek = malé zájezdy pod stromeček
   // A/B test: polovina mobilních návštěvníků mimo aplikaci má část obsahu jen pro ty s ikonou
   (function(){
+    return; // test s rozmazanými nabídkami ukončen (5. 12.): při malé návštěvnosti spíš škodil
     if(IS_APP||!IS_MOBILE||DEMO) return;
     var ab=lsGet('cp_ab'); if(!ab){ab=Math.random()<.5?'a':'b';lsSet('cp_ab',ab);}
     cpEv('ab',{k:ab});
