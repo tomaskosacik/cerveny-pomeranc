@@ -253,7 +253,7 @@ async function prehled(env) {
 }
 
 // ------------------------------------------------------------ odchozí prokliky (/api/go)
-const GO_HOSTS = ['dovolena.cz', 'invia.cz', 'kiwi.com', 'tp.media', 'tp.st', 'aviasales.com', 'aviasales.ru', 'travelpayouts.com'];
+const GO_HOSTS = ['dovolena.cz', 'invia.cz', 'fischer.cz', 'eximtours.cz', 'tui.cz', 'cedok.cz', 'anrdoezrs.net', 'dpbolvw.net', 'jdoqocy.com', 'kqzyfj.com', 'tkqlhce.com', 'kiwi.com', 'tp.media', 'tp.st', 'aviasales.com', 'aviasales.ru', 'travelpayouts.com'];
 const BOT_RE = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|meta-external|python|curl|wget|httpclient|java\/|go-http|axios|node-fetch|okhttp|scrapy|semrush|ahrefs|mj12|dataforseo|bytespider|gptbot|claude|ccbot|petal|applebot|yandex|baidu|bing|google(?!.*mobile.*safari)|validator|monitor|checker/i;
 async function goOut(env, req, url) {
   let t; try { t = new URL(url.searchParams.get('u') || ''); } catch { t = null; }

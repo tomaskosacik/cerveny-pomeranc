@@ -14,6 +14,7 @@
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { XMLParser } from 'fast-xml-parser';
 import { createHash } from 'node:crypto';
+import { fetchCJ, CJ_PARTNER } from './cj.mjs';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const OUT = HERE + 'out/';
@@ -164,10 +165,67 @@ function parseInvia(src) {
   return `invia/${src.name}: nabídky ${list.length}, nové ${n}`;
 }
 
+// --- CJ (Fischer, Exim Tours, TUI, Čedok): 1 produkt = 1 termín
+const ISO = { EG: 'Egypt', GR: 'Řecko', TR: 'Turecko', ES: 'Španělsko', AE: 'Spojené arabské emiráty', TN: 'Tunisko', CY: 'Kypr', BG: 'Bulharsko',
+  HR: 'Chorvatsko', IT: 'Itálie', PT: 'Portugalsko', MV: 'Maledivy', MU: 'Mauricius', TH: 'Thajsko', CV: 'Kapverdské ostrovy', OM: 'Omán',
+  DO: 'Dominikánská republika', MX: 'Mexiko', CU: 'Kuba', SC: 'Seychely', LK: 'Srí Lanka', ID: 'Indonésie', ME: 'Černá Hora', AL: 'Albánie',
+  MT: 'Malta', MA: 'Maroko', JO: 'Jordánsko', VN: 'Vietnam', KE: 'Keňa', FR: 'Francie', AT: 'Rakousko', SK: 'Slovensko', CZ: 'Česká republika',
+  DE: 'Německo', QA: 'Katar', JM: 'Jamajka', US: 'USA', SG: 'Singapur', MY: 'Malajsie', KH: 'Kambodža', IN: 'Indie', ZA: 'JAR', GB: 'Velká Británie',
+  NO: 'Norsko', IS: 'Island', SI: 'Slovinsko', HU: 'Maďarsko', PL: 'Polsko', GE: 'Gruzie', BR: 'Brazílie', PH: 'Filipíny', NP: 'Nepál', AW: 'Aruba', PA: 'Panama', CN: 'Čína', LV: 'Lotyšsko', TZ: 'TZ' };
+const DI = { AI: 'AI', AS: 'AI', AL: 'AI', AP: 'AI', AM: 'AI', AE: 'AI', AU: 'UAI', UL: 'UAI', BB: 'BB', HB: 'HB', HP: 'HB', FB: 'FB', FP: 'FB', SC: 'RO', RO: 'RO', OV: 'RO' };
+const TUI_BOARD = { A: 'AI', U: 'UAI', P: 'AI', H: 'HB', B: 'BB', F: 'FB', N: 'RO' };
+const qp = (u, k) => { const m = (u || '').match(new RegExp('[?&]' + k + '=([^&]*)')); return m ? decodeURIComponent(m[1]) : undefined; };
+const ymd = (s) => (s && /^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : undefined);
+const COUNTRY_BY_SLUG = new Map(Object.values(ISO).map((c) => [fold(c).replace(/[^a-z0-9]+/g, '-'), c]));
+const cap = (s) => (s ? s.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()) : undefined);
+function parseCJ(list) {
+  let n = 0, skip = 0;
+  for (const p of list) {
+    const partner = CJ_PARTNER[p.advertiserId]; if (!partner) { skip++; continue; }
+    const link = p.link || '', url = p.linkCode?.clickUrl || link, price = Number(p.price?.amount);
+    if (!url || !(price > 0) || (p.price?.currency && p.price.currency !== 'CZK')) { skip++; continue; }
+    let hid, from, to, nights, board, air, country, locality, lat, lng;
+    if (partner === 'tui') {
+      const m = link.match(/tui\.cz\/dovolena\/([^/]+)\/(?:([^/]+)\/)*?([^/]+)\/OfferCodeWS\/([A-Z]{3})([A-Z]{3})(\d{8})\d{4}\d{8}(\d{8})\d{4}L(\d\d)([A-Z0-9]+?)([A-Z0-9]{4})([A-Z])A\d\d/);
+      if (!m) { skip++; continue; }
+      const segs = link.split('/dovolena/')[1].split('/OfferCodeWS')[0].split('/');
+      country = COUNTRY_BY_SLUG.get(segs[0]) || cap(segs[0]); locality = cap(segs[segs.length - 2] !== segs[0] ? segs[segs.length - 2] : undefined);
+      hid = p.id; air = m[4]; from = ymd(m[6]); to = ymd(m[7]); nights = +m[8]; board = TUI_BOARD[m[11]];
+    } else {
+      hid = qp(link, 'HID') || p.id; from = qp(link, 'DD'); to = qp(link, 'RD'); nights = +(qp(link, 'NN') || (p.duration || '').replace(/\D+/g, '')) || nightsBetween(from, to);
+      if (!from && p.travelStartDate) from = new Date(Date.parse(p.travelStartDate) + 12 * 3600e3).toISOString().slice(0, 10);
+      if (!to && p.travelEndDate) to = new Date(Date.parse(p.travelEndDate) + 12 * 3600e3).toISOString().slice(0, 10);
+      const di = qp(link, 'DI'); board = DI[di] || mapBoard(p.diningOptions || ''); air = p.originCity || undefined;
+      country = ISO[p.destinationCountry] || p.destinationCountry; locality = p.destinationName || p.locationName;
+      lat = Number(p.destinationLatitude) || undefined; lng = Number(p.destinationLongitude) || undefined;
+    }
+    if (country === 'Portugalsko' && lat && lat < 34) country = 'Madeira';
+    if (country === 'TZ' || p.destinationCountry === 'TZ') country = lng && lng > 39 && lat > -6.6 ? 'Zanzibar' : 'Tanzanie';
+    if (!from || !country) { skip++; continue; }
+    const key = `${partner}:${hid}`;
+    addHotel(key, {
+      key, partner, pid: hid, feed: 'cj', name: (p.title || '').trim(), stars: Math.max(0, Math.min(5, Number(p.starRating) || 0)),
+      country, locality, lat, lng, image: p.imageLink, gallery: [p.imageLink, ...(p.additionalImageLink || [])].filter(Boolean).slice(0, 8),
+      url, perex: perex(p.description),
+    });
+    const okey = `${partner}:${hid}|${from}|${nights}|${board || ''}|${air || ''}`;
+    if (offers.has(okey) && offers.get(okey).price <= price) continue;
+    offers.set(okey, { key: okey, partner, hotelKey: key, from, to: to || undefined, nights: nights || nightsBetween(from, to), price, currency: 'CZK',
+      board, boardText: p.diningOptions || undefined, transport: air ? 'flight' : undefined, airport: air, airportText: air, url });
+    n++;
+  }
+  return `cj: produkty ${list.length}, termíny ${n}, přeskočeno ${skip}`;
+}
+
 // ------------------------------------------------------------ běh
 if (!LOCAL) for (const p of ['dovolena', 'invia']) report.push(...(await download(p)));
 for (const src of await readRaw('dovolena')) { try { report.push(parseDovolena(src)); } catch (e) { report.push(`dovolena/${src.name}: CHYBA ${e.message}`); } }
 for (const src of await readRaw('invia')) { try { report.push(parseInvia(src)); } catch (e) { report.push(`invia/${src.name}: CHYBA ${e.message}`); } }
+if (!LOCAL && process.env.CJ_TOKEN) {
+  try { await mkdir(HERE + 'raw/cj', { recursive: true }); await writeFile(HERE + 'raw/cj/products.json', JSON.stringify(await fetchCJ(process.env.CJ_TOKEN))); }
+  catch (e) { report.push(`cj: NESTAŽENO (${e.message.slice(0, 120)})`); }
+}
+try { report.push(parseCJ(JSON.parse(await readFile(HERE + 'raw/cj/products.json', 'utf8')))); } catch (e) { report.push(`cj: ${e.code === 'ENOENT' ? 'žádná data' : 'CHYBA ' + e.message}`); }
 
 // --- sjednocení zemí a míst (partneři je píšou různě)
 const CANARY = /tenerife|gran canaria|fuerteventura|lanzarote|la palma|la gomera|puerto de la cruz|playa de las americas|costa adeje|maspalomas|corralejo/i;
@@ -199,20 +257,27 @@ const words = (s) => new Set(fold(s).replace(/\(.*?\)/g, ' ').split(/[^a-z0-9]+/
 const minus = (a, b) => new Set([...a].filter((w) => !b.has(w)));
 const km = (a, b) => { const R = 6371, dLa = (b.lat - a.lat) * Math.PI / 180, dLo = (b.lng - a.lng) * Math.PI / 180; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
 const live = [...byHotel.keys()].map((k) => hotels.get(k));
+const ORDER = ['dovolena', 'invia', 'fischer', 'exim', 'tui', 'cedok'];
 const dv = live.filter((h) => h.partner === 'dovolena'), iv = live.filter((h) => h.partner === 'invia');
-const groupOf = new Map(); let matches = 0;
-for (const a of iv) {
-  const wa = minus(words(a.name), words(a.locality + ' ' + a.country)); let best = null;
-  for (const b of dv) {
-    const wb = minus(words(b.name), words(b.locality + ' ' + b.country)), common = [...wa].filter((w) => wb.has(w)).length;
+// každý hotel zkusíme připojit k už zařazenému hotelu jiné cestovky ve stejné zemi; jedna skupina = max. 1 hotel od každé cestovky
+const groupOf = new Map(), groupParts = new Map(), byCountry = new Map(); let matches = 0;
+for (const h of live) h._w = minus(words(h.name), words(h.locality + ' ' + h.country));
+for (const p of ORDER) for (const a of live.filter((h) => h.partner === p)) {
+  let best = null;
+  if (p !== 'dovolena') for (const b of byCountry.get(fold(a.country)) || []) {
+    if (groupParts.get(groupOf.get(b.key)).has(p)) continue;
+    const wa = a._w, wb = b._w, common = [...wa].filter((w) => wb.has(w)).length;
     if (!common) continue;
     const overlap = common / Math.min(wa.size, wb.size), jaccard = common / (wa.size + wb.size - common);
     if (overlap < 0.6 || jaccard < 0.4) continue;
     const geo = a.lat && b.lat ? km(a, b) : null;
-    const ok = (geo != null && geo < 1.5) || (geo == null && fold(a.name) === fold(b.name));
-    if (ok && (!best || common > best.common)) best = { b, common };
+    const ok = geo != null ? geo < 1.5 : fold(a.name) === fold(b.name) || (jaccard >= 0.75 && common >= 2) || (jaccard === 1 && fold(a.locality) === fold(b.locality));
+    if (ok && (!best || common > best.common || (common === best.common && geo != null && best.geo != null && geo < best.geo))) best = { b, common, geo };
   }
-  if (best && !groupOf.has(best.b.key)) { groupOf.set(a.key, best.b.key); groupOf.set(best.b.key, best.b.key); matches++; }
+  const g = best ? groupOf.get(best.b.key) : a.key;
+  groupOf.set(a.key, g);
+  if (best) { groupParts.get(g).add(p); matches++; } else groupParts.set(g, new Set([p]));
+  const ck = fold(a.country); (byCountry.get(ck) ?? byCountry.set(ck, []).get(ck)).push(a);
 }
 const groups = new Map();
 for (const h of live) { const g = groupOf.get(h.key) || h.key; (groups.get(g) ?? groups.set(g, []).get(g)).push(h); }
@@ -253,7 +318,7 @@ x += '</offers>\n';
 // ------------------------------------------------------------ výstup 2: hotels.xml (sloučené)
 const pick = (hs, f) => { for (const h of hs) if (h[f] != null && h[f] !== '' && !(Array.isArray(h[f]) && !h[f].length)) return h[f]; };
 const merged = [...groups].map(([gid, hs]) => {
-  hs.sort((a, b) => (a.partner === 'dovolena' ? -1 : 1)); // Dovolená má popis a hodnocení
+  hs.sort((a, b) => ORDER.indexOf(a.partner) - ORDER.indexOf(b.partner)); // Dovolená má popis a hodnocení
   const offs = hs.flatMap((h) => byHotel.get(h.key)).sort((a, b) => a.price - b.price);
   return {
     gid: gid.replace(':', '-'), hs, offs,
@@ -317,7 +382,7 @@ merged.forEach((m, hi) => {
   const add = (o) => o && pickSet.add(o);
   const offs = m.offs;
   add(offs[0]);
-  for (const p of ['dovolena', 'invia']) add(offs.find((o) => o.partner === p));
+  for (const p of ORDER) add(offs.find((o) => o.partner === p));
   const months = new Map(); for (const o of offs) { const k = o.from.slice(0, 7); if (!months.has(k)) months.set(k, o); }
   [...months.values()].slice(0, 6).forEach(add);
   for (const [a, b] of SPECIAL) add(offs.find((o) => o.from >= a && o.from <= b));
@@ -471,7 +536,7 @@ report.push('', 'Letenky: ' + JSON.stringify(FL.rows !== undefined ? { rows: FL.
 const per = (p) => allLive.filter((o) => o.partner === p).length;
 const countries = {}; for (const m of merged) countries[m.country] = (countries[m.country] || 0) + 1;
 report.push('',
-  `CELKEM hotely ${merged.length} (Dovolená ${dv.length}, Invia ${iv.length}, u obou ${matches})`,
+  `CELKEM hotely ${merged.length} (${ORDER.map((p) => `${p} ${live.filter((h) => h.partner === p).length}`).join(', ')}; spárováno ${matches}, u víc cestovek ${merged.filter((m) => m.hs.length > 1).length})`,
   `Budoucí termíny ${allLive.length} (Dovolená ${per('dovolena')}, Invia ${per('invia')})`,
   'Země: ' + Object.entries(countries).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', '));
 for (const [k, s] of Object.entries(unknown)) if (s.size) report.push(`Nenamapované (${k}): ${[...s].join(', ')}`);

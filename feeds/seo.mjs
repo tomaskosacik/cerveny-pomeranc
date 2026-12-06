@@ -262,7 +262,7 @@ function offersHtml(p) {
 <div class="ol">${esc(place)}</div>
 <div class="of">${esc((AIRPORTS[t.air] || {}).name || t.air)} · ${dfmt(t.dep)}–${dfmt(addDays(t.dep, t.n || 7))} · ${t.n || '?'} nocí · ${esc(BOARD[t.board] || 'strava dle nabídky')}</div>
 ${why.length ? `<div class="ow">✓ ${esc(why.join(' · '))}</div>` : ''}</div>
-<div class="op"><b>${kc(t.price)}</b><small>za osobu</small>${t.url ? `<a class="go" href="/api/go?u=${encodeURIComponent(t.url)}&amp;s=seo" target="_blank" rel="sponsored nofollow noopener" data-k="${t.p === 'd' ? 'Dovolená.cz' : 'Invia'}" data-x="${esc(h.co)}" data-v="${t.price}">Detail a cena →</a>` : ''}</div></article>`;
+<div class="op"><b>${kc(t.price)}</b><small>za osobu</small>${t.url ? `<a class="go" href="/api/go?u=${encodeURIComponent(t.url)}&amp;s=seo" target="_blank" rel="sponsored nofollow noopener" data-k="${PARTNER[t.p] || t.p}" data-x="${esc(h.co)}" data-v="${t.price}">Detail a cena →</a>` : ''}</div></article>`;
   }).join('\n')}</div>`;
 }
 
@@ -457,21 +457,22 @@ function partnerCompare(x) {
   const key = (t) => [t.dep, t.n, t.board, t.air].join('|');
   const by = {};
   for (const t of x.S) { const m = (by[t.p] ??= new Map()); const k = key(t); if (!m.has(k) || m.get(k).price > t.price) m.set(k, t); }
-  const ps = Object.keys(by);
-  const rows = [];
-  for (const [k, ta] of by[ps[0]]) { const tb = by[ps[1]].get(k); if (tb) rows.push([ta, tb]); }
+  const ps = Object.keys(by).sort((a, b) => 'dicfet'.indexOf(a) - 'dicfet'.indexOf(b)), nm = (p) => PARTNER[p] || p;
   const mins = ps.map((p) => [p, Math.min(...[...by[p].values()].map((t) => t.price))]).sort((a, b) => a[1] - b[1]);
-  let h = `<section><h2>Kde je ${esc(x.h.name)} levnější</h2><p>Tenhle hotel prodává ${ps.map((p) => PARTNER[p] || p).join(' i ')}. Nejlevněji teď: ${mins.map(([p, v]) => `<b>${PARTNER[p] || p}</b> od ${kc(v)}`).join(', ')}.</p>`;
+  const keys = new Set(ps.flatMap((p) => [...by[p].keys()]));
+  const rows = [...keys].map((k) => ps.map((p) => by[p].get(k) || null)).filter((r) => r.filter(Boolean).length >= 2);
+  let h = `<section><h2>Kde je ${esc(x.h.name)} levnější</h2><p>Tenhle hotel prodává ${ps.length > 2 ? ps.slice(0, -1).map(nm).join(', ') + ' a ' + nm(ps[ps.length - 1]) : ps.map(nm).join(' i ')}. Nejlevněji teď: ${mins.map(([p, v]) => `<b>${nm(p)}</b> od ${kc(v)}`).join(', ')}.</p>`;
   if (rows.length) {
     const win = {}; let maxD = 0;
-    for (const [a, b] of rows) { if (a.price !== b.price) { const w = a.price < b.price ? a.p : b.p; win[w] = (win[w] || 0) + 1; } maxD = Math.max(maxD, Math.abs(a.price - b.price)); }
+    for (const r of rows) { const ts = r.filter(Boolean), lo = Math.min(...ts.map((t) => t.price)), hi = Math.max(...ts.map((t) => t.price)); if (hi > lo) { const w = ts.find((t) => t.price === lo).p; win[w] = (win[w] || 0) + 1; } maxD = Math.max(maxD, hi - lo); }
     const ws = Object.entries(win).sort((a, b) => b[1] - a[1]);
-    h += `<p>Našli jsme <b>${rows.length} ${pl(rows.length, 'stejný termín', 'stejné termíny', 'stejných termínů')}</b> u obou (stejný odlet, délka, strava i letiště).${ws.length ? ` Levnější byla častěji <b>${PARTNER[ws[0][0]] || ws[0][0]}</b> (${ws[0][1]}× z ${rows.length}), rozdíl až <b>${kc(maxD)}</b> na osobu.` : ' Ceny jsou u obou stejné.'}</p>`;
-    const show = rows.sort((a, b) => Math.abs(b[0].price - b[1].price) - Math.abs(a[0].price - a[1].price)).slice(0, 8).sort((a, b) => (a[0].dep < b[0].dep ? -1 : 1));
-    h += `<table class="tb cmp"><thead><tr><th>Termín</th>${ps.map((p) => `<th>${PARTNER[p] || p}</th>`).join('')}</tr></thead><tbody>${show.map(([a, b]) => {
-      const lo = Math.min(a.price, b.price);
-      return `<tr><td>${dfmt(a.dep)} · ${a.n} n. · ${esc((AIRPORTS[a.air] || {}).city || a.air)}</td>${[a, b].map((t) => `<td${t.price === lo && a.price !== b.price ? ' class="win"' : ''}>${goA(t, kc(t.price), 'go gs')}</td>`).join('')}</tr>`;
-    }).join('')}</tbody></table>`;
+    h += `<p>Našli jsme <b>${rows.length} ${pl(rows.length, 'stejný termín', 'stejné termíny', 'stejných termínů')}</b> u víc cestovek (stejný odlet, délka, strava i letiště).${ws.length ? ` Levnější byla nejčastěji <b>${nm(ws[0][0])}</b> (${ws[0][1]}× z ${rows.length}), rozdíl až <b>${kc(maxD)}</b> na osobu.` : ' Ceny jsou všude stejné.'}</p>`;
+    const spread = (r) => { const ts = r.filter(Boolean); return Math.max(...ts.map((t) => t.price)) - Math.min(...ts.map((t) => t.price)); };
+    const show = rows.sort((a, b) => spread(b) - spread(a)).slice(0, 8).sort((a, b) => (a.find(Boolean).dep < b.find(Boolean).dep ? -1 : 1));
+    h += `<div class="tbw"><table class="tb cmp"><thead><tr><th>Termín</th>${ps.map((p) => `<th>${nm(p)}</th>`).join('')}</tr></thead><tbody>${show.map((r) => {
+      const f = r.find(Boolean), ts = r.filter(Boolean), lo = Math.min(...ts.map((t) => t.price)), diff = spread(r) > 0;
+      return `<tr><td>${dfmt(f.dep)} · ${f.n} n. · ${esc((AIRPORTS[f.air] || {}).city || f.air)}</td>${r.map((t) => (t ? `<td${t.price === lo && diff ? ' class="win"' : ''}>${goA(t, kc(t.price), 'go gs')}</td>` : '<td>–</td>')).join('')}</tr>`;
+    }).join('')}</tbody></table></div>`;
   }
   return h + '</section>';
 }

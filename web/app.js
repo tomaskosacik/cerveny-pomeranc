@@ -195,7 +195,7 @@ var EXTRA={ // země, které nemají vlastní položku v DEST
 var AIRX={BUD:'Budapešť',KRK:'Krakov',WRO:'Vratislav',FRA:'Frankfurt',KSC:'Košice',SZG:'Salzburg',BER:'Berlín',WAW:'Varšava',GRZ:'Graz',MUC:'Mnichov',KLV:'Karlovy Vary',JCL:'České Budějovice',DRS:'Drážďany'};
 var AIRX_FROM={BUD:'z Budapešti',KRK:'z Krakova',WRO:'z Vratislavi',FRA:'z Frankfurtu',KSC:'z Košic',SZG:'ze Salzburgu',BER:'z Berlína',WAW:'z Varšavy',GRZ:'ze Grazu',MUC:'z Mnichova',KLV:'z Karlových Varů',JCL:'z Českých Budějovic',DRS:'z Drážďan'};
 Object.keys(AIRX).forEach(function(k){AIR[k]=AIRX[k];AIR_FROM[k]=AIRX_FROM[k];});
-var PARTNER={d:'Dovolená.cz',i:'Invia.cz'};
+var PARTNER={d:'Dovolená.cz',i:'Invia.cz',f:'Fischer',e:'Exim Tours',t:'TUI',c:'Čedok'};
 function slug(s){return norm(s||'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'ostatni';}
 var DCACHE={};
 function destFor(country,locality,isl){
@@ -711,7 +711,7 @@ function burza(){
   var seen={},pick=P.filter(function(o){return o.dropPct>=.03||(verdict(o)||{}).c==='ok';}).sort(function(a,b){return sc(b)-sc(a);}).filter(function(o){var nk=norm(o.hotel.name).replace(/[^a-z0-9]/g,'').slice(0,18),ck=o.d.ctry;if(seen[o.hotel.gid]||seen[nk]||(seen['c'+ck]||0)>=2||(!POP[ck]&&EXO>=3))return false;seen[o.hotel.gid]=1;seen[nk]=1;seen['c'+ck]=(seen['c'+ck]||0)+1;if(!POP[ck])EXO++;return true;}).slice(0,9);
   var hi=pick.findIndex(function(o){return POP[o.d.ctry];});if(hi>0){pick.unshift(pick.splice(hi,1)[0]);}
   if(pick.length<3){el.hidden=true;return;}
-  function pn(o){var n=PARTNER[o.partner]||'partnera';return n==='Invia'?'Invie':n==='Dovolená.cz'?'Dovolené.cz':n;}
+  function pn(o){var n=PARTNER[o.partner]||'partnera';return {'Invia.cz':'Invie','Invia':'Invie','Dovolená.cz':'Dovolené.cz','Fischer':'Fischera','Čedok':'Čedoku'}[n]||n;}
   function card(o,big){var v=verdict(o),old=o.drop>=500?oldPrice(o):0;
     return '<a class="bk'+(big?' big':'')+'" href="'+esc(directUrl(o)||'#')+'" target="_blank" rel="sponsored noopener" data-bk="'+o.id+'">'+
       '<div class="bph"><img src="'+esc(o.hotel.img)+'" alt="" loading="'+(big?'eager':'lazy')+'" referrerpolicy="no-referrer">'+(o.dropPct>=.04?'<span class="bdrop">▼ '+Math.round(o.dropPct*100)+' %</span>':'')+(v?'<span class="bv '+v.c+'">'+esc(v.t)+'</span>':'')+'</div>'+

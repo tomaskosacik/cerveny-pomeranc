@@ -37,6 +37,7 @@ jobs:
         working-directory: feeds
         env:
           TP_TOKEN: ${{ secrets.TP_TOKEN }}
+          CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
       - run: node seo.mjs
         working-directory: feeds
       - name: Reels (jednou denně ráno)
