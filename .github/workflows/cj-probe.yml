@@ -1,0 +1,12 @@
+name: CJ sonda
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node feeds/cj-probe.mjs
+        env:
+          CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
