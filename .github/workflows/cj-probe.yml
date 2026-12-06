@@ -7,6 +7,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node feeds/cj-probe.mjs
+      - run: node feeds/cj-probe.mjs > cj.txt; grep -c "^P" cj.txt; gzip -9 cj.txt; base64 -w0 cj.txt.gz | fold -w 20000
         env:
           CJ_TOKEN: ${{ secrets.CJ_TOKEN }}

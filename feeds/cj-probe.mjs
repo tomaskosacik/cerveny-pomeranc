@@ -1,11 +1,4 @@
-const T = process.env.CJ_TOKEN;
-const post = async (url, query) => { const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + T, 'Content-Type': 'application/json' }, body: JSON.stringify({ query }) }); return r.json(); };
-const ADS = 'https://ads.api.cj.com/query';
-const te = await post(ADS, `{ __type(name:"TravelExperience") { fields { name type { name kind ofType { name kind } } } } }`);
-const F = te.data.__type.fields;
-console.log('FIELDS', F.map((f) => f.name + ':' + (f.type.name || f.type.ofType?.name || f.type.kind)).join(' '));
-const scal = F.filter((f) => (f.type.kind === 'SCALAR' || f.type.ofType?.kind === 'SCALAR')).map((f) => f.name);
-const r = await post(ADS, `{ products(companyId:"8131442", partnerStatus: JOINED, limit: 2, offset: 4000) { resultList { ... on TravelExperience { ${scal.join(' ')} price { amount currency } linkCode(pid:"101932332") { clickUrl } } } } }`);
-console.log('SAMPLE', JSON.stringify(r).slice(0, 7000));
-const c = await post(ADS, `{ products(companyId:"8131442", partnerIds:["6179554"], limit: 3) { totalCount resultList { title } } }`);
-console.log('CEDOK', JSON.stringify(c).slice(0, 800));
+import { fetchCJ } from './cj.mjs';
+const all = await fetchCJ(process.env.CJ_TOKEN);
+// ukázka pro lokální test: každý 15. produkt
+for (const p of all.filter((_, i) => i % 15 === 0)) console.log('P\t' + JSON.stringify(p));
