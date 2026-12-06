@@ -1,4 +1,4 @@
-// Červený pomeranč – push upozornění (ranní poklady + hlídací pes ceny).
+// Lovec dovolených – push upozornění (ranní poklady + hlídací pes ceny).
 // Běží jako Cloudflare Pages Function. Úložiště: KV namespace navázaný jako PUSH.
 //
 // GET  /api/vapid              -> veřejný VAPID klíč (při prvním volání se klíče vygenerují a uloží do KV)

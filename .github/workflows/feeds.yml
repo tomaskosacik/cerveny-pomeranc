@@ -78,7 +78,7 @@ jobs:
         run: |
           sleep 150   # Cloudflare mezitím nasadí novou verzi
           for i in $(seq 1 60); do
-            r=$(curl -s -m 60 https://cervenypomeranc.cz/api/notify || echo '{}')
+            r=$(curl -s -m 60 https://lovecdovolenych.cz/api/notify || echo '{}')
             echo "$r"
             echo "$r" | grep -q '"done":true' && break
             echo "$r" | grep -q '"error"' && break

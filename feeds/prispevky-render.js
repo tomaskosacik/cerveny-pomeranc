@@ -34,7 +34,7 @@ const bingoHtml = `<!doctype html><html><head>${HEAD}</head><body style="backgro
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:34px">
     <div style="font:800 32px Manrope">Označ toho, kdo má <span style="color:#f2621f">BINGO</span> 😄</div>
-    <div class="brand"><img src="file:///home/claude/cp-repo/web/icon-192.png">Červený pomeranč</div>
+    <div class="brand"><img src="file:///home/claude/cp-repo/web/icon-192.png">Lovec dovolených</div>
   </div>
 </div></body></html>`;
 
@@ -50,7 +50,7 @@ const statsHtml = `<!doctype html><html><head>${HEAD}</head><body style="backgro
   ${stats.map(([n, t], i) => `<div style="display:flex;align-items:baseline;gap:26px;padding:16px 0;border-top:3px solid rgba(255,255,255,.35)"><div style="flex:none;width:300px;font:800 ${n.length > 5 ? 62 : 76}px/1 'Bricolage Grotesque';color:${i === 6 ? '#1a0f08' : '#ffd23f'};-webkit-text-stroke:${i === 6 ? 0 : 2}px #7a1408">${n}</div><div style="font:800 36px/1.15 Manrope">${t}</div></div>`).join('')}
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:26px;border-top:3px solid rgba(255,255,255,.35);padding-top:24px">
     <div style="font:800 32px Manrope">Co bys přidal ty? 👇</div>
-    <div class="brand" style="color:#fff"><img src="file:///home/claude/cp-repo/web/icon-192.png">Červený pomeranč</div>
+    <div class="brand" style="color:#fff"><img src="file:///home/claude/cp-repo/web/icon-192.png">Lovec dovolených</div>
   </div>
 </div></body></html>`;
 
@@ -74,7 +74,7 @@ const pomstaHtml = `<!doctype html><html><head>${HEAD}</head><body style="backgr
   <div style="margin-top:22px;background:#1a0f08;color:#fff;border-radius:20px;padding:20px 24px;font:700 29px/1.3 Manrope">🩺 <b style="color:#ffd23f">K lékaři:</b> horečka, krev, trvá to déle než 3 dny, nebo malé dítě, které nepije.</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
     <div style="font:800 32px/1.2 Manrope">Napiš do komentářů <span style="color:#f2621f">POMSTA</span><br>a uvidíš, co se stane 😏</div>
-    <div class="brand"><img src="file:///home/claude/cp-repo/web/icon-192.png">Červený pomeranč</div>
+    <div class="brand"><img src="file:///home/claude/cp-repo/web/icon-192.png">Lovec dovolených</div>
   </div>
 </div></body></html>`;
 
@@ -101,7 +101,7 @@ const kvrHtml = `<!doctype html><html><head>${HEAD}</head><body style="backgroun
   <div style="margin-top:18px;background:#fff8ee;color:#1a0f08;border-radius:20px;padding:18px 24px;font:700 26px/1.3 Manrope">💡 <b>Jak se tomu vyhnout:</b> v recenzích hledej fotky od hostů a slova <b>„řasy“</b>, <b>„hluk“</b>, <b>„transfer“</b>. Katalog fotí z dronu, hosté z lehátka.</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px">
     <div style="font:800 32px Manrope">Kolik čísel jsi zažil? 👇</div>
-    <div class="brand" style="color:#fff"><img src="file:///home/claude/cp-repo/web/icon-192.png">Červený pomeranč</div>
+    <div class="brand" style="color:#fff"><img src="file:///home/claude/cp-repo/web/icon-192.png">Lovec dovolených</div>
   </div>
 </div></body></html>`;
 (async () => {

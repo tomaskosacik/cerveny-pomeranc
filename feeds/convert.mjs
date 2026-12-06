@@ -1,4 +1,4 @@
-// Červený pomeranč – stažení a sjednocení XML feedů partnerů (Dovolená.cz, Invia.cz).
+// Lovec dovolených – stažení a sjednocení XML feedů partnerů (Dovolená.cz, Invia.cz).
 //
 //   node convert.mjs            -> stáhne všechny feedy z feeds.json do raw/<partner>/ a převede
 //   node convert.mjs --local    -> převede jen to, co už leží v raw/

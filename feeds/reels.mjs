@@ -1,4 +1,4 @@
-// Červený pomeranč – denní reels z nabídek.
+// Lovec dovolených – denní reels z nabídek.
 // Jednou denně (od 7:00 Prahy) vybere 3 nabídky a vyrobí z nich videa na výšku 1080×1920:
 //   1) „Hádej cenu“ – hotel, o který je na webu největší zájem (nebo nejlepší poměr cena/výkon); cena až na konci
 //   2) „A, nebo B?“ – dva hotely za skoro stejné peníze, lidi píšou do komentářů A/B
@@ -100,7 +100,7 @@ async function pickOffers() {
 
   // zájem z webu (posledních 3 dní)
   let zajem = [];
-  try { const r = await fetch('https://cervenypomeranc.cz/api/zajem', { signal: AbortSignal.timeout(15000) }); if (r.ok) zajem = (await r.json()).o || []; } catch {}
+  try { const r = await fetch('https://lovecdovolenych.cz/api/zajem', { signal: AbortSignal.timeout(15000) }); if (r.ok) zajem = (await r.json()).o || []; } catch {}
   const zScore = new Map(zajem.map((z) => [z.o, z.det + 3 * z.sav + 4 * z.wat + 3 * z.sha + 4 * z.cli]));
 
   const out = [];
@@ -336,7 +336,7 @@ function concat(files, out, cover) {
   execFileSync(FF, ['-v', 'error', '-y', '-ss', String(cover), '-i', out, '-frames:v', '1', '-q:v', '3', out.replace(/\.mp4$/, '.jpg')]);
 }
 
-const brand = (line = 'Každý den nové poklady · odkaz v profilu') => `<div class="brand"><i></i><div>Červený pomeranč<small>${esc(line)}</small></div></div>`;
+const brand = (line = 'Každý den nové poklady · odkaz v profilu') => `<div class="brand"><i></i><div>Lovec dovolených<small>${esc(line)}</small></div></div>`;
 const facts = (o) => `${nights(o.n)} · ${BOARD[o.board] || 'strava dle nabídky'}<br>letenka z ${AIR[o.air] || o.air} · odlet ${dm(o.dep)}`;
 const stars = (n) => '★'.repeat(n);
 
@@ -400,8 +400,8 @@ async function makeReel(item, n, dir) {
   const dur = scenes.reduce((s, x) => s + x.dur, 0);
   const o0 = item.o[0];
   const pin = item.kind === 'guess' ? `Správná cena: ${kcs(o0.ppp)} na osobu 🎯 ${o0.h.name}, ${nights(o0.n)}, ${BOARD[o0.board] || ''}. Kdo byl nejblíž? 👀`
-    : item.kind === 'ab' ? `Já jsem tým ${item.o[0].ppp <= item.o[1].ppp ? 'A' : 'B'} 🙋 Oba hotely s odkazy najdeš na cervenypomeranc.cz. A ty, A, nebo B? 👇`
-    : `Odkaz na hotel najdeš na cervenypomeranc.cz (odkaz v profilu). Cenu hlídáme každé dvě hodiny 🍊 Bral bys? 👇`;
+    : item.kind === 'ab' ? `Já jsem tým ${item.o[0].ppp <= item.o[1].ppp ? 'A' : 'B'} 🙋 Oba hotely s odkazy najdeš na lovecdovolenych.cz. A ty, A, nebo B? 👇`
+    : `Odkaz na hotel najdeš na lovecdovolenych.cz (odkaz v profilu). Cenu hlídáme každé dvě hodiny 🍊 Bral bys? 👇`;
   return { n, pin, kind: item.kind, title, file: `${n}.mp4`, cover: `${n}.jpg`, dur: Math.round(dur), caption, gids: item.o.map((o) => o.h.gid), hotels: item.o.map((o) => `${o.h.name} (${o.h.ctry})`), price: item.o.map((o) => o.ppp) };
 }
 
@@ -439,7 +439,7 @@ async function makeNotes(C, start, dir) {
     const note = { t: dn.t, gids: dn.l.map((o) => o.h.gid), i: dn.l.map((o) => [FLAG[o.h.ctry] || '🌍', `<b>${esc(place(o.h))} ${String(o.h.stars).replace('.', ',')}★ – <u>${kc(o.ppp)}</u>.</b> ${dn.drop ? `Levněji o ${kc(o.drop)}. ` : ''}${nights(o.n)}, ${esc(BOARD[o.board] || 'strava dle nabídky')}, odlet ${dm(o.dep)}`]) };
     note.i[Math.min(2, note.i.length - 1)][1] += '!!!';
     const cap = `${dn.t}\n\n${dn.l.map(line).join('\n')}\n\nCeny na osobu včetně letenky, platí k dnešnímu ránu a hýbou se každý den. Hotely a odkazy najdeš na webu, odkaz v profilu 🍊\n\nNapiš do komentářů, kam letíš ty 👇\n\n${dn.tags}`;
-    try { const it = await makeNote(note, start + out.length, dir, cap, 'note-data'); it.pin = 'Všechny hotely z poznámky s odkazy najdeš na cervenypomeranc.cz 🍊 Který bys bral? 👇'; out.push(it); } catch (e) { console.log('poznámka selhala', e.message); }
+    try { const it = await makeNote(note, start + out.length, dir, cap, 'note-data'); it.pin = 'Všechny hotely z poznámky s odkazy najdeš na lovecdovolenych.cz 🍊 Který bys bral? 👇'; out.push(it); } catch (e) { console.log('poznámka selhala', e.message); }
   }
   const tip = TIPS[DAYNO % TIPS.length];
   const cap = `${tip.t}\n\nUlož si to na později 📌 a napiš do komentářů, co bys přidal ty 👇\n\nKaždý den nová poznámka. Zájezdy, které za svou cenu opravdu stojí, najdeš na webu, odkaz v profilu 🍊\n\n${tip.tags}`;
@@ -524,7 +524,7 @@ async function makeList(kind, hook, chip, list, ask, capHead, tags, n, dir) {
   sc.push({ img: ph[0], dur: 3.0, blur: true, ov: [{ png: await png(`<div class="dim"></div><div class="mid"><div class="hk">${ask}</div><div class="cmt">Napiš číslo 1–${list.length} ↓</div><div class="sub">Ulož si to, ať to máš 📌</div></div>${brand()}`, P('e')), at: 0.05 }] });
   const cap = `${capHead}\n\n${list.map((o, i) => `${i + 1}) ${offerLine(o)}`).join('\n')}\nCeny na osobu včetně letenky, platí k dnešnímu ránu.\n\nKterý bys vzal? Napiš číslo do komentářů 👇 A ulož si to, ať to máš 📌\n\n${FOOT}\n\n${tags}`;
   const lit = await build(n, dir, kind, hook.replace(/<[^>]+>/g, '').replace(/ /g, ' '), sc, cap, 1.0, list.map((o) => o.h.gid));
-  lit.pin = 'Všech pět s odkazy a aktuální cenou najdeš na cervenypomeranc.cz 🍊 Pošli to tomu, s kým letíš 📩';
+  lit.pin = 'Všech pět s odkazy a aktuální cenou najdeš na lovecdovolenych.cz 🍊 Pošli to tomu, s kým letíš 📩';
   return lit;
 }
 async function makeBudget(C, used, n, dir) {
@@ -629,9 +629,9 @@ async function makePoster(o, kind, n, dir) {
     <div class="cta A" style="animation:pop .4s 2.3s both, blink 1s 2.9s infinite">👉 ODKAZ NA NABÍDKU V PROFILU</div>`;
   const seq = await frames(html, 7.5, join(t, 'f'));
   const sc = [{ img: ph[0], dur: 7.5, zoom: 'in', ov: [{ seq }] }];
-  const cap = `${SHORT_CTRY[o.h.ctry] || o.h.ctry} za ${kcs(o.ppp)} na osobu 🔥${kind === 'drop' ? ` Zlevnilo o ${kcs(o.drop)}!` : ''}\n\n🏨 ${o.h.name} ${stars(Math.round(o.h.stars))} · ${place(o.h)}\n✈️ letecky z ${AIR[o.air] || o.air} · 📅 ${range(o).replace(/ /g, ' ')} · ${nights(o.n)}\n🍹 ${BOARD[o.board] || 'strava dle nabídky'}\n\nNapiš BERU, jestli bys jel 👇 A pošli to tomu, s kým bys jel 📩\nOdkaz na nabídku najdeš na cervenypomeranc.cz (odkaz v profilu) 🍊\n\n${TAG(o.h.ctry)} #dovolena #lastminute #zajezd #levnadovolena`;
+  const cap = `${SHORT_CTRY[o.h.ctry] || o.h.ctry} za ${kcs(o.ppp)} na osobu 🔥${kind === 'drop' ? ` Zlevnilo o ${kcs(o.drop)}!` : ''}\n\n🏨 ${o.h.name} ${stars(Math.round(o.h.stars))} · ${place(o.h)}\n✈️ letecky z ${AIR[o.air] || o.air} · 📅 ${range(o).replace(/ /g, ' ')} · ${nights(o.n)}\n🍹 ${BOARD[o.board] || 'strava dle nabídky'}\n\nNapiš BERU, jestli bys jel 👇 A pošli to tomu, s kým bys jel 📩\nOdkaz na nabídku najdeš na lovecdovolenych.cz (odkaz v profilu) 🍊\n\n${TAG(o.h.ctry)} #dovolena #lastminute #zajezd #levnadovolena`;
   const it = await build(n, dir, kind === 'drop' ? 'poster-drop' : 'poster', kind === 'drop' ? 'Plakát – zlevnilo' : 'Plakát dne', sc, cap, 3.0, [o.h.gid]);
-  it.pin = `Nabídka s odkazem: cervenypomeranc.cz → ${o.h.name} 🍊 Cenu hlídáme každé dvě hodiny, kdyby se změnila, dáme vědět v příběhu.`;
+  it.pin = `Nabídka s odkazem: lovecdovolenych.cz → ${o.h.name} 🍊 Cenu hlídáme každé dvě hodiny, kdyby se změnila, dáme vědět v příběhu.`;
   return it;
 }
 
@@ -670,11 +670,11 @@ async function makePecky(C, used, n, dir) {
   }
   const outro = `<div class="vig"></div><div class="bub A" style="left:60px;right:160px;top:420px;animation:slam .5s .1s both">Který bereš? 😍</div>
     <div class="cta A" style="top:760px;animation:pop .4s .6s both, blink 1s 1.2s infinite">Napiš číslo 1–${N} 👇</div>
-    <div class="hn A" style="top:1000px;text-align:center;animation:fadeIn .4s 1s both">Všech ${N} s odkazem na<br><span>cervenypomeranc.cz</span></div>`;
+    <div class="hn A" style="top:1000px;text-align:center;animation:fadeIn .4s 1s both">Všech ${N} s odkazem na<br><span>lovecdovolenych.cz</span></div>`;
   sc.push({ img: ph[0], dur: 2.6, blur: true, ov: [{ seq: await frames(outro, 2.6, join(t, 'fo')) }] });
-  const cap = `To jsou dneska pecky! 🔥 ${P0.t}:\n\n${L.map((o, i) => `${i + 1}) ${FLAG[o.h.ctry] || ''} ${offerLine(o)}`).join('\n')}\nCeny na osobu včetně letenky.\n\nKterý bereš? Napiš číslo do komentářů 👇 A pošli to tomu, s kým letíš 📩\nVšechny s odkazem najdeš na cervenypomeranc.cz (odkaz v profilu) 🍊\n\n#lastminute #dovolena #zajezd #levnadovolena #cestovani`;
+  const cap = `To jsou dneska pecky! 🔥 ${P0.t}:\n\n${L.map((o, i) => `${i + 1}) ${FLAG[o.h.ctry] || ''} ${offerLine(o)}`).join('\n')}\nCeny na osobu včetně letenky.\n\nKterý bereš? Napiš číslo do komentářů 👇 A pošli to tomu, s kým letíš 📩\nVšechny s odkazem najdeš na lovecdovolenych.cz (odkaz v profilu) 🍊\n\n#lastminute #dovolena #zajezd #levnadovolena #cestovani`;
   const it = await build(n, dir, 'pecky', 'Pecky dne', sc, cap, 3.0, L.map((o) => o.h.gid));
-  it.pin = `Všech ${N} s odkazem a aktuální cenou najdeš na cervenypomeranc.cz 🍊 Já bych bral číslo ${1 + (DAYNO % N)}. A ty? 👇`;
+  it.pin = `Všech ${N} s odkazem a aktuální cenou najdeš na lovecdovolenych.cz 🍊 Já bych bral číslo ${1 + (DAYNO % N)}. A ty? 👇`;
   return it;
 }
 
@@ -740,16 +740,16 @@ async function makeIntro(C, used, n, dir) {
   const outro = `<div class="vig"></div>
     <div class="bub A" style="left:60px;right:120px;top:300px;animation:slam .45s .05s both">Ceny dneška. Zítra můžou být pryč. ⏰</div>
     <div class="cta A" style="top:700px;font-size:60px;animation:pop .35s .45s both, blink .8s 1s infinite">👉 KLIKNI NA ODKAZ V PROFILU</div>
-    <div class="hn A" style="top:930px;text-align:center;animation:fadeIn .3s .7s both">Všechny pecky na<br><span>cervenypomeranc.cz</span><br><small style="font-size:40px">Ulož si to 📌 a pošli tomu, s kým jedeš</small></div>`;
+    <div class="hn A" style="top:930px;text-align:center;animation:fadeIn .3s .7s both">Všechny pecky na<br><span>lovecdovolenych.cz</span><br><small style="font-size:40px">Ulož si to 📌 a pošli tomu, s kým jedeš</small></div>`;
   sc.push({ img: ph[0], dur: 1.9, blur: true, ov: [{ seq: await frames(outro, 1.9, join(t, 'fo')) }] });
-  const cap = `K moři se dá jet TEĎ 🌴 Tohle jsou dnešní pecky s největší slevou:\n\n${L.map((o, i) => `${i + 1}) ${FLAG[o.h.ctry] || ''} ${offerLine(o)}${o.disc >= 10 ? ` (sleva ${Math.round(o.disc)} %)` : o.drop >= 1000 ? ` (zlevnilo o ${kcs(o.drop)})` : ''}`).join('\n')}\nCeny na osobu včetně letenky, platí k dnešku.\n\n👉 Klikni na odkaz v profilu, všechny najdeš na cervenypomeranc.cz 🍊\nKterou bereš? Napiš číslo 👇 A pošli to tomu, s kým jedeš 📩\n\n#dovolena #lastminute #zajezd #levnadovolena #more #cestovani`;
+  const cap = `K moři se dá jet TEĎ 🌴 Tohle jsou dnešní pecky s největší slevou:\n\n${L.map((o, i) => `${i + 1}) ${FLAG[o.h.ctry] || ''} ${offerLine(o)}${o.disc >= 10 ? ` (sleva ${Math.round(o.disc)} %)` : o.drop >= 1000 ? ` (zlevnilo o ${kcs(o.drop)})` : ''}`).join('\n')}\nCeny na osobu včetně letenky, platí k dnešku.\n\n👉 Klikni na odkaz v profilu, všechny najdeš na lovecdovolenych.cz 🍊\nKterou bereš? Napiš číslo 👇 A pošli to tomu, s kým jedeš 📩\n\n#dovolena #lastminute #zajezd #levnadovolena #more #cestovani`;
   const it = await build(n, dir, 'intro', 'Pomeranč – pecky se slevou', sc, cap, 2.0, L.map((o) => o.h.gid));
   // zvuky: dopad pomeranče, švihy mezi nabídkami, cinknutí u výzvy
   const ev = [{ k: 'whoosh', t: 0.1, v: 0.5 }, { k: 'thud', t: 0.45, v: 1.2 }, { k: 'pop', t: 0.65 }];
   L.forEach((_, i) => { const s0 = 1.5 + i * 2.2; ev.push({ k: 'whoosh', t: Math.max(0, s0 - 0.12), v: 0.7 }, { k: 'pop', t: s0 + 0.3, v: 0.8 }); });
   ev.push({ k: 'whoosh', t: 1.5 + N * 2.2 - 0.12, v: 0.7 }, { k: 'ding', t: 1.5 + N * 2.2 + 0.45, v: 1 });
   addSfx(join(dir, `${n}.mp4`), ev, sc.reduce((x, y) => x + y.dur, 0));
-  it.pin = `Všechny pecky s odkazem a aktuální cenou najdeš na cervenypomeranc.cz 🍊 Cenu hlídáme každé dvě hodiny.`;
+  it.pin = `Všechny pecky s odkazem a aktuální cenou najdeš na lovecdovolenych.cz 🍊 Cenu hlídáme každé dvě hodiny.`;
   return it;
 }
 
@@ -784,7 +784,7 @@ async function makeLux(C, used, n, dir) {
     <div style="font:700 30px Manrope,sans-serif;color:rgba(255,255,255,.75);margin-bottom:26px">Ceny pro dva včetně letenky. Dnešní slevy cestovek.</div>
     ${rows}
     <div style="position:absolute;left:48px;right:48px;bottom:36px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(212,175,55,.4);padding-top:20px">
-      <div style="font:800 34px Manrope,sans-serif;color:#fff">👉 Všechny na <span style="color:#d4af37">cervenypomeranc.cz</span></div>
+      <div style="font:800 34px Manrope,sans-serif;color:#fff">👉 Všechny na <span style="color:#d4af37">lovecdovolenych.cz</span></div>
       <div style="font:800 28px Manrope,sans-serif;color:#0b0906;background:#d4af37;padding:12px 20px;border-radius:12px">Odkaz v profilu</div>
     </div></div>`;
   const page = await openPage(html);
@@ -795,8 +795,8 @@ async function makeLux(C, used, n, dir) {
   execFileSync(FF, ['-v', 'error', '-y', '-i', pngf, '-q:v', '2', img]);
   // verze na výšku: obrázek uprostřed na rozmazaném pozadí, 9 s
   execFileSync(FF, ['-v', 'error', '-y', '-loop', '1', '-framerate', String(FPS), '-t', '9', '-i', pngf, '-filter_complex', `[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=30:2,eq=brightness=-0.25[bg];[0:v]scale=${W}:-2[fg];[bg][fg]overlay=0:(H-h)/2,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage', '-crf', '20', '-movflags', '+faststart', join(dir, `${n}.mp4`)]);
-  const cap = `💎 Luxus ve slevě: pět hvězd až o ${Math.round(Math.max(...L.map((o) => o.disc)))} % levněji\n\n${L.map((o) => `${FLAG[o.h.ctry] || ''} ${o.h.name} ★★★★★ · ${place(o.h)} · ${nights(o.n)}, ${BOARD[o.board] || ''}\n   ${kcs(k(old2(o)))} ➜ ${kcs(two(o))} pro dva (sleva ${Math.round(o.disc)} %)`).join('\n')}\n\nCeny pro dva včetně letenky, platí k dnešku.\nKterý bys bral? 👇 Ulož si to 📌\nVšechny najdeš na cervenypomeranc.cz (odkaz v profilu) 🍊\n\n#luxus #dovolena #5hvezd #zajezd #cestovani`;
-  return { n, kind: 'lux', title: 'Luxus ve slevě (obrázek)', file: `${n}.mp4`, cover: `${n}.jpg`, dur: 9, caption: cap, gids: L.map((o) => o.h.gid), pin: 'Všechny luxusní hotely s odkazem najdeš na cervenypomeranc.cz 💎 Ceny hlídáme každé dvě hodiny.' };
+  const cap = `💎 Luxus ve slevě: pět hvězd až o ${Math.round(Math.max(...L.map((o) => o.disc)))} % levněji\n\n${L.map((o) => `${FLAG[o.h.ctry] || ''} ${o.h.name} ★★★★★ · ${place(o.h)} · ${nights(o.n)}, ${BOARD[o.board] || ''}\n   ${kcs(k(old2(o)))} ➜ ${kcs(two(o))} pro dva (sleva ${Math.round(o.disc)} %)`).join('\n')}\n\nCeny pro dva včetně letenky, platí k dnešku.\nKterý bys bral? 👇 Ulož si to 📌\nVšechny najdeš na lovecdovolenych.cz (odkaz v profilu) 🍊\n\n#luxus #dovolena #5hvezd #zajezd #cestovani`;
+  return { n, kind: 'lux', title: 'Luxus ve slevě (obrázek)', file: `${n}.mp4`, cover: `${n}.jpg`, dur: 9, caption: cap, gids: L.map((o) => o.h.gid), pin: 'Všechny luxusní hotely s odkazem najdeš na lovecdovolenych.cz 💎 Ceny hlídáme každé dvě hodiny.' };
 }
 
 // Doporučené časy pro 10 příspěvků denně

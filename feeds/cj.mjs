@@ -1,5 +1,5 @@
 // CJ Affiliate (Fischer, Exim Tours, TUI, Čedok): stažení zájezdů přes Product API (GraphQL).
-// Token je v GitHub secret CJ_TOKEN. CID = naše firma v CJ, PID = web cervenypomeranc.cz (pro affiliate odkazy).
+// Token je v GitHub secret CJ_TOKEN. CID = naše firma v CJ, PID = web lovecdovolenych.cz (pro affiliate odkazy).
 export const CJ_CID = '8131442', CJ_PID = '101932332';
 export const CJ_PARTNER = { '5905992': 'fischer', '5906045': 'exim', '6785595': 'tui', '6179554': 'cedok' };
 const FIELDS = `advertiserId advertiserName id title description imageLink additionalImageLink link price { amount currency }

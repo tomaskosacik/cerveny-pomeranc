@@ -1,4 +1,4 @@
-// Knihovna stálého obsahu pro reels Červeného pomeranče.
+// Knihovna stálého obsahu pro reels Lovce dovolených.
 // Točí se po dnech (každý formát má jinou délku seznamu, takže se kombinace neopakují).
 // Přidávej klidně další položky na konec seznamu – generátor je začne brát sám.
 

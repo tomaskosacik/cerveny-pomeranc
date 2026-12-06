@@ -6,4 +6,4 @@ Disallow: /reels
 Disallow: /pecky
 Disallow: /prispevky
 Disallow: /studio
-Sitemap: https://cervenypomeranc.cz/sitemap.xml
+Sitemap: https://lovecdovolenych.cz/sitemap.xml

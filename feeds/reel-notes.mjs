@@ -1,4 +1,4 @@
-// „Poznámky“ pro Červený pomeranč – formát jako iPhone poznámka (titulek, body s emoji, podpis).
+// „Poznámky“ pro Lovec dovolených – formát jako iPhone poznámka (titulek, body s emoji, podpis).
 // Stálé tipy se točí po dnech; datová poznámka se skládá z aktuálních nabídek v reels.mjs.
 // <b> = tučně, <u> = podtržené klíčové slovo, !!! se obarví červeně.
 export const TIPS = [
@@ -69,7 +69,7 @@ export const TIPS = [
     ['🏨', '<b>Berou 4★ s výborným hodnocením místo průměrné 5★.</b> Rozdíl poznáš jen <u>v ceně</u>.'],
     ['🍽️', '<b>Polopenze tam, kde se dá levně najíst venku.</b> All inclusive tam, kde <u>ne</u>.'],
     ['✈️', '<b>Porovnávají letiště.</b> Praha, Brno, Ostrava, <u>Vídeň</u>.'],
-    ['🍊', '<b>Mají Pomeranč na ploše.</b> Ceny za ně hlídáme každé <u>dvě hodiny</u>!!!'],
+    ['🍊', '<b>Mají Lovce na ploše.</b> Ceny za ně hlídáme každé <u>dvě hodiny</u>!!!'],
   ], tags: '#dovolena #levnadovolena #zajezd #lastminute #cestovani' },
   { t: 'Věci o letadlech, které ti nikdo neřekl ✈️', i: [
     ['🪟', '<b>Malá dírka v okénku tam je schválně.</b> Vyrovnává tlak mezi skly <u>okna</u>.'],
@@ -205,5 +205,5 @@ export function noteHtml(n, now = new Date()) {
   const items = n.i.map(([e, h]) => `<div class="ni"><span class="e">${e}</span><span>${h.replace(/!!!/g, '<span class="x">!!!</span>')}</span></div>`).join('');
   return `<div class="note" id="note"><div class="nb"><span>‹ Poznámky</span><span class="ic"><i class="sq"></i><i></i></span></div><div class="nd">${date}</div>`
     + `<div class="nt">${n.t}</div>${items}<div class="nf"><div class="f1"><span>👉</span><span>Sleduj nás, každý den nová poznámka</span></div>`
-    + `<div class="f2">Z tisíců zájezdů vybíráme ty, které za svou cenu opravdu stojí. Ceny hlídáme každé dvě hodiny.</div><div class="f3">Červený pomeranč · cervenypomeranc.cz</div></div></div>`;
+    + `<div class="f2">Z tisíců zájezdů vybíráme ty, které za svou cenu opravdu stojí. Ceny hlídáme každé dvě hodiny.</div><div class="f3">Lovec dovolených · lovecdovolenych.cz</div></div></div>`;
 }

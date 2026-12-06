@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="cs"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><title>Pecky do skupiny · Červený pomeranč</title>
+<meta name="robots" content="noindex,nofollow"><title>Pecky do skupiny · Lovec dovolených</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Studio"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,7 +44,7 @@ h1{font:800 26px/1.1 'Bricolage Grotesque',sans-serif;margin:12px 0 4px;letter-s
 </style></head><body><div class="w">
 <nav><a href="/reels.html">🎬 Reels na dnes</a><a href="/prispevky.html">🖼️ Příspěvky</a><a class="on" href="/pecky.html">🔥 Pecky do skupiny</a><a href="/prehled.html">📊 Přehled</a></nav>
 <h1>Pecky do skupiny</h1>
-<p class="how">Nahoře jsou nabídky s největší slevou a nejlepší cenou za hotel. <b>Obrázek + text</b> otevře sdílení: obrázek s cenou uložíš nebo pošleš rovnou do Facebooku. <b>Kopírovat text</b> dá do schránky popisek s odkazem přímo na tu nabídku na Pomeranči. Kroužkem vpravo nahoře vybereš víc nabídek do jednoho příspěvku.</p>
+<p class="how">Nahoře jsou nabídky s největší slevou a nejlepší cenou za hotel. <b>Obrázek + text</b> otevře sdílení: obrázek s cenou uložíš nebo pošleš rovnou do Facebooku. <b>Kopírovat text</b> dá do schránky popisek s odkazem přímo na tu nabídku u Lovce dovolených. Kroužkem vpravo nahoře vybereš víc nabídek do jednoho příspěvku.</p>
 <div class="f">
   <select id="sort"><option value="score">🔥 Pecka (nejlepší)</option><option value="disc">Největší sleva</option><option value="drop">Největší zlevnění</option><option value="value">Nejlevnější za hotel</option><option value="price">Nejnižší cena</option></select>
   <select id="ctry"><option value="">Všechny země</option></select>
@@ -63,7 +63,7 @@ h1{font:800 26px/1.1 'Bricolage Grotesque',sans-serif;margin:12px 0 4px;letter-s
 <script>
 (function(){
 var $=function(id){return document.getElementById(id)};
-var SITE='https://cervenypomeranc.cz/',UTM='?utm_source=facebook&utm_medium=skupina&utm_campaign=pecky';
+var SITE='https://lovecdovolenych.cz/',UTM='?utm_source=facebook&utm_medium=skupina&utm_campaign=pecky';
 var SHORT={'Spojené arabské emiráty':'Emiráty','Dominikánská republika':'Dominikána','Kapverdské ostrovy':'Kapverdy','Kanárské ostrovy':'Kanáry'};
 var FLAG={'Egypt':'🇪🇬','Turecko':'🇹🇷','Spojené arabské emiráty':'🇦🇪','Kanárské ostrovy':'🇮🇨','Thajsko':'🇹🇭','Řecko':'🇬🇷','Tunisko':'🇹🇳','Kapverdské ostrovy':'🇨🇻','Maledivy':'🇲🇻','Zanzibar':'🇹🇿','Dominikánská republika':'🇩🇴','Mexiko':'🇲🇽','Omán':'🇴🇲','Kypr':'🇨🇾','Španělsko':'🇪🇸','Mauricius':'🇲🇺','Srí Lanka':'🇱🇰','Kuba':'🇨🇺','Seychely':'🇸🇨','Bulharsko':'🇧🇬','Itálie':'🇮🇹','Portugalsko':'🇵🇹','Chorvatsko':'🇭🇷','Albánie':'🇦🇱','Černá Hora':'🇲🇪','Malta':'🇲🇹','Jordánsko':'🇯🇴','Maroko':'🇲🇦'};
 var AIR={PRG:'Prahy',OSR:'Ostravy',BRQ:'Brna',PED:'Pardubic',KTW:'Katovic',VIE:'Vídně',BTS:'Bratislavy',BUD:'Budapešti',KRK:'Krakova'};
@@ -120,7 +120,7 @@ function render(){var L=filtered(),h='';
       +'<div class="ln">'+(FLAG[o.ctry]||'')+' '+esc(place(o))+' · '+esc(range(o))+' · '+nights(o.n)+'<br>'+esc(BOARD[o.board]||'')+' · z '+esc(AIR[o.air]||o.air)+'</div>'
       +'<div class="pr"><b>'+kc(o.ppp)+'</b>'+(o.drop>=1000?'<s>'+kc(o.old)+'</s>':'')+'<span class="ln">/ osoba</span></div>'
       +'<div class="why">'+esc(why(o))+'</div>'
-      +'<div class="bt"><button class="b1" data-img>Obrázek + text</button><button class="b2" data-txt>Kopírovat text</button><a class="b3" href="'+esc(link([o.gid]))+'" target="_blank" rel="noopener">Otevřít na Pomeranči ↗</a></div></div></div>'});
+      +'<div class="bt"><button class="b1" data-img>Obrázek + text</button><button class="b2" data-txt>Kopírovat text</button><a class="b3" href="'+esc(link([o.gid]))+'" target="_blank" rel="noopener">Otevřít na webu ↗</a></div></div></div>'});
   $('list').innerHTML=h||'<p class="empty">Nic neodpovídá filtrům.</p>';$('more').hidden=L.length<=LIM;bar()}
 function byG(g){for(var i=0;i<ALL.length;i++)if(ALL[i].gid===g)return ALL[i]}
 function bar(){var n=Object.keys(SEL).length;$('bar').classList.toggle('on',n>0);$('barN').textContent=n+' vybráno'}
@@ -151,7 +151,7 @@ function poster(o,i,n){return Promise.all([loadImg('/api/img?u='+encodeURICompon
   x.fillStyle='#fff';x.font='700 36px Manrope';x.fillText('  '+nights(o.n)+' · '+(BOARD[o.board]||'')+' · '+range(o),60+sw,H-175);
   x.fillStyle='#f2621f';rr(44,H-130,W-88,90,22);x.fill();x.fillStyle='#fff';x.font='800 40px Manrope';
   if(lg){x.save();rr(64,H-118,66,66,33);x.clip();x.drawImage(lg,64,H-118,66,66);x.restore()}
-  x.fillText('Nabídka na cervenypomeranc.cz',150,H-72);
+  x.fillText('Nabídka na lovecdovolenych.cz',150,H-72);
   return new Promise(function(ok){cv.toBlob(function(b){ok(new File([b],'pecka-'+(i||1)+'.jpg',{type:'image/jpeg'}))},'image/jpeg',.9)})})}
 function share(L,text){copy(text);toast('Text zkopírován, chystám obrázek…');
   var ps=[],chain=Promise.resolve();L.forEach(function(o,i){chain=chain.then(function(){return poster(o,i+1,L.length).then(function(f){ps.push(f)})})});

@@ -1,4 +1,4 @@
-/* Červený pomeranč – sdílená logika stránek (tržiště, speciály).
+/* Lovec dovolených – sdílená logika stránek (tržiště, speciály).
    Zkušební provoz: nabídky generuje ukázkový generátor níže. Po napojení feedů partnerů
    se pole ITEMS naplní z API a zbytek stránky zůstane beze změny. */
 (function(){
@@ -272,7 +272,7 @@ function cpEv(ev,o){o=o||{};o.ev=ev;o.app=IS_APP?1:0;EVQ.push(o);clearTimeout(EV
 function evFlush(){if(!EVQ.length)return;var b=JSON.stringify({e:EVQ.splice(0,10)});try{if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true}).catch(function(){});}catch(e){}if(EVQ.length)evFlush();}
 window.addEventListener('pagehide',evFlush);
 (function(){var p=new URLSearchParams(location.search),src=p.get('utm_source')?p.get('utm_source')+(p.get('utm_campaign')?'/'+p.get('utm_campaign'):''):null;
-  if(!src&&document.referrer){try{var h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h&&h.indexOf('cervenypomeranc')<0)src=h;}catch(e){}}
+  if(!src&&document.referrer){try{var h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h&&h.indexOf('cervenypomeranc')<0&&h.indexOf('lovecdovolenych')<0)src=h;}catch(e){}}
   if(!src&&/FBAN|FBAV|FB_IAB/.test(navigator.userAgent))src='facebook (aplikace)';if(!src&&/Instagram/.test(navigator.userAgent))src='instagram (aplikace)';
   if(!src&&IS_APP)src='ikona na ploše';
   cpEv('view',{src:src,k:location.pathname});})();
@@ -281,7 +281,7 @@ function b64uToU8(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+
 function api(path,body){return fetch('/api/'+path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j;});});}
 function pushError(e){
   var m=String(e&&e.message||e);
-  if(m==='ios') return 'Na iPhonu fungují upozornění jen z aplikace na ploše: v Safari klepni na Sdílet → Přidat na plochu, otevři Pomeranč z plochy a zapni to tam.';
+  if(m==='ios') return 'Na iPhonu fungují upozornění jen z aplikace na ploše: v Safari klepni na Sdílet → Přidat na plochu, otevři Lovce z plochy a zapni to tam.';
   if(m==='unsupported') return 'Tenhle prohlížeč upozornění neumí. Zkus Chrome nebo Safari.';
   if(m==='denied') return 'Upozornění jsou v prohlížeči zakázaná. Povol je v nastavení webu (ikona zámku vedle adresy).';
   return 'Nepovedlo se: '+m;
@@ -323,7 +323,7 @@ var IN_APP=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|TikTok|musical_ly|Bytedance|Line\//
 var IS_ANDROID=/Android/i.test(navigator.userAgent);
 var IS_MOBILE=IS_IOS||IS_ANDROID;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();INST.prompt=e;});
-window.addEventListener('appinstalled',function(){cpEv('inst_ok',{k:'appinstalled'});if(window.cpTrack)cpTrack('PridaniNaPlochu');try{localStorage.setItem('cp_installed','1')}catch(e){}hideInstall();toast('Hotovo, Pomeranč je na ploše 🍊');});
+window.addEventListener('appinstalled',function(){cpEv('inst_ok',{k:'appinstalled'});if(window.cpTrack)cpTrack('PridaniNaPlochu');try{localStorage.setItem('cp_installed','1')}catch(e){}hideInstall();toast('Hotovo, Lovec je na ploše 🍊');});
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function installMode(){
@@ -338,19 +338,19 @@ var SHARE_ICO='<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-a
 var PLUS_ICO='<span style="display:inline-grid;place-items:center;width:20px;height:20px;border:1.8px solid currentColor;border-radius:5px;font-weight:800;line-height:1;vertical-align:-4px">+</span>';
 function hideInstall(){var el=document.getElementById('isheet');if(el)el.remove();}
 var INST_T={
-  auto:['Přidej si Pomeranč na plochu','Každé ráno poklady dne, na ikoně uvidíš, kolik přibylo nových nabídek. Zdarma, bez registrace.'],
-  lock:['Odemkni celý tucet','Přidej si Pomeranč na plochu a otevři ho z ikony. Uvidíš všechno a dáme vědět, když něco výrazně zlevní.'],
-  save:['Uloženo ♥ Chceš ho mít po ruce?','Přidej si Pomeranč na plochu. Uložené nabídky najdeš jedním klepnutím a dáme vědět, když něco výrazně zlevní.'],
-  detail:['Chceš vědět, až to zlevní?','Přidej si Pomeranč na plochu. Pohlídáme ceny a pošleme ti jen opravdové poklady, žádný spam.'],
-  watch:['Hlídání ceny funguje z ikony na ploše','Na iPhonu umí upozornění jen Pomeranč z plochy. Přidej si ho, otevři z ikony a u hotelu klepni znovu na 🔔. Jakmile zlevní, cinkne ti to.'],
-  manual:['Přidej si Pomeranč na plochu','Každé ráno poklady dne, na ikoně uvidíš, kolik přibylo nových nabídek. Zdarma, bez registrace.']
+  auto:['Přidej si Lovce na plochu','Každé ráno poklady dne, na ikoně uvidíš, kolik přibylo nových nabídek. Zdarma, bez registrace.'],
+  lock:['Odemkni celý tucet','Přidej si Lovce na plochu a otevři ho z ikony. Uvidíš všechno a dáme vědět, když něco výrazně zlevní.'],
+  save:['Uloženo ♥ Chceš ho mít po ruce?','Přidej si Lovce na plochu. Uložené nabídky najdeš jedním klepnutím a dáme vědět, když něco výrazně zlevní.'],
+  detail:['Chceš vědět, až to zlevní?','Přidej si Lovce na plochu. Pohlídáme ceny a pošleme ti jen opravdové poklady, žádný spam.'],
+  watch:['Hlídání ceny funguje z ikony na ploše','Na iPhonu umí upozornění jen Lovec z plochy. Přidej si ho, otevři z ikony a u hotelu klepni znovu na 🔔. Jakmile zlevní, cinkne ti to.'],
+  manual:['Přidej si Lovce na plochu','Každé ráno poklady dne, na ikoně uvidíš, kolik přibylo nových nabídek. Zdarma, bez registrace.']
 };
 function showInstall(why,name){
   var mode=installMode();
   if(mode) cpEv('inst_show',{k:mode,src:why});
-  if(!mode){ if(why==='manual') toast(IS_APP?'Pomeranč už máš na ploše 🍊':'Na počítači stačí záložka. Na plochu si Pomeranč přidej v mobilu.'); return; }
+  if(!mode){ if(why==='manual') toast(IS_APP?'Lovce už máš na ploše 🍊':'Na počítači stačí záložka. Na plochu si Lovce přidej v mobilu.'); return; }
   hideInstall();
-  var el=document.createElement('div');el.id='isheet';el.className='isheet'+(mode==='ios'?' ios':'');el.setAttribute('role','dialog');el.setAttribute('aria-label','Přidat Pomeranč na plochu');
+  var el=document.createElement('div');el.id='isheet';el.className='isheet'+(mode==='ios'?' ios':'');el.setAttribute('role','dialog');el.setAttribute('aria-label','Přidat Lovce na plochu');
   var head='<button type="button" class="ix" aria-label="Zavřít">✕</button><div class="ih"><img src="/icon-192.png?v=2" alt="" width="52" height="52"><div><b>'+(INST_T[why]||INST_T.auto)[0]+'</b><span>'+(INST_T[why]||INST_T.auto)[1].replace('{h}',esc(name||'tenhle hotel'))+'</span></div></div>';
   var body='';
   if(mode==='prompt') body='<button type="button" class="btn or ibtn" data-i="prompt">📲 Přidat na plochu</button>';
@@ -365,7 +365,7 @@ function showInstall(why,name){
     if(e.target.closest('.ix')){lsSet('cp_inst_dismiss',Date.now());hideInstall();return;}
     var b=e.target.closest('[data-i]');if(!b)return;var a=b.getAttribute('data-i');
     if(a==='prompt'&&INST.prompt){INST.prompt.prompt();INST.prompt.userChoice.then(function(r){if(r.outcome==='accepted'){hideInstall();cpEv('inst_ok',{k:'prompt'});}INST.prompt=null;});}
-    if(a==='have'){lsSet('cp_installed','1');hideInstall();toast('Super! Otevírej Pomeranč z ikony na ploše 🍊');return;}
+    if(a==='have'){lsSet('cp_installed','1');hideInstall();toast('Super! Otevírej Lovce z ikony na ploše 🍊');return;}
     if(a==='chrome') location.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href)+';end';
     if(a==='safari') location.href='x-safari-'+location.href;
   });
@@ -398,7 +398,7 @@ function welcomeApp(){
   if(!IS_APP||lsGet('cp_app_welcome')) return; lsSet('cp_app_welcome','1'); lsSet('cp_installed','1');if(window.cpTrack)cpTrack('PrvniSpusteniZPlochy');cpEv('app_first');
   if(!pushSupported()||PUSH_ID) return;
   var el=document.createElement('div');el.id='isheet';el.className='isheet';
-  el.innerHTML='<button type="button" class="ix" aria-label="Zavřít">✕</button><div class="ih"><img src="/icon-192.png?v=2" alt="" width="52" height="52"><div><b>Vítej v Pomeranči 🍊</b><span>Chceš vědět, když něco výrazně zlevní? Ráno souhrn, přes den jen opravdové poklady.</span></div></div><button type="button" class="btn or ibtn" data-i="push">☀ Zapnout ranní poklady</button>';
+  el.innerHTML='<button type="button" class="ix" aria-label="Zavřít">✕</button><div class="ih"><img src="/icon-192.png?v=2" alt="" width="52" height="52"><div><b>Vítej u Lovce dovolených 🍊</b><span>Chceš vědět, když něco výrazně zlevní? Ráno souhrn, přes den jen opravdové poklady.</span></div></div><button type="button" class="btn or ibtn" data-i="push">☀ Zapnout ranní poklady</button>';
   document.body.appendChild(el);requestAnimationFrame(function(){el.classList.add('on');});
   el.addEventListener('click',function(e){
     if(e.target.closest('.ix')){hideInstall();return;}
@@ -811,7 +811,7 @@ function home(){
       '<button type="button" class="stat" data-st="sleva"><svg class="i ic"><use href="#i-down"/></svg><div><div class="k">Ceny klesly</div><div class="v down">'+nDrop+'</div></div></button></div>'+
       '<div class="ed mono"><span>VÝBĚR '+['NE','PO','ÚT','ST','ČT','PÁ','SO'][sl.getDay()]+' '+sl.getDate()+'. '+(sl.getMonth()+1)+'. · '+pad(sl.getHours())+':'+pad(sl.getMinutes())+'</span><span>'+terms.toLocaleString('cs-CZ')+' termínů → 12</span><span>další za <b data-cd>--:--:--</b></span></div>'+
       '<h1>Dnešní tucet</h1><p class="lead">Ze všech zájezdů, které cestovky právě prodávají, vybereme dvanáct, které za svou cenu opravdu stojí. U každého napíšeme proč. Každé dvě hodiny nový výběr.</p>'+
-      '<article class="hero" data-open="'+H.id+'" tabindex="0"><div class="hpic">'+pic(H,240)+'<span class="hlab mono">01 · POMERANČ DNE</span></div>'+
+      '<article class="hero" data-open="'+H.id+'" tabindex="0"><div class="hpic">'+pic(H,240)+'<span class="hlab mono">01 · ÚLOVEK DNE</span></div>'+
       '<div class="hb"><div class="tt">'+esc(place(H))+'</div><div class="th">'+esc(H.hotel.name)+' <span class="st">'+'★'.repeat(H.hotel.stars)+'</span>'+(H.hotel.rating?' <span class="rt">'+rate(H)+'</span>':'')+'</div>'+
       '<div class="hk mono"><div><small>ODLET</small>'+(AIR[H.air]||H.air)+'</div><div><small>TERMÍN</small>'+dc(H.dep)+'–'+dc(H.ret)+'</div><div><small>DÉLKA</small>'+nights(H.n)+'</div><div><small>STRAVA</small>'+(BOARD[H.board]||'–')+'</div></div>'+
       '<div class="hp"><div class="p num">'+kc(H.ppp)+'</div><small>za osobu · '+kc(H.ppn)+' za noc</small></div>'+
@@ -996,7 +996,7 @@ function home(){
     var pon=$('pushOn'),pmsg=$('pushMsg'),pair=$('pushAir');
     function pushUI(st){if(st&&st.daily){pon.textContent='Vypnout ranní poklady';pon.className='btn ghost';pmsg.textContent='Zapnuto'+(st.air?' pro odlety '+(AIR_FROM[st.air]||st.air):'')+'. Další poklady zítra kolem osmé.';if(st.air)pair.value=st.air;}else{pon.textContent='Zapnout ranní poklady';pon.className='btn or';}}
     if(PUSH_ID) api('me?id='+encodeURIComponent(PUSH_ID)).then(pushUI).catch(function(){PUSH_ID=null;});
-    if(IS_IOS&&!IS_APP) pmsg.textContent='Na iPhonu nejdřív přidej Pomeranč na plochu (Safari → Sdílet → Přidat na plochu) a zapni to z aplikace.';
+    if(IS_IOS&&!IS_APP) pmsg.textContent='Na iPhonu nejdřív přidej Lovce na plochu (Safari → Sdílet → Přidat na plochu) a zapni to z aplikace.';
     pon.addEventListener('click',function(){
       var turnOff=pon.textContent.indexOf('Vypnout')===0; pon.disabled=true;
       (turnOff?navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(s){return api('subscribe',{sub:s.toJSON(),daily:false});})
@@ -1028,16 +1028,16 @@ function home(){
       if(!rows.length) return;
       rows.forEach(function(r){r.classList.add('lk');r.setAttribute('aria-hidden','true');r.tabIndex=-1;});
       var d=document.createElement('div');d.className='lockbox';
-      d.innerHTML='<div class="lk-i">🔒</div><b>'+title+'</b><p>'+txt+'</p><button type="button" class="btn or" data-lk="cta">📲 Přidat Pomeranč na plochu</button><button type="button" class="lk-no" data-lk="no">Teď ne, ukázat i tak</button>';
+      d.innerHTML='<div class="lk-i">🔒</div><b>'+title+'</b><p>'+txt+'</p><button type="button" class="btn or" data-lk="cta">📲 Přidat Lovce na plochu</button><button type="button" class="lk-no" data-lk="no">Teď ne, ukázat i tak</button>';
       rows[0].parentNode.insertBefore(d,rows[0]);
       d.addEventListener('click',function(e){var b=e.target.closest('[data-lk]');if(!b)return;e.stopPropagation();
         if(b.getAttribute('data-lk')==='cta'){cpEv('lock_cta',{k:where});showInstall('lock');}
         else{cpEv('unlock',{k:where});lsSet('cp_unlock',new Date().toDateString());document.querySelectorAll('.lk').forEach(function(x){x.classList.remove('lk');x.removeAttribute('aria-hidden');x.tabIndex=0;});document.querySelectorAll('.lockbox').forEach(function(x){x.remove();});}});
     }
     var tr=[].slice.call(document.querySelectorAll('#dnes .tl .tr')).slice(5);
-    lock(tr,'Zbylých '+tr.length+' pokladů z dnešního tuctu','Vidí je jen ti, kdo mají Pomeranč na ploše. Zdarma, bez registrace, a k tomu upozornění, když něco výrazně zlevní.','tucet');
+    lock(tr,'Zbylých '+tr.length+' pokladů z dnešního tuctu','Vidí je jen ti, kdo mají Lovce na ploše. Zdarma, bez registrace, a k tomu upozornění, když něco výrazně zlevní.','tucet');
     var cy=[].slice.call(document.querySelectorAll('#chytaky .cy'));
-    lock(cy,'Chytáky jsou jen pro Pomeranč na ploše','Nelogičnosti v cenících, které jinde nenajdeš. Přidej si Pomeranč na plochu a odemkneš je.','chytaky');
+    lock(cy,'Chytáky jsou jen pro Lovce na ploše','Nelogičnosti v cenících, které jinde nenajdeš. Přidej si Lovce na plochu a odemkneš je.','chytaky');
   })();
   // měření zapojení: jak daleko lidé dojdou a jak dlouho zůstanou
   if('IntersectionObserver' in window){var SEEN={};var io=new IntersectionObserver(function(es){es.forEach(function(en){var id=en.target.id;if(en.isIntersecting&&!SEEN[id]){SEEN[id]=1;cpEv('seen',{k:id});io.unobserve(en.target);}});},{threshold:0.25});

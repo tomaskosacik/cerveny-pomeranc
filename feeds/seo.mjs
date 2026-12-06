@@ -8,7 +8,7 @@ import { COUNTRIES, RESORTS, AIRPORTS, MONTHS, BOARD, RELATED } from './seo-dest
 const HERE = new URL('.', import.meta.url).pathname;
 const DATA = process.argv[2] || HERE + 'out/web/';
 const OUT = process.argv[3] || HERE + 'out/seo/';
-const SITE = 'https://cervenypomeranc.cz';
+const SITE = 'https://lovecdovolenych.cz';
 const MIN_HOTELS = 6;
 
 const M = JSON.parse(await readFile(DATA + 'main.json', 'utf8'));
@@ -190,38 +190,38 @@ function meta(p) {
   const mon = (i) => MONTHS[i][1];
   switch (p.kind) {
     case 'country': return {
-      title: `Dovolená ${c.loc}: zájezdy od ${od}, nejlevnější termíny | Červený pomeranč`,
+      title: `Dovolená ${c.loc}: zájezdy od ${od}, nejlevnější termíny | Lovec dovolených`,
       h1: `Dovolená ${c.loc}`, sub: `Aktuální zájezdy ${c.gen} od ${od} na osobu`,
       desc: `Zájezdy ${c.gen} z ${st.hotels.size} hotelů, od ${od}. Kdy je nejlevnější, odkud se létá, all inclusive a počasí. Ceny aktualizujeme každé 2 hodiny.` };
     case 'resort': return {
-      title: `${p.r.name}: zájezdy od ${od}, kdy je nejlevněji | Červený pomeranč`,
+      title: `${p.r.name}: zájezdy od ${od}, kdy je nejlevněji | Lovec dovolených`,
       h1: `Dovolená ${p.r.loc}`, sub: `${c.name} · aktuální zájezdy ${p.r.gen} od ${od} na osobu`,
       desc: `${p.r.name}: ${st.hotels.size} hotelů a zájezdy od ${od}. Nejlevnější měsíce, odlety ${st.airports.slice(0, 3).map((x) => AIRPORTS[x.a].name).join(', ') || 'z Česka'}, all inclusive. Aktualizováno každé 2 hodiny.` };
     case 'airport': return {
-      title: `${c.short || c.name} ${p.a.name}: zájezdy od ${od} | Červený pomeranč`,
+      title: `${c.short || c.name} ${p.a.name}: zájezdy od ${od} | Lovec dovolených`,
       h1: `Zájezdy ${c.gen} ${p.a.name}`, sub: `Odlety z letiště ${p.a.city} · od ${od} na osobu`,
       desc: `Dovolená ${c.loc} s odletem ${p.a.name}: ${st.hotels.size} hotelů od ${od}. Termíny, ceny podle měsíců a nejlepší nabídky. Aktualizujeme každé 2 hodiny.` };
     case 'month': return {
-      title: `${c.short || c.name} ${mon(p.mi)} ${p.y}: zájezdy od ${od}, počasí | Červený pomeranč`,
+      title: `${c.short || c.name} ${mon(p.mi)} ${p.y}: zájezdy od ${od}, počasí | Lovec dovolených`,
       h1: `Dovolená ${c.loc} ${mon(p.mi)} ${p.y}`, sub: `Zájezdy s odletem ${mon(p.mi)} ${p.y} · od ${od} na osobu`,
       desc: `Kam ${mon(p.mi)} ${p.y}? ${c.name}: ${st.hotels.size} hotelů s odletem ${mon(p.mi)} od ${od}. Teploty, ceny a nejlepší termíny.` };
     case 'ai': return {
-      title: `${c.short || c.name} all inclusive: zájezdy od ${od} | Červený pomeranč`,
+      title: `${c.short || c.name} all inclusive: zájezdy od ${od} | Lovec dovolených`,
       h1: `${c.short || c.name} all inclusive`, sub: `Zájezdy ${c.gen} s all inclusive od ${od} na osobu`,
       desc: `All inclusive ${c.loc}: ${st.hotels.size} hotelů od ${od}. Porovnání cen podle měsíců a letišť, hodnocení hostů. Aktualizováno každé 2 hodiny.` };
     case 'lm': return {
-      title: `Last minute ${c.short || c.name}: zájezdy od ${od} | Červený pomeranč`,
+      title: `Last minute ${c.short || c.name}: zájezdy od ${od} | Lovec dovolených`,
       h1: `Last minute ${c.loc}`, sub: `Odlety v příštích 3 týdnech · od ${od} na osobu`,
       desc: `Last minute ${c.gen} s odletem do 3 týdnů: ${st.hotels.size} hotelů od ${od}. Přehled aktualizujeme každé 2 hodiny.` };
     case 'fm': return {
-      title: `First minute ${c.short || c.name} 2027: léto od ${od} | Červený pomeranč`,
+      title: `First minute ${c.short || c.name} 2027: léto od ${od} | Lovec dovolených`,
       h1: `First minute ${c.short || c.name} 2027`, sub: `Léto a podzim 2027 · od ${od} na osobu`,
       desc: `First minute ${c.gen} na léto 2027: ${st.hotels.size} hotelů od ${od}. Které měsíce jsou nejlevnější a odkud se létá.` };
   }
 }
 
 function crumbs(p) {
-  const a = [['Červený pomeranč', '/'], ['Dovolená', '/dovolena/']];
+  const a = [['Lovec dovolených', '/'], ['Dovolená', '/dovolena/']];
   a.push([p.c.short || p.c.name, p.c.url]);
   if (p.kind === 'resort') a.push([p.r.name, p.url]);
   else if (p.kind === 'airport') a.push([p.a.name, p.url]);
@@ -332,7 +332,7 @@ function faq(p) {
 // ------------------------------------------------------------ HTML
 const TRACK = `<script>(function(){var Q=[],T;function f(){if(!Q.length)return;var b=JSON.stringify({e:Q.splice(0,10)});try{if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true})}catch(e){}}
 function ev(e,o){o=o||{};o.ev=e;o.app=0;Q.push(o);clearTimeout(T);T=setTimeout(f,300)}addEventListener('pagehide',f);
-var r='';try{r=new URL(document.referrer).hostname.replace(/^www\\./,'')}catch(e){}var s=/google|seznam|bing|duckduckgo/.test(r)?'vyhledávač ('+r.split('.')[0]+')':(r&&r.indexOf('cervenypomeranc')<0?r:'přímo');
+var r='';try{r=new URL(document.referrer).hostname.replace(/^www\\./,'')}catch(e){}var s=/google|seznam|bing|duckduckgo/.test(r)?'vyhledávač ('+r.split('.')[0]+')':(r&&r.indexOf('cervenypomeranc')<0&&r.indexOf('lovecdovolenych')<0?r:'přímo');
 ev('view',{src:'seo: '+s,k:location.pathname});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.go');if(a){ev('click',{k:a.dataset.k,x:a.dataset.x,v:+a.dataset.v,src:'seo'});f();}},true);
 [15,60].forEach(function(t){setTimeout(function(){if(!document.hidden)ev('stay',{v:t})},t*1000)});})();</script>`;
@@ -351,12 +351,12 @@ function page(p) {
 <meta name="description" content="${esc(m.desc)}">
 <link rel="canonical" href="${SITE}${p.url}">
 <meta property="og:title" content="${esc(m.h1)} – zájezdy od ${st.cheapest ? kc(st.cheapest.price) : ''}"><meta property="og:description" content="${esc(m.desc)}">
-<meta property="og:image" content="${SITE}/og.png"><meta property="og:url" content="${SITE}${p.url}"><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="Červený pomeranč">
+<meta property="og:image" content="${SITE}/og.png"><meta property="og:url" content="${SITE}${p.url}"><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="Lovec dovolených">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/seo.css">
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
 </head><body>
-<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Červený pomeranč</a><a class="app" href="/">Dnešní tucet →</a></header>
+<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Lovec dovolených</a><a class="app" href="/">Dnešní tucet →</a></header>
 <main class="w">
 <nav class="bc" aria-label="Drobečková navigace">${cr.map(([n, u], i) => (i < cr.length - 1 ? `<a href="${u}">${esc(n)}</a>` : `<span>${esc(n)}</span>`)).join(' › ')}</nav>
 <h1>${esc(m.h1)}</h1>
@@ -370,7 +370,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script
 <p class="upd">Aktualizováno ${esc(genTime)} · ceny za osobu, přepočítáváme každé 2 hodiny</p>
 <div class="intro">${introHtml(p)}</div>
 <section><h2>Nejlepší nabídky teď</h2>${offersHtml(p)}<p class="note">Vybíráme podle ceny za noc proti hotelům stejné kategorie a podle hodnocení hostů. Rezervace probíhá přímo u cestovky.</p></section>
-<aside class="cta"><img src="/icon-192.png?v=2" alt="" width="48" height="48"><div><b>Chceš vědět, až ${esc(p.kind === 'resort' ? p.r.name : (p.c.short || p.c.name))} zlevní?</b><span>Přidej si Pomeranč na plochu. Každý den 12 nejlepších zájezdů a upozornění, když něco výrazně zlevní. Zdarma, bez registrace.</span></div><a href="/">Otevřít Pomeranč</a></aside>
+<aside class="cta"><img src="/icon-192.png?v=2" alt="" width="48" height="48"><div><b>Chceš vědět, až ${esc(p.kind === 'resort' ? p.r.name : (p.c.short || p.c.name))} zlevní?</b><span>Přidej si Lovce na plochu. Každý den 12 nejlepších zájezdů a upozornění, když něco výrazně zlevní. Zdarma, bez registrace.</span></div><a href="/">Otevřít Lovce dovolených</a></aside>
 ${tableMonths(p)}
 ${tableAirports(p)}
 ${tableBoards(p)}
@@ -388,7 +388,7 @@ ${TRACK}
 
 function indexPage() {
   const list = PAGES.filter((p) => p.kind === 'country');
-  const title = 'Dovolená 2026/2027: kam a za kolik, všechny destinace | Červený pomeranč';
+  const title = 'Dovolená 2026/2027: kam a za kolik, všechny destinace | Lovec dovolených';
   const body = list.map((p) => {
     const st = p.st || stats(p.S), res = PAGES.filter((x) => x.kind === 'resort' && x.c === p.c);
     return `<article class="dst"><h2><a href="${p.url}">${esc(p.c.name)}</a></h2><p class="dp">od <b>${kc(st.cheapest.price)}</b> · ${st.hotels.size} hotelů${st.typical ? ` · týden typicky ${kc(st.typical)}` : ''}</p><p>${esc(p.c.who)}</p>${res.length ? `<p class="dr">${res.map((r) => `<a href="${r.url}">${esc(r.r.name)}</a>`).join('')}</p>` : ''}</article>`;
@@ -397,8 +397,8 @@ function indexPage() {
 <title>${title}</title><meta name="description" content="Přehled destinací s aktuálními cenami zájezdů: Egypt, Řecko, Turecko, Dubaj, Kanáry, Maledivy a další. Kdy je kde nejlevněji, odkud se létá. Aktualizováno každé 2 hodiny.">
 <link rel="canonical" href="${SITE}/dovolena/"><meta property="og:image" content="${SITE}/og.png"><meta property="og:title" content="Dovolená: všechny destinace s aktuálními cenami">
 <link rel="icon" href="/icon-192.png?v=2"><link rel="stylesheet" href="/seo.css"></head><body>
-<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Červený pomeranč</a><a class="app" href="/">Dnešní tucet →</a></header>
-<main class="w"><nav class="bc"><a href="/">Červený pomeranč</a> › <span>Dovolená</span></nav><h1>Kam na dovolenou</h1><p class="sub">${list.length} destinací s aktuálními cenami · aktualizováno ${esc(genTime)}</p>
+<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Lovec dovolených</a><a class="app" href="/">Dnešní tucet →</a></header>
+<main class="w"><nav class="bc"><a href="/">Lovec dovolených</a> › <span>Dovolená</span></nav><h1>Kam na dovolenou</h1><p class="sub">${list.length} destinací s aktuálními cenami · aktualizováno ${esc(genTime)}</p>
 <div class="dsts">${body}</div></main>
 <footer class="ft"><p><a href="/">Dnešní tucet</a> · <a href="/jak-vybirame.html">Jak vybíráme</a> · <a href="/o-nas.html">O nás</a></p><p>Nejsme cestovní kancelář. Ukazujeme nabídky partnerů, nakupuješ přímo u nich.</p></footer>${TRACK}</body></html>`;
 }
@@ -494,7 +494,7 @@ function hotelPage(x) {
   const airNames = F0.airports.slice(0, 4).map((a) => AIRPORTS[a.a].city);
   const ai = F0.boards.find((b) => b.b === 'AI' || b.b === 'UAI');
   const cheapM = [...F0.months].sort((a, b) => a.t.price - b.t.price)[0];
-  const title = `${h.name}${h.stars ? ` ${Math.round(h.stars)}*` : ''}, ${where}: zájezdy od ${od}, vývoj ceny | Červený pomeranč`;
+  const title = `${h.name}${h.stars ? ` ${Math.round(h.stars)}*` : ''}, ${where}: zájezdy od ${od}, vývoj ceny | Lovec dovolených`;
   const desc = `${h.name} (${plc}): zájezdy od ${od}, nejlevnější termín ${dfmtY(F0.cheapest.dep)}. Vývoj ceny den po dni, srovnání ${[...x.parts].map((p) => PARTNER[p]).join(' a ')}${airNames.length ? `, odlety ${airNames.join(', ')}` : ''}. Aktualizováno každé 2 hodiny.`;
   const hl = [];
   if (h.rating) hl.push(`Hosté hodnotí <b>${rt(h.rating)}/10</b>${h.reviews > 1 ? ` (${h.reviews.toLocaleString('cs-CZ')} hodnocení)` : ''}`);
@@ -504,7 +504,7 @@ function hotelPage(x) {
   if (airNames.length) hl.push(`Odlety: ${esc(airNames.join(', '))}`);
   if (cheapM && F0.months.length > 1) hl.push(`Nejlevněji ${MONTHS[+cheapM.m.slice(5, 7) - 1][1]} ${cheapM.m.slice(0, 4)} (od ${kc(cheapM.t.price)})`);
   if (x.parts.size > 1) hl.push(`Prodává ${[...x.parts].map((p) => PARTNER[p]).join(' i ')}, ceny porovnáváme`);
-  const cr = [['Červený pomeranč', '/'], ['Dovolená', '/dovolena/'], [c.short || c.name, c.url]];
+  const cr = [['Lovec dovolených', '/'], ['Dovolená', '/dovolena/'], [c.short || c.name, c.url]];
   if (x.r) cr.push([x.r.name, x.r.url]);
   cr.push([h.name, x.url]);
   const F = [];
@@ -538,12 +538,12 @@ function hotelPage(x) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${x.url}">
 <meta property="og:title" content="${esc(h.name)} – zájezdy od ${od}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(gal[0] || SITE + '/og.png')}"><meta property="og:url" content="${SITE}${x.url}"><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="Červený pomeranč">
+<meta property="og:image" content="${esc(gal[0] || SITE + '/og.png')}"><meta property="og:url" content="${SITE}${x.url}"><meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ"><meta property="og:site_name" content="Lovec dovolených">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/seo.css">
 ${ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 </head><body class="hp">
-<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Červený pomeranč</a><a class="app" href="/">Dnešní tucet →</a></header>
+<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Lovec dovolených</a><a class="app" href="/">Dnešní tucet →</a></header>
 <main class="w">
 <nav class="bc" aria-label="Drobečková navigace">${cr.map(([n, u], i) => (i < cr.length - 1 ? `<a href="${u}">${esc(n)}</a>` : `<span>${esc(n)}</span>`)).join(' › ')}</nav>
 <h1>${esc(h.name)}</h1>
@@ -553,7 +553,7 @@ ${gal.length ? `<div class="gal">${gal.map((g, i) => `<img src="${esc(g)}" alt="
 ${v ? `<div class="hv ${v.c}"><b>${esc(v.t)}</b><span>${esc(v.s)}</span>${v.n >= 3 && v.chg ? `<em>${v.chg < 0 ? '▼' : '▲'} ${kc(Math.abs(v.chg))} za ${v.chgDays} ${pl(v.chgDays, 'den', 'dny', 'dní')}</em>` : ''}</div>` : ''}
 ${hl.length ? `<ul class="hhl">${hl.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
 ${v && v.ser.length >= 3 ? `<section><h2>Vývoj ceny</h2>${chartSvg(v.ser)}<p class="note">Nejnižší cena ${v.useW ? 'týdenního zájezdu (6–8 nocí)' : 'zájezdu'} za osobu, jak ji den po dni zaznamenáváme u všech cestovek. Historie roste každý den.</p></section>` : ''}
-<aside class="cta"><img src="/icon-192.png?v=2" alt="" width="48" height="48"><div><b>Chceš vědět, až ${esc(h.name)} zlevní?</b><span>V Pomeranči klepni na 🔔 Hlídat cenu. Jakmile cena spadne, pošleme ti upozornění. Zdarma, bez registrace.</span></div><a href="/#hotel-${encodeURIComponent(h.gid)}">🔔 Hlídat cenu</a></aside>
+<aside class="cta"><img src="/icon-192.png?v=2" alt="" width="48" height="48"><div><b>Chceš vědět, až ${esc(h.name)} zlevní?</b><span>V aplikaci Lovec dovolených klepni na 🔔 Hlídat cenu. Jakmile cena spadne, pošleme ti upozornění. Zdarma, bez registrace.</span></div><a href="/#hotel-${encodeURIComponent(h.gid)}">🔔 Hlídat cenu</a></aside>
 ${months.length > 1 ? `<section><h2>Nejlevnější termín v každém měsíci</h2><table class="tb trm"><thead><tr><th>Odlet</th><th>Délka a strava</th><th>Cena</th></tr></thead><tbody>
 ${months.map((m) => { const t = m.t, best = m === cheapM; return `<tr${best ? ' class="hi"' : ''}><td><b>${MONTHS[+m.m.slice(5, 7) - 1][2]} ${m.m.slice(0, 4)}</b><br><small>${dfmt(t.dep)}${AIRPORTS[t.air] ? ' ' + AIRPORTS[t.air].name : ''}</small></td><td>${t.n} nocí<br><small>${esc(BOARD[t.board] || 'dle nabídky')} · ${esc(PARTNER[t.p] || '')}</small></td><td>${goA(t, kc(t.price) + ' →', 'go gs')}</td></tr>`; }).join('\n')}
 </tbody></table><p class="note">Ceny za osobu při obsazení dvěma dospělými. Konečnou cenu i dostupnost potvrzuje cestovka.</p></section>` : ''}
@@ -574,12 +574,12 @@ ${TRACK}
 
 function hubPage(hb) {
   const c = hb.c, groups = [...groupBy(hb.list, (x) => (x.r ? x.r.name : x.h.loc || 'Ostatní')).entries()].sort((a, b) => b[1].length - a[1].length);
-  const title = `Hotely ${c.loc}: ${hb.list.length} hotelů s cenami a vývojem ceny | Červený pomeranč`;
+  const title = `Hotely ${c.loc}: ${hb.list.length} hotelů s cenami a vývojem ceny | Lovec dovolených`;
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title><meta name="description" content="${esc(`Všechny hotely ${c.loc}, které teď prodávají cestovky: ceny zájezdů, hodnocení hostů a vývoj ceny den po dni. Aktualizováno každé 2 hodiny.`)}">
 <link rel="canonical" href="${SITE}${hb.url}"><meta property="og:image" content="${SITE}/og.png"><link rel="icon" href="/icon-192.png?v=2"><link rel="stylesheet" href="/seo.css"></head><body>
-<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Červený pomeranč</a><a class="app" href="/">Dnešní tucet →</a></header>
-<main class="w"><nav class="bc"><a href="/">Červený pomeranč</a> › <a href="/hotely/">Hotely</a> › <span>${esc(c.short || c.name)}</span></nav>
+<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Lovec dovolených</a><a class="app" href="/">Dnešní tucet →</a></header>
+<main class="w"><nav class="bc"><a href="/">Lovec dovolených</a> › <a href="/hotely/">Hotely</a> › <span>${esc(c.short || c.name)}</span></nav>
 <h1>Hotely ${esc(c.loc)}</h1><p class="sub">${hb.list.length} hotelů s aktuálními cenami · <a href="${c.url}">dovolená ${esc(c.loc)}</a></p>
 ${groups.map(([g, a]) => `<section><h2>${esc(g)}</h2><div class="hl2">${a.sort((p, q) => hScore(q) - hScore(p)).map((x) => `<a href="${x.url}"><b>${esc(x.h.name)}</b> ${starsHtml(x.h.stars)}<small>${x.h.rating ? `${rt(x.h.rating)}/10 · ` : ''}od ${kc(Math.min(...x.S.map((t) => t.price)))}</small></a>`).join('')}</div></section>`).join('\n')}
 </main><footer class="ft"><p><a href="/">Dnešní tucet</a> · <a href="/dovolena/">Všechny destinace</a> · <a href="/hotely/">Hotely</a></p><p>Nejsme cestovní kancelář. Ukazujeme nabídky partnerů, nakupuješ přímo u nich.</p></footer>${TRACK}</body></html>`;
@@ -587,10 +587,10 @@ ${groups.map(([g, a]) => `<section><h2>${esc(g)}</h2><div class="hl2">${a.sort((
 
 function hubIndex() {
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hotely: ceny zájezdů a vývoj ceny podle destinací | Červený pomeranč</title><meta name="description" content="${HP.length} hotelů od českých cestovek s aktuální cenou zájezdu, srovnáním cestovek a vývojem ceny den po dni.">
+<title>Hotely: ceny zájezdů a vývoj ceny podle destinací | Lovec dovolených</title><meta name="description" content="${HP.length} hotelů od českých cestovek s aktuální cenou zájezdu, srovnáním cestovek a vývojem ceny den po dni.">
 <link rel="canonical" href="${SITE}/hotely/"><link rel="icon" href="/icon-192.png?v=2"><link rel="stylesheet" href="/seo.css"></head><body>
-<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Červený pomeranč</a><a class="app" href="/">Dnešní tucet →</a></header>
-<main class="w"><nav class="bc"><a href="/">Červený pomeranč</a> › <span>Hotely</span></nav><h1>Hotely</h1><p class="sub">${HP.length} hotelů s cenou a historií ceny · aktualizováno ${esc(genTime)}</p>
+<header class="top"><a class="brand" href="/"><img src="/icon-192.png?v=2" alt="" width="34" height="34">Lovec dovolených</a><a class="app" href="/">Dnešní tucet →</a></header>
+<main class="w"><nav class="bc"><a href="/">Lovec dovolených</a> › <span>Hotely</span></nav><h1>Hotely</h1><p class="sub">${HP.length} hotelů s cenou a historií ceny · aktualizováno ${esc(genTime)}</p>
 <div class="hl2">${HUBS.sort((a, b) => b.list.length - a.list.length).map((hb) => `<a href="${hb.url}"><b>${esc(hb.c.name)}</b><small>${hb.list.length} hotelů</small></a>`).join('')}</div></main>
 <footer class="ft"><p><a href="/">Dnešní tucet</a> · <a href="/dovolena/">Všechny destinace</a></p></footer>${TRACK}</body></html>`;
 }

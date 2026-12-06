@@ -1,7 +1,7 @@
-# Generátor statického webu Červený pomeranč (verze pro schválení partnery).
+# Generátor statického webu Lovec dovolených (verze pro schválení partnery).
 import os, html
 
-SITE = "Červený pomeranč"
+SITE = "Lovec dovolených"
 CONTACT_EMAIL = "info@cervenypomeranc.cz"   # <- doplň kontaktní e-mail
 INVIA_AID = "2803411"                        # <- doplň své affiliate ID z Invie (číslo aid)
 INVIA = "https://www.invia.cz"
@@ -187,10 +187,10 @@ out("jak-vybirame.html", page(f"Jak vybíráme – {SITE}", "Podle čeho vybír�
 <h2>Provize nerozhoduje</h2><p>Od partnerů dostáváme provizi, ale ta do výběru ani pořadí nabídek nevstupuje.</p>
 """))
 
-out("o-nas.html", page(f"O nás a kontakt – {SITE}", "Kdo stojí za Červeným pomerančem a jak nás kontaktovat.", f"""
+out("o-nas.html", page(f"O nás a kontakt – {SITE}", "Kdo stojí za Lovcem dovolených a jak nás kontaktovat.", f"""
 <h1>O nás</h1>
 <p class="lead">Jsme obyčejná rodina z Beskyd. Rádi jezdíme k moři a neradi přeplácíme.</p>
-<p>Vybírání dovolené nás vždycky stálo celé večery: katalogy, recenze, pořád stejné fotky bazénů. Tak jsme si začali dělat vlastní výpis. Červený pomeranč je ten výpis, jen otevřený všem.</p>
+<p>Vybírání dovolené nás vždycky stálo celé večery: katalogy, recenze, pořád stejné fotky bazénů. Tak jsme si začali dělat vlastní výpis. Lovec dovolených je ten výpis, jen otevřený všem.</p>
 <p>Pomeranč je náš talisman. Kutálí se s námi po světě a vždycky najde nejteplejší místo.</p>
 <h2>Kontakt</h2>
 <p>E-mail: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p>

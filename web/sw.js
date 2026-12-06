@@ -1,4 +1,4 @@
-// Červený pomeranč – service worker: push upozornění, číslo na ikoně, otevření nabídky.
+// Lovec dovolených – service worker: push upozornění, číslo na ikoně, otevření nabídky.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
@@ -17,7 +17,7 @@ self.addEventListener('push', (e) => {
       const r = await fetch('/api/inbox?id=' + encodeURIComponent(id), { cache: 'no-store' });
       msgs = (await r.json()).msgs || [];
     } catch (err) {}
-    if (!msgs.length) msgs = [{ title: 'Červený pomeranč', body: 'Máme nové ceny zájezdů.', url: '/', tag: 'obecne' }];
+    if (!msgs.length) msgs = [{ title: 'Lovec dovolených', body: 'Máme nové ceny zájezdů.', url: '/', tag: 'obecne' }];
     let badge = 0, shown = 0;
     const seen = await caches.open('cp-seen');
     for (const m of msgs) {
@@ -27,7 +27,7 @@ self.addEventListener('push', (e) => {
         body: m.body, tag: m.tag, renotify: true, icon: '/icon-192.png', badge: '/icon-192.png', data: { url: m.url || '/' },
       });
     }
-    if (!shown) await self.registration.showNotification('Červený pomeranč', { body: 'Máme nové ceny zájezdů.', tag: 'obecne', icon: '/icon-192.png', data: { url: '/' } });
+    if (!shown) await self.registration.showNotification('Lovec dovolených', { body: 'Máme nové ceny zájezdů.', tag: 'obecne', icon: '/icon-192.png', data: { url: '/' } });
     if (!badge) badge = 1;
     // číslo na ikoně se sčítá, dokud uživatel aplikaci neotevře
     try {
