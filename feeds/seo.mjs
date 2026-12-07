@@ -50,7 +50,7 @@ for (const c of new Set(H.map((h) => h.co))) {
     const h = byGid.get(gid); if (!h) continue;
     for (const t of dh.t) {
       if (!t[1] || t[1] < minDep || !(t[5] > 0)) continue;
-      T.push({ h, p: t[0], dep: t[1], n: t[2] || 0, air: t[3] || '', board: t[4] || '', price: t[5], url: D.u[t[6]] || (dh.hu && dh.hu[t[0]]) || '' });
+      T.push({ h, p: t[0], dep: t[1], n: t[2] || 0, air: t[3] || '', board: t[4] || '', price: t[5], k: t[6], url: D.u[t[6]] || (dh.hu && dh.hu[t[0]]) || '' });
     }
   }
 }
@@ -370,6 +370,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script
 <p class="upd">Aktualizováno ${esc(genTime)} · ceny za osobu, přepočítáváme každé 2 hodiny</p>
 <div class="intro">${introHtml(p)}</div>
 <section><h2>Nejlepší nabídky teď</h2>${offersHtml(p)}<p class="note">Vybíráme podle ceny za noc proti hotelům stejné kategorie a podle hodnocení hostů. Rezervace probíhá přímo u cestovky.</p></section>
+<aside class="trust"><b>Proč mi věřit</b><p>Nejsem cestovka a nic ti neprodávám. Každé dvě hodiny projdu nabídky šesti cestovek a ukážu ti, kde je to levnější, i kdybych tě měl poslat ke konkurenci. Když přes můj odkaz koupíš, cestovka mi pošle malou provizi. Ty neplatíš ani korunu navíc.</p>${FB_GROUP ? `<a class="fb" href="${FB_GROUP}" target="_blank" rel="noopener">Přidej se k Lovcům na Facebooku →</a>` : ''}</aside>
 <aside class="cta"><img src="/icon-192.png?v=2" alt="" width="48" height="48"><div><b>Chceš vědět, až ${esc(p.kind === 'resort' ? p.r.name : (p.c.short || p.c.name))} zlevní?</b><span>Přidej si Lovce na plochu. Každý den 12 nejlepších zájezdů a upozornění, když něco výrazně zlevní. Zdarma, bez registrace.</span></div><a href="/">Otevřít Lovce dovolených</a></aside>
 ${tableMonths(p)}
 ${tableAirports(p)}
@@ -430,7 +431,7 @@ function hotelVerdict(x) {
   const prev = ser.slice(0, -1), mn = Math.min(...prev.map((e) => e[1])), mnAt = prev.find((e) => e[1] === mn);
   const d7 = n >= 8 ? ser[n - 8][1] : ser[0][1];
   const base = { ser, useW, n, cur, chg: cur - d7, chgDays: n >= 8 ? 7 : n - 1 };
-  if (n < 5) return { ...base, c: 'wait', t: `Cenu hlídáme od ${dfmt(dnum(ser[0][0]))}`, s: 'Za pár dní tu uvidíš, jestli je dnešní cena dobrá.' };
+  if (n < 5) return { ...base, c: 'new', t: '', s: '' };
   const yd = prev[prev.length - 1][1];
   if (cur < mn && (yd - cur) / yd > 0.2) return { ...base, c: 'ok', t: 'Objevil se nový levnější termín', s: `Dnes ${kc(cur)}${useW ? ' za týden' : ''}. Dosud nejlevnější${useW ? ' týden' : ''} za ${n - 1} ${pl(n - 1, 'den', 'dny', 'dní')} stál ${kc(mn)}. Takové termíny mizí rychle.` };
   if (cur < mn) return { ...base, c: 'ok', t: `Nejlevnější za ${n} ${pl(n, 'den', 'dny', 'dní')} sledování`, s: `Dnes ${kc(cur)}${useW ? ' za týden' : ''}, předtím nejméně ${kc(mn)}. Dobrá chvíle koupit.` };
@@ -487,6 +488,25 @@ function hotelFacts(x) {
   const under = peer ? Math.round((peer - x.ppn) / peer * 100) : null;
   return { cheapest, cheapW, months, boards, airports, under };
 }
+
+// Lovcův hlas: krátký osobní komentář z dat (bez vymýšlení – jen co víme)
+function lovecSays(x, F0, v) {
+  const h = x.h, st = Math.round(h.stars) || 0, out = [];
+  const loc = x.r ? x.r.loc : x.c.loc;
+  if (F0.under != null && F0.under >= 15) out.push(`Za tuhle cenu je to jeden z nejlevnějších ${st ? st + 'hvězdičkových' : ''} hotelů ${loc}. Za noc vychází zhruba o ${Math.min(F0.under, 60)} % levněji než ostatní.`);
+  else if (F0.under != null && F0.under <= -25) out.push(`Levný není. Za noc je dražší než podobné hotely kolem. Platíš za jméno nebo polohu, tak ať to stojí za to.`);
+  else if (st) out.push(`Cenově normální ${st}hvězdičkový hotel ${loc}. Nic přeplaceného, nic zázračného.`);
+  if (h.rating >= 8.5) out.push(`Hosté ho chválí, ${rt(h.rating)} z 10${h.reviews > 5 ? ` od ${h.reviews} lidí` : ''}. To se tak často nevidí.`);
+  else if (h.rating >= 7.5) out.push(`Hosté jsou spokojení, ${rt(h.rating)} z 10.`);
+  else if (h.rating > 0) out.push(`Hodnocení hostů je slabší, ${rt(h.rating)} z 10. Než koupíš, přečti si recenze.`);
+  const bi = beachInfo(x.det.p);
+  if (bi && bi.m === 0) out.push('Pláž je přímo u hotelu.');
+  else if (bi && bi.m <= 500) out.push(`K pláži je to podle cestovky kolem ${bi.t.replace(' od pláže', '')}.`);
+  else if (bi) out.push(`K pláži je to daleko (${bi.t}). Počítej s chozením nebo autobusem.`);
+  if (v && v.n >= 5) out.push(v.c === 'wait' ? `Teď bych nespěchal: ${v.s.charAt(0).toLowerCase() + v.s.slice(1)}` : `${v.t}. Dobrá chvíle.`);
+  return out;
+}
+const FB_GROUP = ''; // odkaz na FB skupinu Lovci dovolených (doplnit)
 
 function hotelPage(x) {
   const h = x.h, c = x.c, F0 = hotelFacts(x), v = hotelVerdict(x), od = kc(F0.cheapest.price);
@@ -550,7 +570,8 @@ ${ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script
 <p class="sub">${starsHtml(h.stars)} ${esc(plc)}${h.rating ? ` · hosté ${rt(h.rating)}/10` : ''}</p>
 ${gal.length ? `<div class="gal">${gal.map((g, i) => `<img src="${esc(g)}" alt="${esc(h.name)}${i ? ' – foto ' + (i + 1) : ''}" loading="${i ? 'lazy' : 'eager'}" referrerpolicy="no-referrer" decoding="async">`).join('')}</div>` : ''}
 <div class="hbuy"><div><small>Nejlevnější zájezd teď</small><b>${od}</b><span>za osobu · ${dfmt(F0.cheapest.dep)}–${dfmt(addDays(F0.cheapest.dep, F0.cheapest.n || 7))} · ${F0.cheapest.n} nocí · ${esc(BOARD[F0.cheapest.board] || 'strava dle nabídky')}${AIRPORTS[F0.cheapest.air] ? ' · ' + AIRPORTS[F0.cheapest.air].name : ''}</span></div>${goA(F0.cheapest, `Na nabídku u ${PARTNER[F0.cheapest.p] || 'cestovky'} →`, 'go big')}</div>
-${v ? `<div class="hv ${v.c}"><b>${esc(v.t)}</b><span>${esc(v.s)}</span>${v.n >= 3 && v.chg ? `<em>${v.chg < 0 ? '▼' : '▲'} ${kc(Math.abs(v.chg))} za ${v.chgDays} ${pl(v.chgDays, 'den', 'dny', 'dní')}</em>` : ''}</div>` : ''}
+${(() => { const L = lovecSays(x, F0, v); return L.length ? `<section class="lov"><div class="lovh"><img src="/icon-192.png?v=2" alt="" width="40" height="40"><div><b>Lovec říká</b><small>Cenu kontroluju každé dvě hodiny u šesti cestovek</small></div></div><p>${L.map(esc).join(' ')}</p><p class="sig">Kup to, nebo nekup. Já ti jen říkám, jak to je.</p></section>` : ''; })()}
+${v && v.c !== 'new' ? `<div class="hv ${v.c}"><b>${esc(v.t)}</b><span>${esc(v.s)}</span>${v.n >= 3 && v.chg ? `<em>${v.chg < 0 ? '▼' : '▲'} ${kc(Math.abs(v.chg))} za ${v.chgDays} ${pl(v.chgDays, 'den', 'dny', 'dní')}</em>` : ''}</div>` : ''}
 ${hl.length ? `<ul class="hhl">${hl.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
 ${v && v.ser.length >= 3 ? `<section><h2>Vývoj ceny</h2>${chartSvg(v.ser)}<p class="note">Nejnižší cena ${v.useW ? 'týdenního zájezdu (6–8 nocí)' : 'zájezdu'} za osobu, jak ji den po dni zaznamenáváme u všech cestovek. Historie roste každý den.</p></section>` : ''}
 <aside class="cta"><img src="/icon-192.png?v=2" alt="" width="48" height="48"><div><b>Chceš vědět, až ${esc(h.name)} zlevní?</b><span>V aplikaci Lovec dovolených klepni na 🔔 Hlídat cenu. Jakmile cena spadne, pošleme ti upozornění. Zdarma, bez registrace.</span></div><a href="/#hotel-${encodeURIComponent(h.gid)}">🔔 Hlídat cenu</a></aside>
@@ -568,6 +589,13 @@ ${near.length ? `<nav class="lk" aria-label="Podobné hotely"><h2>${x.r ? 'Dalš
 </main>
 <footer class="ft"><p><a href="/">Dnešní tucet</a> · <a href="/dovolena/">Všechny destinace</a> · <a href="/hotely/">Hotely</a> · <a href="/jak-vybirame.html">Jak vybíráme</a> · <a href="/o-nas.html">O nás</a> · <a href="/ochrana-udaju.html">Ochrana údajů</a></p>
 <p>Nejsme cestovní kancelář. Ukazujeme nabídky partnerů, nakupuješ přímo u nich. Za zprostředkování můžeme dostat provizi, cenu to neovlivní. Provozovatel: Kosacik Publishing, s.r.o., IČO 14231069.</p></footer>
+<div class="stk" id="stk"><div><b id="stkp">${od}</b><small id="stkt">${dfmt(F0.cheapest.dep)} · ${F0.cheapest.n} nocí · ${esc(BOARD[F0.cheapest.board] || '')}</small></div>${goA(F0.cheapest, 'Na nabídku →', 'go stkb')}</div>
+<script>window.__T=${JSON.stringify(x.S.map((t) => [t.k || '', t.dep, t.n, t.board, t.air, t.price, t.p, t.url ? '/api/go?u=' + encodeURIComponent(t.url) + '&s=seo-ad' : '']))};
+(function(){var q=new URLSearchParams(location.search),k=q.get('t');if(!k)return;var t=(window.__T||[]).filter(function(r){return r[0]===k})[0];if(!t||!t[7])return;
+var B={AI:'all inclusive',UAI:'ultra all inclusive',FB:'plná penze',HB:'polopenze',BB:'snídaně',RO:'bez stravy'},P={d:'Dovolená.cz',i:'Invia',c:'Čedok',f:'Fischer',e:'Exim Tours',t:'TUI'},A={PRG:'z Prahy',BRQ:'z Brna',OSR:'z Ostravy',VIE:'z Vídně',KTW:'z Katovic',BTS:'z Bratislavy',PED:'z Pardubic'};
+var d=t[1].split('-'),pr=t[5].toLocaleString('cs-CZ').replace(/\\s/g,'\u00a0')+'\u00a0Kč',inf=(+d[2])+'. '+(+d[1])+'. · '+t[2]+' nocí · '+(B[t[3]]||'')+' · '+(A[t[4]]||t[4]);
+var hb=document.querySelector('.hbuy');if(hb){hb.querySelector('small').textContent='Termín, který hledáš';hb.querySelector('b').textContent=pr;hb.querySelector('span').textContent='za osobu · '+inf;var a=hb.querySelector('a.go');if(a){a.href=t[7];a.textContent='Na nabídku u '+(P[t[6]]||'cestovky')+' →';a.dataset.v=t[5];}}
+document.getElementById('stkp').textContent=pr;document.getElementById('stkt').textContent=inf;var sa=document.querySelector('.stkb');if(sa)sa.href=t[7];})();</script>
 ${TRACK}
 </body></html>`;
 }

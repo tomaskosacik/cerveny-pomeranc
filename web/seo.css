@@ -83,3 +83,14 @@ h2{font-size:22px;letter-spacing:-.02em;margin:0 0 10px}
 .hl2 a b{font-size:15px}.hl2 small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
 .off h3 a{color:var(--ink);text-decoration:none}.off h3 a:hover{text-decoration:underline}
 .tbw{overflow-x:auto}
+.lov{background:#1a1410;color:#f4ede2;border-radius:16px;padding:14px 16px;margin:12px 0}
+.lov .lovh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.lov .lovh img{border-radius:10px}
+.lov .lovh b{display:block;font-size:17px;color:#ff9a5c}.lov .lovh small{color:#c9bcab;font-size:12.5px}
+.lov p{font-size:16px;line-height:1.5;margin:0}.lov .sig{margin-top:8px;color:#c9bcab;font-style:italic;font-size:14.5px}
+.trust{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.trust b{font-size:15px}.trust p{margin:4px 0 0;font-size:14.5px;color:var(--ink2);line-height:1.5}
+.trust .fb{display:inline-block;margin-top:8px;font-weight:800;color:#1877f2;text-decoration:none}
+.stk{display:none}
+@media (max-width:640px){.stk{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.stk b{display:block;font-size:20px;letter-spacing:-.02em}.stk small{color:var(--mute);font-size:12px}.stk .go{margin:0;padding:11px 14px;border-radius:12px;white-space:nowrap}
+body.hp{padding-bottom:80px}}
