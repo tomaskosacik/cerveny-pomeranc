@@ -597,6 +597,17 @@ function hubIndex() {
 
 // ------------------------------------------------------------ Ranní zásilka pro Studio: hotely s největším poklesem ceny
 // Pro každý: data pro natáčecí stránku, tahák (3 fakta + hláška), popisek, příspěvek do skupiny, zpráva do WhatsApp kanálu.
+// Vzdálenost od pláže z popisu cestovky: { t: text, m: metry (0 = přímo u pláže) } nebo null
+function beachInfo(txt) {
+  const p = String(txt || '');
+  if (/přímo (na|u) (\S+ ){0,2}(pláž|moř)|na břehu moře|v první lini|beachfront/i.test(p)) return { t: 'přímo u pláže', m: 0 };
+  const m = p.match(/(\d[\d\s,.]*)\s?(m|metr\w*|km)\s+od (pláže|moře)/i) || p.match(/od (pláže|moře)[^.\d]{0,25}?(\d[\d\s,.]*)\s?(m|km)\b/i);
+  if (!m) return null;
+  const num = m[1] && /\d/.test(m[1]) ? m[1] : m[2], unit = m[1] && /\d/.test(m[1]) ? m[2] : m[3];
+  let v = parseFloat(String(num).replace(/\s/g, '').replace(',', '.')); if (!isFinite(v)) return null;
+  if (/^km/i.test(unit)) v *= 1000;
+  return { t: v >= 1000 ? `${String(Math.round(v / 100) / 10).replace('.', ',')} km od pláže` : `${Math.round(v)} m od pláže`, m: Math.round(v) };
+}
 function zasilka() {
   const MORAVA = new Set(['OSR', 'BRQ', 'VIE', 'BTS', 'KTW']);
   const SHORT = { 'Spojené arabské emiráty': 'Emiráty', 'Dominikánská republika': 'Dominikána', 'Kanárské ostrovy': 'Kanáry', 'Kapverdské ostrovy': 'Kapverdy' };
@@ -608,7 +619,11 @@ function zasilka() {
     const drop = was - now0, pct = drop / was;
     if (drop < 1500 || pct < 0.07 || now0 !== o[6]) continue;
     const h = byGid.get(M.h[o[0]][0]); if (!h) continue;
-    const score = drop * (1 + (h.stars >= 4 ? 0.3 : 0) + (h.rating >= 8 ? 0.2 : 0)) * (MORAVA.has(o[4]) ? 1.6 : 1);
+    // Jen hotely u moře: daleko od pláže pryč, přímo u pláže nahoru, neznámé mírně dolů
+    const bi = beachInfo(((dfiles[h.co] && dfiles[h.co].h[h.gid]) || {}).p);
+    if (bi && bi.m > 300) continue;
+    const bmul = !bi ? 0.75 : bi.m <= 150 ? 1.5 : 1;
+    const score = bmul * drop * (1 + (h.stars >= 4 ? 0.3 : 0) + (h.rating >= 8 ? 0.2 : 0)) * (MORAVA.has(o[4]) ? 1.6 : 1);
     const cur = best.get(h.gid);
     if (!cur || score > cur.score) best.set(h.gid, { h, o, drop, was, pct, score, days: Math.min(7, hist.length - 1), hist: hist.slice(-14) });
   }
@@ -640,6 +655,7 @@ function zasilka() {
     const facts = [
       `Za ${x.days} ${dny(x.days)} −${kc(x.drop)} (z ${kc(x.was)} na ${kc(price)} za osobu)`,
       term,
+      (() => { const bi = beachInfo(det.p); return bi ? `Pláž: ${bi.t} (podle popisu cestovky)` : 'Pláž: v popisu není, ověř na satelitu'; })(),
       h.rating ? `Hosté ${String(h.rating).replace('.', ',')}/10${h.reviews > 1 ? `, ${h.reviews} hodnocení` : ''}` : `${'★'.repeat(Math.round(h.stars) || 0)} ${place}`,
     ];
     const quip = QUIPS[(i + h.gid.length) % QUIPS.length](x);
@@ -648,7 +664,7 @@ function zasilka() {
     const group = `🎯 Lovcův úlovek: ${h.name} ${'★'.repeat(Math.round(h.stars) || 0)} (${place})\n\n📉 Za ${x.days} ${dny(x.days)} spadl o ${kc(x.drop)}: z ${kc(x.was)} na ${kc(price)} za osobu.\n🗓️ ${term}.\n${h.rating ? `⭐ Hosté ${String(h.rating).replace('.', ',')}/10\n` : ''}\n${quip}\n\nVývoj ceny a další termíny: ${page}\nRovnou na nabídku: ${go}\n\nBrali byste? 👇`;
     const wa = `📉 ${h.name}, ${co}: −${kc(x.drop)} za ${x.days} ${dny(x.days)}, teď ${kc(price)}/os.\n${dfmt(dep)}, ${nn}, ${air ? air.name : o[4]}\n${go}`;
     return { i, gid: h.gid, name: h.name, stars: Math.round(h.stars) || 0, place, co, rating: h.rating, drop: x.drop, was: x.was, price, days: x.days, hist: x.hist,
-      dep, nights: n, board: BRD(o[5]), ll: det.ll || null, check: x.pct > 0.3, air: air ? air.city : o[4], morava: mor, gal, page, go, hook, facts, quip, caption, group, wa, kw };
+      dep, nights: n, board: BRD(o[5]), ll: det.ll || null, beach: (beachInfo(det.p) || {}).t || null, check: x.pct > 0.3, air: air ? air.city : o[4], morava: mor, gal, page, go, hook, facts, quip, caption, group, wa, kw };
   });
   return { gen: genTime, items };
 }

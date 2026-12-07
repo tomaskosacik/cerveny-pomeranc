@@ -122,6 +122,7 @@ function render(h,d,hist){
   if(cmp.length&&cmp[0].diff>=500){var c=cmp[0],kk=c.k.split('|');F.push('Stejný termín ('+dfmt(kk[0])+', '+kk[1]+' nocí): u '+PARTNER[c.lo]+' o '+kc(c.diff)+' levněji než u '+PARTNER[c.hi]+'.')}
   else if(Object.keys(perP).length>1)F.push('Prodává ho '+Object.keys(perP).map(function(p){return PARTNER[p]}).join(', ')+'. Stejné termíny u dvou cestovek teď nemáme.');
   if(bestM){var bt=byM[bestM],m=+bestM.split('-')[1];F.push('Nejlevnější měsíc: '+MES[m]+' ('+kc(bt.price)+')'+(clim&&clim[m]!=null?', vzduch kolem '+clim[m]+' °C':'')+'.')}
+  var bch=beach(d.p);F.push(bch?'Pláž: '+bch+' (podle popisu cestovky). Ověř na satelitu.':'Pláž: v popisu není. Ověř na satelitu, jestli je to u moře.');
   if(h.rating)F.push('Hosté '+String(h.rating).replace('.',',')+'/10'+(h.reviews>1?' z '+h.reviews+' hodnocení':'')+'.');
   F.push('Recenze: projeď Google a TripAdvisor, hledej, co se opakuje (jídlo, pláž, hluk, personál). Na HolidayChecku píšou hodně Němci, bývají přísní.');
   if(d.ll)F.push('Street View: projdi okolí. Co je přes ulici, jak daleko je moře, jestli je kolem něco k jídlu.');
@@ -129,7 +130,7 @@ function render(h,d,hist){
   var app=document.getElementById('app');
   app.innerHTML=
   '<div class="top">🔎 LOVEC PROVĚŘUJE</div>'+
-  '<div class="name">'+esc(h.name)+' '+'★'.repeat(h.stars)+'</div><div class="place">'+esc((h.loc?h.loc+', ':'')+h.co)+(h.rating?' · hosté '+String(h.rating).replace('.',',')+'/10':'')+'</div>'+
+  '<div class="name">'+esc(h.name)+' '+'★'.repeat(h.stars)+'</div><div class="place">'+esc((h.loc?h.loc+', ':'')+h.co)+(beach(d.p)?' · 🏖️ '+beach(d.p):'')+(h.rating?' · hosté '+String(h.rating).replace('.',',')+'/10':'')+'</div>'+
   '<div class="verdict '+V.c+'">'+esc(V.t)+'<small>'+esc(V.s)+'</small></div>'+
   '<div class="gal">'+((d.g&&d.g.length?d.g:[h.img]).filter(Boolean).map(function(g){return'<img src="'+esc(g)+'" alt="" referrerpolicy="no-referrer">'}).join(''))+'</div>'+
   (hs.length>2?'<div class="card"><h3>Cena den po dni (nejlevnější týden)</h3>'+chart(hs.slice(-120))+'</div>':'')+
@@ -144,6 +145,7 @@ function render(h,d,hist){
   window.__T='🔎 Lovec prověřuje: '+h.name+' '+'★'.repeat(h.stars)+' ('+((h.loc?h.loc+', ':'')+h.co)+')\n\n'+F.slice(0,4).map(function(f){return'• '+f}).join('\n')+'\n\n'+END+'\n\n'+(url?'Vývoj ceny a všechny termíny: https://lovecdovolenych.cz'+url+'\n\n':'')+'Chcete prověřit jiný hotel? Napište ho do komentáře 👇';
   scrollTo(0,0);
 }
+function beach(p){p=String(p||'');if(/přímo (na|u) (\S+ ){0,2}(pláž|moř)|na břehu moře|v první lini|beachfront/i.test(p))return'přímo u pláže';var m=p.match(/(\d[\d\s,.]*)\s?(m|metr\w*|km)\s+od (pláže|moře)/i);return m?m[0].replace(/moře/,'pláže'):null}
 function rev(h){var q=encodeURIComponent(h.name+' '+(h.loc||h.co));return[
  ['⭐ Google','https://www.google.com/maps/search/?api=1&query='+q],
  ['🦉 TripAdvisor','https://www.tripadvisor.com/Search?q='+q],
