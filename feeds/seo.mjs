@@ -720,7 +720,7 @@ function zebricek() {
   const zas = new Map((ZAS.items || []).map((z) => [z.gid, z]));
   const FMY = now.getUTCFullYear() + (now.getUTCMonth() >= 6 ? 1 : 0), FM_FROM = `${FMY}-06-01`, FM_TO = `${FMY}-09-30`;
   const MLOC = ['v lednu', 'v únoru', 'v březnu', 'v dubnu', 'v květnu', 'v červnu', 'v červenci', 'v srpnu', 'v září', 'v říjnu', 'v listopadu', 'v prosinci'];
-  const okT = (t) => t.n >= 5 && t.n <= 10 && t.dep >= minDep && t.url && t.k && ['AI', 'UAI', 'FB', 'HB'].includes(t.board);
+  const okT = (t) => t.n >= 5 && t.n <= 14 && t.dep >= minDep && t.url && t.k && ['AI', 'UAI', 'FB', 'HB'].includes(t.board);
   const pickBest = (S) => {
     const cheap = S.reduce((m, t) => (t.price / t.n < m.price / m.n ? t : m), S[0]);
     const lim = cheap.price / cheap.n * (1 + PREF_TOL);
