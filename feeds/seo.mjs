@@ -39,6 +39,7 @@ const CLIMA_M = [11, 0, 1, 2, 3, 5, 6, 7, 8]; // pořadí teplot v DEST: pro, le
 // ------------------------------------------------------------ data: hotely a všechny termíny
 const H = M.h.map((h) => ({ gid: h[0], name: h[1], stars: h[2] || 0, co: h[3], loc: h[4] || '', rating: h[5] || 0, reviews: h[6] || 0, img: h[7], isl: h[9] || '' }));
 const byGid = new Map(H.map((h) => [h.gid, h]));
+const MIN_NIGHTS = 5;
 const T = []; // termíny: {h, p, dep, n, air, board, price, url}
 const dfiles = {};
 for (const c of new Set(H.map((h) => h.co))) {
@@ -50,6 +51,7 @@ for (const c of new Set(H.map((h) => h.co))) {
     const h = byGid.get(gid); if (!h) continue;
     for (const t of dh.t) {
       if (!t[1] || t[1] < minDep || !(t[5] > 0)) continue;
+      if ((t[2] || 0) < MIN_NIGHTS) continue; // víkendovky a 2–4 noci nenabízíme: levné jen díky délce, ne díky ceně
       T.push({ h, p: t[0], dep: t[1], n: t[2] || 0, air: t[3] || '', board: t[4] || '', price: t[5], k: t[6], url: D.u[t[6]] || (dh.hu && dh.hu[t[0]]) || '' });
     }
   }

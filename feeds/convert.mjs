@@ -248,7 +248,7 @@ const byHotel = new Map();
 // nesmyslně levné nabídky s letenkou (chyba ve feedu, záloha, dětská cena) do výběru nepouštíme
 const implausible = (o) => (o.airport || o.airportText) && (o.price < 2500 || o.price / (o.nights || 1) < 500);
 let dropped = 0;
-for (const o of offers.values()) if (o.from >= today && o.nights >= 1 && o.nights <= 40 && !(implausible(o) && ++dropped)) (byHotel.get(o.hotelKey) ?? byHotel.set(o.hotelKey, []).get(o.hotelKey)).push(o);
+for (const o of offers.values()) if (o.from >= today && o.nights >= 5 && o.nights <= 40 && !(implausible(o) && ++dropped)) (byHotel.get(o.hotelKey) ?? byHotel.set(o.hotelKey, []).get(o.hotelKey)).push(o);
 for (const a of byHotel.values()) a.sort((x, y) => x.price - y.price || x.from.localeCompare(y.from));
 
 // --- sloučení stejného hotelu u různých partnerů (souřadnice do 1,5 km + shoda slova v názvu, nebo stejný název a země)
