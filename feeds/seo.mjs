@@ -724,16 +724,16 @@ function zebricek() {
     const lim = cheap.price / cheap.n * (1 + PREF_TOL);
     return S.filter((t) => t.price / t.n <= lim).reduce((m, t) => (pval(t.p) > pval(m.p) || (pval(t.p) === pval(m.p) && t.price / t.n < m.price / m.n) ? t : m), cheap);
   };
-  // first minute: cena za noc proti okolí počítaná jen z letních termínů
-  const FMP = new Map();
+  // cena za noc proti okolí ve STEJNÉM MĚSÍCI (duben se nesrovnává s prosincem)
+  const MP = new Map();
   {
-    const acc = new Map();
+    const acc = new Map(), add = (k, v) => { if (!acc.has(k)) acc.set(k, []); acc.get(k).push(v); };
     for (const x of HP) {
-      const S = x.S.filter((t) => okT(t) && t.dep >= FM_FROM && t.dep <= FM_TO); if (!S.length) continue;
-      const pp = Math.min(...S.map((t) => t.price / t.n)), st = Math.round(x.h.stars);
-      for (const k of [`${x.r ? x.r.slug : x.c.slug}|${st}`, `c:${x.c.slug}|${st}`]) { if (!acc.has(k)) acc.set(k, []); acc.get(k).push(pp); }
+      const st = Math.round(x.h.stars), area = x.r ? x.r.slug : x.c.slug, mm = new Map();
+      for (const t of x.S) { if (!okT(t)) continue; const m = t.dep.slice(0, 7), v = t.price / t.n; if (!mm.has(m) || v < mm.get(m)) mm.set(m, v); }
+      for (const [m, v] of mm) { add(`${area}|${st}|${m}`, v); add(`c:${x.c.slug}|${st}|${m}`, v); }
     }
-    for (const [k, a] of acc) if (a.length >= 5) FMP.set(k, median(a));
+    for (const [k, a] of acc) if (a.length >= 5) MP.set(k, median(a));
   }
   const build = (x, fm) => {
     const h = x.h, st = Math.round(h.stars) || 0, bi = beachInfo(x.det.p);
@@ -741,8 +741,8 @@ function zebricek() {
     const S = x.S.filter((t) => okT(t) && (fm ? t.dep >= FM_FROM && t.dep <= FM_TO : t.dep < FM_FROM));
     if (!S.length) return null;
     const best = pickBest(S);
-    const PM = fm ? FMP : PEER;
-    const peer = PM.get(`${x.r ? x.r.slug : x.c.slug}|${st}`) || PM.get(`c:${x.c.slug}|${st}`);
+    const bm = best.dep.slice(0, 7);
+    const peer = MP.get(`${x.r ? x.r.slug : x.c.slug}|${st}|${bm}`) || MP.get(`c:${x.c.slug}|${st}|${bm}`);
     const under = peer ? Math.round((peer - best.price / best.n) / peer * 100) : 0;
     const v = hotelVerdict(x);
     const z = zas.get(h.gid);
@@ -760,6 +760,7 @@ function zebricek() {
     // hláška (hlavní věta) + body „proč“ – kategorie se neopakují
     const P = [], pick = (a) => a[H32(h.gid + a[0]) % a.length];
     if (under >= 25 && st >= 5) P.push(['u', pick(['Pět hvězd za cenu tří.', 'Pět hvězd. Cena jak za čtyři. Bere se.', 'Luxus za cenu průměru.'])]);
+    else if (under >= 40) P.push(['u', pick(['Skoro o polovinu levnější než sousedi. Stejné moře.', 'Za noc o půlku míň než okolí. A není to díra.'])]);
     else if (under >= 25) P.push(['u', pick(['O čtvrtinu levnější než sousedi. Stejné moře.', 'Výrazně levnější než okolí. A není to díra.'])]);
     else if (under >= 10) P.push(['u', pick(['Levnější než okolí. Pěkně.', 'Za tuhle cenu v okolí nic lepšího nenajdeš.'])]);
     if (drop) P.push(['d', `Za týden spadl o ${kc(drop)}.`]);
