@@ -118,6 +118,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 // staré odkazy na aplikaci (hlídání ceny, nabídka z upozornění) → Burza
 if(/^#(hotel-|nabidka-|dnes|zima|luxus|kam|letenky|chytaky|nalada|vypis)/.test(location.hash))location.replace('/burza'+location.search+location.hash);
 (function(){var q=new URLSearchParams(location.search).get('t');if(q==='cerna'||q==='dark')document.documentElement.classList.remove('light')})();
+// měření návštěv (stejné jako na Burze): zdroj z utm / odkazu
+(function(){try{var p=new URLSearchParams(location.search),src=p.get('utm_source')?p.get('utm_source')+(p.get('utm_campaign')?'/'+p.get('utm_campaign'):''):null;
+if(!src&&document.referrer){var h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h&&h.indexOf('lovecdovolenych')<0&&h.indexOf('cervenypomeranc')<0)src=h}
+if(!src&&/FBAN|FBAV|FB_IAB/.test(navigator.userAgent))src='facebook (aplikace)';if(!src&&/Instagram/.test(navigator.userAgent))src='instagram (aplikace)';
+var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!src&&app)src='ikona na ploše';
+var b=JSON.stringify({e:[{ev:'view',src:src,k:'/system',app:app?1:0}]});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true})}catch(e){}})();
 var FB_GROUP='https://www.facebook.com/share/g/1FLVfFfyS5/';
 var SHORT={'Dominikánská republika':'Dominikána','Spojené arabské emiráty':'Emiráty','Kanárské ostrovy':'Kanáry','Kapverdské ostrovy':'Kapverdy'};
 var BK={AI:'AI',UAI:'UAI',FB:'PLNÁ PENZE',HB:'POLOPENZE'};
@@ -192,7 +198,7 @@ document.getElementById('srt').onclick=function(e){var b=e.target.closest('butto
 document.getElementById('list').onclick=function(e){if(e.target.closest('.dt'))return;var r=e.target.closest('.r');if(!r)return;r.classList.toggle('open');var im=r.querySelector('img[data-src]');if(im){im.src=im.dataset.src;im.removeAttribute('data-src')}};
 fetch('/zebricek.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(z){
   Z=z;R=z.rows||[];if(!Z.m)Z.m={f1:R.map(function(_,i){return i})};
-  ['f1','f2','f3','f4'].forEach(function(k,i){document.getElementById('k'+(i+1)).textContent=((Z.m[k]||[]).length)+' hotelů'});
+  ['f1','f2','f3','f4'].forEach(function(k,i){document.getElementById('k'+(i+1)).textContent=(function(n){return n+(n===1?' hotel':n>=2&&n<=4?' hotely':' hotelů')})((Z.m[k]||[]).length)});
   document.getElementById('fmy').textContent=z.fmY||'';
   var h=decodeURIComponent(location.hash.slice(1)).split('/');
   if(/^f[1-4]$/.test(h[0]))mode=h.shift();
