@@ -595,6 +595,65 @@ function hubIndex() {
 <footer class="ft"><p><a href="/">Dnešní tucet</a> · <a href="/dovolena/">Všechny destinace</a></p></footer>${TRACK}</body></html>`;
 }
 
+// ------------------------------------------------------------ Ranní zásilka pro Studio: hotely s největším poklesem ceny
+// Pro každý: data pro natáčecí stránku, tahák (3 fakta + hláška), popisek, příspěvek do skupiny, zpráva do WhatsApp kanálu.
+function zasilka() {
+  const MORAVA = new Set(['OSR', 'BRQ', 'VIE', 'BTS', 'KTW']);
+  const SHORT = { 'Spojené arabské emiráty': 'Emiráty', 'Dominikánská republika': 'Dominikána', 'Kanárské ostrovy': 'Kanáry', 'Kapverdské ostrovy': 'Kapverdy' };
+  const KEY = (co) => fold(SHORT[co] || co).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 10);
+  const best = new Map();
+  for (const o of M.o) {
+    const hist = o[10]; if (!hist || hist.length < 5 || !(o[6] > 0) || o[2] < minDep) continue;
+    const win = hist.slice(-8, -1), was = Math.max(...win), now0 = hist[hist.length - 1];
+    const drop = was - now0, pct = drop / was;
+    if (drop < 1500 || pct < 0.07 || now0 !== o[6]) continue;
+    const h = byGid.get(M.h[o[0]][0]); if (!h) continue;
+    const score = drop * (1 + (h.stars >= 4 ? 0.3 : 0) + (h.rating >= 8 ? 0.2 : 0)) * (MORAVA.has(o[4]) ? 1.6 : 1);
+    const cur = best.get(h.gid);
+    if (!cur || score > cur.score) best.set(h.gid, { h, o, drop, was, pct, score, days: Math.min(7, hist.length - 1), hist: hist.slice(-14) });
+  }
+  const seenN = new Set();
+  let list = [...best.values()].sort((a, b) => b.score - a.score).filter((x) => { const k = slug(x.h.name); if (seenN.has(k)) return false; seenN.add(k); return true; });
+  const mor = list.filter((x) => MORAVA.has(x.o[4])).slice(0, 2);
+  const cheap = list.filter((x) => x.o[6] <= 25000).sort((a, b) => b.pct - a.pct).slice(0, 3);
+  list = [...new Set([...list.slice(0, 5), ...cheap, ...mor])].slice(0, 10);
+  const dny = (d) => (d === 1 ? 'den' : d < 5 ? 'dny' : 'dní');
+  const QUIPS = [
+    (x) => `Cestovka asi zapomněla, kolik to stálo minulý týden.`,
+    (x) => `${x.h.stars >= 5 ? 'Pět hvězd' : x.h.stars >= 4 ? 'Čtyři hvězdy' : 'Slušný hotel'} za cenu, za kterou jinde máte výhled na parkoviště.`,
+    (x) => `Na fotce bazén vypadá obrovský. Je to širokoúhlý objektiv. Ale za tuhle cenu bych neremcal.`,
+    (x) => `Neříkám, že to musíte koupit. Jen říkám, že minulý týden to bylo o ${kc(x.drop)} dražší.`,
+    (x) => `Tohle je ta chvíle, kdy se vyplatí mít šéfa, který vám dá dovolenou.`,
+    (x) => `Zlevnilo to víc než moje odhodlání chodit do posilovny.`,
+  ];
+  const BRD = (b) => BOARD[b] || 'strava dle nabídky';
+  const items = list.map((x, i) => {
+    const { h, o } = x, air = AIRPORTS[o[4]], dep = o[2], n = o[3], price = o[6];
+    const co = SHORT[h.co] || h.co, place = h.loc && h.loc !== h.co ? `${h.loc}, ${co}` : co;
+    const hp = HPG.get(h.gid), page = hp ? SITE + hp.url : `${SITE}/#hotel-${encodeURIComponent(h.gid)}`;
+    const go = `${SITE}/api/go?f=${slug(h.co)}&k=${encodeURIComponent(o[8])}&s=zasilka`;
+    const det = (dfiles[h.co] && dfiles[h.co].h[h.gid]) || {};
+    const gal = (det.g && det.g.length ? det.g : [h.img]).filter(Boolean).slice(0, 8);
+    const kw = KEY(h.co), mor = MORAVA.has(o[4]);
+    const nn = `${n} ${n === 1 ? 'noc' : n < 5 ? 'noci' : 'nocí'}`;
+    const term = `${dfmt(dep)}–${dfmt(addDays(dep, n || 7))}, ${nn}, ${BRD(o[5])}, odlet ${air ? air.name : o[4]}`;
+    const facts = [
+      `Za ${x.days} ${dny(x.days)} −${kc(x.drop)} (z ${kc(x.was)} na ${kc(price)} za osobu)`,
+      term,
+      h.rating ? `Hosté ${String(h.rating).replace('.', ',')}/10${h.reviews > 1 ? `, ${h.reviews} hodnocení` : ''}` : `${'★'.repeat(Math.round(h.stars) || 0)} ${place}`,
+    ];
+    const quip = QUIPS[(i + h.gid.length) % QUIPS.length](x);
+    const hook = `Za ${x.days} ${dny(x.days)} −${Math.round(x.drop / 100) / 10} tisíc`.replace('.', ',');
+    const caption = `${h.name} ${'★'.repeat(Math.round(h.stars) || 0)} | ${place}\nZa ${x.days} ${dny(x.days)} zlevnil o ${kc(x.drop)} na ${kc(price)} za osobu.\n${term}.\n\n${quip}\n\n👉 Napiš ${kw} a pošlu ti odkaz. Nebo ho najdeš ve skupině Lovec dovolených.\n#dovolena #${fold(co).replace(/[^a-z]/g, '')} #lovecdovolenych${mor ? ' #ostrava #morava' : ''}`;
+    const group = `🎯 Lovcův úlovek: ${h.name} ${'★'.repeat(Math.round(h.stars) || 0)} (${place})\n\n📉 Za ${x.days} ${dny(x.days)} spadl o ${kc(x.drop)}: z ${kc(x.was)} na ${kc(price)} za osobu.\n🗓️ ${term}.\n${h.rating ? `⭐ Hosté ${String(h.rating).replace('.', ',')}/10\n` : ''}\n${quip}\n\nVývoj ceny a další termíny: ${page}\nRovnou na nabídku: ${go}\n\nBrali byste? 👇`;
+    const wa = `📉 ${h.name}, ${co}: −${kc(x.drop)} za ${x.days} ${dny(x.days)}, teď ${kc(price)}/os.\n${dfmt(dep)}, ${nn}, ${air ? air.name : o[4]}\n${go}`;
+    return { i, gid: h.gid, name: h.name, stars: Math.round(h.stars) || 0, place, co, rating: h.rating, drop: x.drop, was: x.was, price, days: x.days, hist: x.hist,
+      dep, nights: n, board: BRD(o[5]), check: x.pct > 0.3, air: air ? air.city : o[4], morava: mor, gal, page, go, hook, facts, quip, caption, group, wa, kw };
+  });
+  return { gen: genTime, items };
+}
+const ZAS = zasilka();
+
 // ------------------------------------------------------------ zápis
 await rm(OUT, { recursive: true, force: true });
 for (const p of PAGES) { meta(p); }
@@ -615,3 +674,6 @@ const kinds = {}; PAGES.forEach((p) => (kinds[p.kind] = (kinds[p.kind] || 0) + 1
 kinds.hotel = HP.length; kinds.hub = HUBS.length + 1;
 console.log(`SEO: ${PAGES.length + 1} stránek`, kinds);
 await writeFile(OUT + 'seo-report.txt', `SEO ${now.toISOString()}: ${PAGES.length + 1} stránek ${JSON.stringify(kinds)}\n` + PAGES.map((p) => `${p.url} ${p.st.hotels.size}h ${p.st.terms}t od ${p.st.cheapest ? p.st.cheapest.price : '-'}`).join('\n'));
+await mkdir(OUT + 'studio-data', { recursive: true });
+await writeFile(OUT + 'studio-data/zasilka.json', JSON.stringify(ZAS));
+console.log(`SEO: ranní zásilka ${ZAS.items.length} hotelů`);

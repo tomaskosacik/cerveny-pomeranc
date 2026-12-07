@@ -3,6 +3,9 @@ Allow: /
 Disallow: /prehled.html
 Disallow: /api/
 Disallow: /reels
+Disallow: /zasilka
+Disallow: /natacet
+Disallow: /studio-data
 Disallow: /pecky
 Disallow: /prispevky
 Disallow: /studio
