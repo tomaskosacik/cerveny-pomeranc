@@ -797,7 +797,7 @@ function zebricek() {
   };
   const all = [], allFm = [];
   for (const x of HP) { const r = build(x, false); if (r) all.push(r); const f = build(x, true); if (f) allFm.push(f); }
-  const rescale = (a) => { a.sort((p, q) => q.i - p.i || p.p - q.p); const L = a.length; a.forEach((r, k) => { r.i = Math.round(98 - 48 * (k / Math.max(1, L - 1))); }); return a; };
+  const rescale = (a) => { a.sort((p, q) => q.i - p.i || p.p - q.p); const L = a.length; a.forEach((r, k) => { r.i = Math.round(98 - 58 * Math.sqrt(k / Math.max(1, L - 1))); }); return a; };
   rescale(all); rescale(allFm);
   const out = [], idx = new Map(), M = { f1: [], f2: [], f3: [], f4: [] };
   const put = (r, m) => { const key = r.g + (r.fm ? '|fm' : ''); if (!idx.has(key)) { idx.set(key, out.length); out.push(r); } M[m].push(idx.get(key)); };
