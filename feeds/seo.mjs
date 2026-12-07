@@ -370,7 +370,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x)}</script
 <p class="upd">Aktualizováno ${esc(genTime)} · ceny za osobu, přepočítáváme každé 2 hodiny</p>
 <div class="intro">${introHtml(p)}</div>
 <section><h2>Nejlepší nabídky teď</h2>${offersHtml(p)}<p class="note">Vybíráme podle ceny za noc proti hotelům stejné kategorie a podle hodnocení hostů. Rezervace probíhá přímo u cestovky.</p></section>
-<aside class="trust"><b>Proč mi věřit</b><p>Nejsem cestovka a nic ti neprodávám. Každé dvě hodiny projdu nabídky šesti cestovek a ukážu ti, kde je to levnější, i kdybych tě měl poslat ke konkurenci. Když přes můj odkaz koupíš, cestovka mi pošle malou provizi. Ty neplatíš ani korunu navíc.</p>${FB_GROUP ? `<a class="fb" href="${FB_GROUP}" target="_blank" rel="noopener">Přidej se k Lovcům na Facebooku →</a>` : ''}</aside>
+<aside class="trust"><b>Proč mi věřit</b><p>Nejsem cestovka a nic ti neprodávám. Každé dvě hodiny projdu nabídky šesti cestovek a ukážu ti, kde je to levnější, i kdybych tě měl poslat ke konkurenci.</p>${FB_GROUP ? `<a class="fb" href="${FB_GROUP}" target="_blank" rel="noopener">Přidej se k Lovcům na Facebooku →</a>` : ''}</aside>
 <aside class="cta"><img src="/icon-192.png?v=2" alt="" width="48" height="48"><div><b>Chceš vědět, až ${esc(p.kind === 'resort' ? p.r.name : (p.c.short || p.c.name))} zlevní?</b><span>Přidej si Lovce na plochu. Každý den 12 nejlepších zájezdů a upozornění, když něco výrazně zlevní. Zdarma, bez registrace.</span></div><a href="/">Otevřít Lovce dovolených</a></aside>
 ${tableMonths(p)}
 ${tableAirports(p)}
@@ -574,7 +574,7 @@ ${(() => { const L = lovecSays(x, F0, v); return L.length ? `<section class="lov
 ${v && v.c !== 'new' ? `<div class="hv ${v.c}"><b>${esc(v.t)}</b><span>${esc(v.s)}</span>${v.n >= 3 && v.chg ? `<em>${v.chg < 0 ? '▼' : '▲'} ${kc(Math.abs(v.chg))} za ${v.chgDays} ${pl(v.chgDays, 'den', 'dny', 'dní')}</em>` : ''}</div>` : ''}
 ${hl.length ? `<ul class="hhl">${hl.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
 ${v && v.ser.length >= 3 ? `<section><h2>Vývoj ceny</h2>${chartSvg(v.ser)}<p class="note">Nejnižší cena ${v.useW ? 'týdenního zájezdu (6–8 nocí)' : 'zájezdu'} za osobu, jak ji den po dni zaznamenáváme u všech cestovek. Historie roste každý den.</p></section>` : ''}
-<aside class="trust"><b>Proč mi věřit</b><p>Nejsem cestovka a nic ti neprodávám. Každé dvě hodiny projdu nabídky šesti cestovek a ukážu ti, kde je to levnější, i kdybych tě měl poslat ke konkurenci. Když přes můj odkaz koupíš, cestovka mi pošle malou provizi. Ty neplatíš ani korunu navíc.</p>${FB_GROUP ? `<a class="fb" href="${FB_GROUP}" target="_blank" rel="noopener">Přidej se k Lovcům na Facebooku →</a>` : ''}</aside>
+<aside class="trust"><b>Proč mi věřit</b><p>Nejsem cestovka a nic ti neprodávám. Každé dvě hodiny projdu nabídky šesti cestovek a ukážu ti, kde je to levnější, i kdybych tě měl poslat ke konkurenci.</p>${FB_GROUP ? `<a class="fb" href="${FB_GROUP}" target="_blank" rel="noopener">Přidej se k Lovcům na Facebooku →</a>` : ''}</aside>
 <aside class="cta"><img src="/icon-192.png?v=2" alt="" width="48" height="48"><div><b>Chceš vědět, až ${esc(h.name)} zlevní?</b><span>V aplikaci Lovec dovolených klepni na 🔔 Hlídat cenu. Jakmile cena spadne, pošleme ti upozornění. Zdarma, bez registrace.</span></div><a href="/#hotel-${encodeURIComponent(h.gid)}">🔔 Hlídat cenu</a></aside>
 ${months.length > 1 ? `<section><h2>Nejlevnější termín v každém měsíci</h2><table class="tb trm"><thead><tr><th>Odlet</th><th>Délka a strava</th><th>Cena</th></tr></thead><tbody>
 ${months.map((m) => { const t = m.t, best = m === cheapM; return `<tr${best ? ' class="hi"' : ''}><td><b>${MONTHS[+m.m.slice(5, 7) - 1][2]} ${m.m.slice(0, 4)}</b><br><small>${dfmt(t.dep)}${AIRPORTS[t.air] ? ' ' + AIRPORTS[t.air].name : ''}</small></td><td>${t.n} nocí<br><small>${esc(BOARD[t.board] || 'dle nabídky')} · ${esc(PARTNER[t.p] || '')}</small></td><td>${goA(t, kc(t.price) + ' →', 'go gs')}</td></tr>`; }).join('\n')}
@@ -699,6 +699,48 @@ function zasilka() {
 }
 const ZAS = zasilka();
 
+// Lovcův žebříček: nejlepší poměr cena / výkon / hodnocení napříč hotely (veřejné /zebricek.json)
+function zebricek() {
+  const H32 = (str) => { let h = 0; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const zas = new Map((ZAS.items || []).map((z) => [z.gid, z]));
+  const rows = [];
+  for (const x of HP) {
+    const h = x.h, st = Math.round(h.stars) || 0;
+    const bi = beachInfo(x.det.p);
+    if (bi && bi.m > 300) continue;
+    const S = x.S.filter((t) => t.n >= 5 && t.n <= 10 && t.dep >= minDep && t.url && t.k && ['AI', 'UAI', 'FB', 'HB'].includes(t.board));
+    if (!S.length) continue;
+    const best = S.reduce((m, t) => (t.price / t.n < m.price / m.n ? t : m), S[0]);
+    const peer = PEER.get(`${x.r ? x.r.slug : x.c.slug}|${st}`) || PEER.get(`c:${x.c.slug}|${st}`);
+    const under = peer ? Math.round((peer - best.price / best.n) / peer * 100) : 0;
+    const z = zas.get(h.gid), drop = z && z.price === best.price ? z.drop : 0;
+    let sc = 38 + Math.max(-30, Math.min(45, under)) * 0.55;
+    if (h.rating) sc += (h.rating - 7.6) * 8 * Math.min(1, (h.reviews || 1) / 15 + 0.2); else sc -= 3;
+    sc += bi ? (bi.m === 0 ? 9 : 4) : 0;
+    sc += (st - 3) * 3 + (best.board === 'AI' || best.board === 'UAI' ? 3 : 0);
+    if (drop) sc += Math.min(10, drop / best.price * 60);
+    sc = Math.max(1, Math.min(98, Math.round(sc)));
+    // krátká hláška v Lovcově tónu – jen z toho, co víme
+    const P = [], pick = (a) => a[H32(h.gid + a[0]) % a.length];
+    if (under >= 25 && st >= 5) P.push(pick(['Pět hvězd za cenu tří.', 'Pět hvězd. Cena jak za čtyři. Bere se.', 'Luxus za cenu průměru.']));
+    else if (under >= 25) P.push(pick(['O čtvrtinu levnější než sousedi. Stejné moře.', 'Výrazně levnější než okolí. A není to díra.']));
+    else if (under >= 10) P.push(pick(['Levnější než okolí. Pěkně.', 'Za tuhle cenu v okolí nic lepšího nenajdeš.']));
+    if (drop) P.push(`Za týden spadl o ${kc(drop)}.`);
+    if (h.rating >= 9 && h.reviews >= 5) P.push(pick(['Hosté dávají devítku. To se nedává jen tak.', 'Hodnocení přes devět. Lidi se odsud nechtějí vracet.']));
+    else if (h.rating >= 8.5 && h.reviews >= 5) P.push(pick(['Hosté ho chválí.', 'Lidi se sem vracejí.']));
+    if (bi && bi.m === 0) P.push(pick(['Z lehátka rovnou do moře.', 'Pláž za plotem.', 'Moře přímo pod hotelem.']));
+    else if (bi) P.push('K moři pár kroků.');
+    if (!P.length) P.push(best.board === 'AI' || best.board === 'UAI' ? 'Všechno v ceně. Peněženku necháš na pokoji.' : 'Solidní volba za rozumné peníze.');
+    rows.push({ g: h.gid, n: h.name, s: st, co: h.co, cs: x.c.slug, rs: x.r ? x.r.slug : '', rn: x.r ? x.r.name : (h.loc || ''), ra: h.rating || 0, rv: h.reviews || 0,
+      img: (x.det.g && x.det.g[0]) || h.img || '', u: x.url, d: best.dep, ni: best.n, b: BOARD[best.board] || '', a: (AIRPORTS[best.air] || {}).city || best.air, p: best.price, pn: PARTNER[best.p] || '',
+      go: `/api/go?f=${slug(h.co)}&k=${encodeURIComponent(best.k)}&s=zebricek`, un: under, dr: drop, bc: bi ? bi.t : '', i: sc, c: P.slice(0, 2).join(' ') });
+  }
+  rows.sort((a, b) => b.i - a.i || a.p - b.p);
+  const L = rows.length; rows.forEach((r, k) => { r.i = Math.round(98 - 48 * (k / Math.max(1, L - 1))); });
+  return { gen: genTime, rows: rows.slice(0, 600) };
+}
+const ZEB = zebricek();
+
 // ------------------------------------------------------------ zápis
 await rm(OUT, { recursive: true, force: true });
 for (const p of PAGES) { meta(p); }
@@ -721,6 +763,7 @@ console.log(`SEO: ${PAGES.length + 1} stránek`, kinds);
 await writeFile(OUT + 'seo-report.txt', `SEO ${now.toISOString()}: ${PAGES.length + 1} stránek ${JSON.stringify(kinds)}\n` + PAGES.map((p) => `${p.url} ${p.st.hotels.size}h ${p.st.terms}t od ${p.st.cheapest ? p.st.cheapest.price : '-'}`).join('\n'));
 await mkdir(OUT + 'studio-data', { recursive: true });
 await writeFile(OUT + 'studio-data/zasilka.json', JSON.stringify(ZAS));
+await writeFile(OUT + 'zebricek.json', JSON.stringify(ZEB));
 // Prověrka hotelu (Studio): adresy hotelových stránek a orientační teploty podle měsíce
 {
   const hp = {}; for (const x of HP) hp[x.h.gid] = x.url;
