@@ -506,7 +506,7 @@ function lovecSays(x, F0, v) {
   if (v && v.n >= 5) out.push(v.c === 'wait' ? `Teď bych nespěchal: ${v.s.charAt(0).toLowerCase() + v.s.slice(1)}` : `${v.t}. Dobrá chvíle.`);
   return out;
 }
-const FB_GROUP = ''; // odkaz na FB skupinu Lovci dovolených (doplnit)
+const FB_GROUP = 'https://www.facebook.com/share/g/1FLVfFfyS5/'; // FB skupina Lovci dovolených
 
 function hotelPage(x) {
   const h = x.h, c = x.c, F0 = hotelFacts(x), v = hotelVerdict(x), od = kc(F0.cheapest.price);
