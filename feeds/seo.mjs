@@ -820,7 +820,7 @@ function zebricek() {
   }
   ups.sort((p, q) => q.gain - p.gain).slice(0, 150).forEach(({ A, B, d }) => {
     A.up = { n: B.n, d, r: B.ra, p: B.p };
-    A.w = [`O ${kc(d)} dráž než ${B.n}. Jenže tam dávají hosté ${rt(B.ra)}, tady ${rt(A.ra)}.`, ...A.w].slice(0, 3);
+    A.w = [`Kousek vedle je ${B.n} o ${kc(d)} levnější. Jenže tam hosté dávají ${rt(B.ra)}, tady ${rt(A.ra)}. Za těch pár korun bych nešetřil.`, ...A.w].slice(0, 3);
     put(A, 'f3');
   });
   allFm.slice(0, 300).forEach((r) => put(r, 'f4'));

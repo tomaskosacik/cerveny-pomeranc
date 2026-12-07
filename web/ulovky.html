@@ -50,7 +50,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tg span.g{border-color:#2d5c3a;color:var(--gr)}
 .cm{margin-top:7px;font-family:-apple-system,system-ui,Helvetica,Arial,sans-serif;font-size:14.5px;font-weight:600;line-height:1.35}
 .cm:before{content:'LOVEC › ';font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--or);font-weight:700;letter-spacing:.04em}
-.up{margin-top:6px;font-size:12px;color:var(--am)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.vs div{border:1px solid var(--ln);border-radius:4px;padding:8px;font-size:11.5px;line-height:1.35}.vs span{display:block;color:var(--mut);font-size:10px;letter-spacing:.06em}.vs b{display:block;font-weight:600;margin:2px 0 4px;text-transform:uppercase}.vs i{font-style:normal;display:block}.vs em{font-style:normal;display:block;font-weight:700;font-size:14px;margin-top:2px}.vs .bad em{color:#ff6b6b}.vs .good{border-color:#2d5c3a}.vs .good span,.vs .good em{color:var(--gr)}
 .dt{display:none;margin-top:10px;border:1px solid var(--ln);border-radius:4px;overflow:hidden;cursor:default}
 .r.open .dt{display:block}
 .dt img{width:100%;height:180px;object-fit:cover;display:block;background:#1a1a1a}
@@ -82,7 +82,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div class="keys" id="keys">
 <button data-m="f1"><span>F1</span>NEJVÍC ZA PENÍZE<small id="k1"></small></button>
 <button data-m="f2"><span>F2</span>PRÁVĚ ZLEVNILO<small id="k2"></small></button>
-<button data-m="f3"><span>F3</span>VYPLATÍ SE PŘIPLATIT<small id="k3"></small></button>
+<button data-m="f3"><span>F3</span>ZA PÁR KORUN LEPŠÍ<small id="k3"></small></button>
 <button data-m="f4"><span>F4</span>FIRST MINUTE <em id="fmy" style="font-style:normal"></em><small id="k4"></small></button>
 </div>
 <div class="flt" id="cc"></div>
@@ -105,7 +105,7 @@ var FB_GROUP='https://www.facebook.com/share/g/1FLVfFfyS5/';
 var SHORT={'Dominikánská republika':'Dominikána','Spojené arabské emiráty':'Emiráty','Kanárské ostrovy':'Kanáry','Kapverdské ostrovy':'Kapverdy'};
 var BK={AI:'AI',UAI:'UAI',FB:'PLNÁ PENZE',HB:'POLOPENZE'};
 var NOTE={f2:'Hotely, které za poslední dny výrazně zlevnily. Takové ceny obvykle dlouho nevydrží.',
-  f3:'Tady připlatíš pár stovek a dostaneš hotel, kde jsou hosté výrazně spokojenější. Tohle ti cestovka neřekne.',
+  f3:'Dva hotely na stejném místě, skoro stejná cena. V jednom jsou lidi spokojení, v druhém ne. Ukážu ti, který vzít.',
   f4:'First minute na léto. Na zlevnění nečekej: tyhle ceny k létu spíš rostou a nejlepší pokoje mizí první. Řadím podle ceny za noc proti okolí ve stejné sezóně.'};
 function kc(n){return Math.round(n).toLocaleString('cs-CZ').replace(/\s/g,' ')+',-'}
 function kcz(n){return Math.round(n).toLocaleString('cs-CZ').replace(/\s/g,' ')+' Kč'}
@@ -139,14 +139,14 @@ function chips(){
   var nt=document.getElementById('note');nt.hidden=!NOTE[mode];nt.textContent=NOTE[mode]||'';
 }
 function row(r,k){var d=r.d.split('-'),c=r.c,w=r.w||[];
-  if(mode==='f3'&&r.up)c='Připlať '+kcz(r.up.d)+'. Stojí to za to.';
+  if(mode==='f3'&&r.up)c='Jen o '+kcz(r.up.d)+' dráž než soused. A hosté jsou tu mnohem spokojenější.';
   return '<div class="r"><div class="r1"><span><span class="no">'+pad(k+1)+'</span> · '+r.kod+'</span><span class="ix">INDEX <b>'+r.i+'</b></span></div>'+
   '<div class="nm">'+esc(r.n)+'<span>'+'★'.repeat(r.s||0)+'</span></div>'+
   '<div class="pl">'+esc((r.rn&&r.rn!==r.co?r.rn+' · ':'')+(SHORT[r.co]||r.co))+'</div>'+
   '<div class="r3"><span class="tm">'+(+d[2])+'.'+(+d[1])+'. · '+r.ni+' NOCÍ · '+(BK[r.bk]||esc(r.b).toUpperCase())+' · '+esc(String(r.a||'').toUpperCase())+'</span><span class="pr">'+kc(r.p)+'</span></div>'+
   (r.tg&&r.tg.length?'<div class="tg">'+r.tg.map(function(t){return'<span class="'+t[0]+'">'+esc(t[1])+'</span>'}).join('')+'</div>':'')+
   '<div class="cm">'+esc(c)+'</div>'+
-  (mode==='f3'&&r.up?'<div class="up">vs. '+esc(r.up.n)+': '+kc(r.up.p)+' · hosté '+String(r.up.r).replace('.',',')+' → tady '+String(r.ra).replace('.',',')+'</div>':'')+
+  (mode==='f3'&&r.up?'<div class="vs"><div class="bad"><span>SOUSED</span><b>'+esc(r.up.n)+'</b><i>'+kc(r.up.p)+'</i><em>hosté '+String(r.up.r).replace('.',',')+'</em></div><div class="good"><span>TENHLE ✓</span><b>'+esc(r.n)+'</b><i>'+kc(r.p)+'</i><em>hosté '+String(r.ra).replace('.',',')+'</em></div></div>':'')+
   '<div class="dt"><img data-src="'+esc(r.img)+'" alt="" referrerpolicy="no-referrer"><div class="in">'+
   (w.length?'<ul class="why">'+w.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+
   '<a class="go" href="'+esc(r.go)+'" target="_blank" rel="sponsored nofollow noopener">OTEVŘÍT NABÍDKU'+(r.pn?' U '+esc(r.pn.toUpperCase()):'')+' →</a>'+
