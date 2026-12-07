@@ -146,10 +146,10 @@ const PARTNER = { d: 'Dovolená.cz', i: 'Invia', c: 'Čedok', f: 'Fischer', e: '
 const PVAL = {
   d: { r: 3, ck: 40, jist: 0.95, ov: 1 },   // Dovolená.cz: 3 %, 40 dní, nárok po zaplacení
   i: { r: 2, ck: 30, jist: 0.8, ov: 1 },    // Invia: 1 % + 1 Kč/klik, max 3 %, až po absolvování zájezdu
-  c: { r: 3.8, ck: 30, jist: 0.9, ov: 1 },  // Čedok (VIV katalog 3,8 %, 30 dní) – v CJ zatím bez produktů
-  f: { r: 3, ck: 30, jist: 0.9, ov: 0 },    // Fischer (CJ) – OVĚŘIT sazbu
-  e: { r: 3, ck: 30, jist: 0.9, ov: 0 },    // Exim Tours (CJ) – OVĚŘIT sazbu
-  t: { r: 3, ck: 30, jist: 0.9, ov: 0 },    // TUI (CJ) – OVĚŘIT sazbu
+  c: { r: 3.8, ck: 30, jist: 0.9, ov: 1 },  // Čedok (CJ): prodej 3,8 %, 3měs. EPC 247,96 Kč – v CJ zatím bez produktového feedu
+  f: { r: 3, ck: 30, jist: 0.9, ov: 1 },    // Fischer (CJ): prodej 3 %, 3měs. EPC 36,92 Kč (7. 12.)
+  e: { r: 3, ck: 30, jist: 0.9, ov: 1 },    // Exim Tours (CJ): prodej 3 %, 3měs. EPC 48,32 Kč
+  t: { r: 4, ck: 30, jist: 0.9, ov: 1 },    // TUI (CJ): prodej 4 %, 3měs. EPC 41,38 Kč
 };
 const PREF_TOL = 0.04; // do 4 % za noc dáme přednost lépe platícímu partnerovi
 const pval = (p) => { const v = PVAL[p]; if (!v) return 2; return v.r * v.jist * (v.ck >= 30 ? 1 : v.ck >= 7 ? 0.85 : 0.6); };
