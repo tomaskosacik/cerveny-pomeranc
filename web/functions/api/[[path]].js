@@ -248,6 +248,7 @@ async function prehled(env) {
     cursor = l.list_complete || subs.total >= 3000 ? null : l.cursor;
   } while (cursor);
   out.subs = subs;
+  try { const db = await statsDb(env); if (db) { await db.prepare('CREATE TABLE IF NOT EXISTS em (email TEXT PRIMARY KEY, ts INTEGER, src TEXT)').run(); out.emails = (await db.prepare('SELECT COUNT(*) n FROM em').first()).n; } } catch {}
   out.notify = await env.PUSH.get('notify:state', 'json').then((x) => x && { lastRun: x.run, dailyDay: x.dailyDay, flashRecent: (x.flashRecent || []).length }).catch(() => null);
   return out;
 }
@@ -303,6 +304,14 @@ export async function onRequest(ctx) {
   try {
     switch (path) {
       case 'vapid': return J({ key: (await vapid(env)).pub });
+      case 'email': {
+        const e = String(body.email || '').trim().toLowerCase();
+        if (e.length > 120 || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(e)) return J({ error: 'Tohle nevypadá jako e-mail.' }, 400);
+        const db = await statsDb(env); if (!db) return J({ error: 'Teď to nejde uložit, zkus to později.' }, 503);
+        await db.prepare('CREATE TABLE IF NOT EXISTS em (email TEXT PRIMARY KEY, ts INTEGER, src TEXT)').run();
+        await db.prepare('INSERT OR IGNORE INTO em (email, ts, src) VALUES (?, ?, ?)').bind(e, Date.now(), String(body.src || '').slice(0, 40)).run();
+        return J({ ok: true });
+      }
       case 'subscribe': {
         const sub = body.sub;
         if (!sub || !sub.endpoint || !(/^https:\/\//.test(sub.endpoint) || env.ALLOW_HTTP)) return J({ error: 'chybí odběr' }, 400);

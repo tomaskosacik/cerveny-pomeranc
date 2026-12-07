@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="cs"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dnešní úlovky · Lovec dovolených</title>
+<meta name="description" content="Zájezdy, které dnes opravdu zlevnily. Každé ráno projdu nabídky šesti cestovek a ceny 6 000 hotelů den po dni.">
+<meta property="og:title" content="Dnešní úlovky · Lovec dovolených"><meta property="og:description" content="Zájezdy, které dnes opravdu zlevnily. Ceny 6 000 hotelů hlídané den po dni."><meta property="og:image" content="https://lovecdovolenych.cz/og.png">
+<meta name="theme-color" content="#0f0d0b"><link rel="icon" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#0f0d0b;color:#f4ede2;font-family:-apple-system,system-ui,Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 30px)}
+a{color:inherit}
+.hd{display:flex;align-items:center;gap:10px}.hd img{width:40px;height:40px;border-radius:10px}.hd b{font-size:17px}.hd small{display:block;color:#a89a88;font-size:12.5px}
+h1{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.05;margin:18px 0 6px}
+.lead{color:#d9ccba;font-size:16px;line-height:1.45}
+.lead b{color:#ff9a5c}
+.jump{display:inline-block;margin-top:10px;color:#ff9a5c;font-weight:800;font-size:14px;text-decoration:none}
+.tbl{margin:18px 0 8px;border:1px solid #2b221b;border-radius:18px;overflow:hidden;background:#15110e}
+.th{display:grid;grid-template-columns:1fr auto;padding:10px 14px;color:#8d8275;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #2b221b}
+.r{display:grid;grid-template-columns:76px 1fr auto;gap:12px;padding:14px;border-bottom:1px solid #241d17;align-items:start}
+.r:last-child{border-bottom:0}
+.r img{width:76px;height:76px;border-radius:12px;object-fit:cover;background:#241d17}
+.nm{font-weight:850;font-size:15.5px;line-height:1.2}.nm span{color:#ffb35c;font-size:12px;letter-spacing:1px;white-space:nowrap}
+.pl{color:#a89a88;font-size:12.5px;margin-top:3px}
+.why{margin-top:7px;font-size:13.5px;line-height:1.4;color:#f4ede2}
+.why::before{content:"Lovec: ";color:#ff9a5c;font-weight:800}
+.pr{text-align:right;min-width:92px}
+.pr b{display:block;font-size:19px;font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.pr s{display:block;color:#8d8275;font-size:12.5px;white-space:nowrap}
+.pr .d{display:inline-block;margin-top:4px;background:#173a24;color:#9ff0bd;font-weight:800;font-size:12px;padding:3px 7px;border-radius:999px;white-space:nowrap}
+.go{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:2px;background:#ff7a2f;color:#1a0f07;text-decoration:none;font-weight:850;font-size:15px;padding:11px 14px;border-radius:12px}
+.go small{font-weight:700;opacity:.8}
+.note{color:#8d8275;font-size:12px;line-height:1.45;margin:8px 2px 0}
+.steps{margin:28px 0 0;background:#1a1410;border:1px solid #3a2a1e;border-radius:20px;padding:18px 16px}
+.steps h2{font-size:24px;font-weight:900;letter-spacing:-.02em}
+.steps>p{color:#d9ccba;margin:6px 0 14px;font-size:15px;line-height:1.45}
+.st{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-top:1px solid #2b221b}
+.st i{font-style:normal;width:34px;height:34px;border-radius:50%;background:#ff7a2f;color:#1a0f07;display:grid;place-items:center;font-weight:900}
+.st b{font-size:16.5px}.st small{display:block;color:#a89a88;font-size:13.5px;margin-top:2px;line-height:1.4}
+.btn{display:inline-block;margin-top:9px;background:#f4ede2;color:#1a0f07;border:0;border-radius:12px;padding:11px 14px;font-weight:850;font-size:15px;text-decoration:none;cursor:pointer}
+.btn.fb{background:#1877f2;color:#fff}
+.em{display:flex;gap:8px;margin-top:9px}.em input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid #3a2a1e;background:#0f0d0b;color:#f4ede2;font-size:16px}
+.em button{margin:0}
+.ok{color:#9ff0bd;font-weight:800;margin-top:8px;font-size:14px}
+.ios{display:none;margin-top:8px;font-size:13.5px;color:#d9ccba;background:#241d17;border-radius:10px;padding:10px}
+.ft{color:#6f655a;font-size:11.5px;line-height:1.5;margin-top:26px;text-align:center}
+.ft a{color:#a89a88}
+.empty{padding:24px;text-align:center;color:#a89a88}
+</style></head><body>
+<div class="hd"><img src="/icon-192.png?v=2" alt=""><div><b>Lovec dovolených</b><small id="gen">Dnešní úlovky</small></div></div>
+<h1>Dnešní úlovky</h1>
+<p class="lead">Každé ráno projdu nabídky <b>šesti cestovek</b> a ceny <b>6 000 hotelů</b> den po dni. Tady je jen to, co <b>opravdu zlevnilo</b>. Klikneš a jdeš rovnou k cestovce.</p>
+<a class="jump" href="#kroky">Nechceš nic propásnout? 3 kroky ↓</a>
+<div class="tbl"><div class="th"><span>Hotel a proč</span><span>Cena / os.</span></div><div id="rows"><div class="empty">Načítám úlovky…</div></div></div>
+<p class="note">Ceny za osobu při dvou dospělých, jak je cestovka ukazovala při poslední kontrole (každé 2 hodiny). Konečnou cenu potvrzuje cestovka. Nejsem cestovka a nic ti neprodávám. Když koupíš přes můj odkaz, cestovka mi pošle malou provizi, ty neplatíš nic navíc.</p>
+
+<section class="steps" id="kroky">
+<h2>Udělej teď tohle. Tři kroky.</h2>
+<p>Úlovky mizí do pár dní. Kdo je vidí první, letí levněji.</p>
+<div class="st"><i>1</i><div><b>Přidej se k Lovcům na Facebooku</b><small>Každý den tam hodím nejlepší úlovek. Napiš hotel a prověřím ho.</small><a class="btn fb" id="fbBtn" href="#" target="_blank" rel="noopener">Přidat se do skupiny</a></div></div>
+<div class="st"><i>2</i><div><b>Ulož si Lovce na plochu</b><small>Ikonka jako aplikace. Otevřeš a vidíš dnešní úlovky.</small><button class="btn" id="instBtn">Uložit na plochu</button><div class="ios" id="ios">V Safari klepni dole na <b>Sdílet</b> (čtvereček se šipkou) a pak <b>Přidat na plochu</b>. Hotovo.</div></div></div>
+<div class="st"><i>3</i><div><b>Napiš mi e-mail</b><small>Jednou týdně ti pošlu ty nejlepší úlovky. Nic jiného.</small><form class="em" id="emF"><input type="email" id="emI" placeholder="tvuj@email.cz" autocomplete="email" required><button class="btn">Chci</button></form><div class="ok" id="emOk" hidden>Hotovo. Ozvu se, až bude co lovit.</div></div></div>
+</section>
+<p class="ft">Lovec dovolených · <a href="/">Všechny zájezdy</a> · <a href="/hotely/">Hotely</a> · <a href="/ochrana-udaju.html">Ochrana údajů</a></p>
+<script>
+var FB_GROUP='';
+var MES=['','ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+function kc(n){return Math.round(n).toLocaleString('cs-CZ').replace(/\s/g,' ')+' Kč'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function tis(n){var t=Math.round(n/100)/10;return (t%1?String(t).replace('.',','):t)+' tisíc'}
+function why(x){var a=[];
+  if(x.drop)a.push('Za '+x.days+' '+(x.days<5?'dny':'dní')+' spadl o '+kc(x.drop)+'.');
+  if(x.beach==='přímo u pláže')a.push('Pláž přímo u hotelu.');else if(x.beach)a.push('K pláži '+x.beach.replace(' od pláže','')+'.');
+  if(x.rating>=8.5)a.push('Hosté '+String(x.rating).replace('.',',')+'/10, chválí ho.');else if(x.rating>=7.5)a.push('Hosté '+String(x.rating).replace('.',',')+'/10.');
+  if(x.stars>=5&&x.price<20000)a.push('Pět hvězd pod dvacet tisíc.');
+  return a.join(' ');}
+fetch('/studio-data/zasilka.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(Z){
+  document.getElementById('gen').textContent='Aktualizováno '+(Z.gen||'dnes');
+  var L=(Z.items||[]).filter(function(x){return !x.check&&x.nights>=4}).sort(function(a,b){return b.drop-a.drop});
+  if(!L.length){document.getElementById('rows').innerHTML='<div class="empty">Dnes nic, co by stálo za to. Zítra ráno znovu.</div>';return}
+  document.getElementById('rows').innerHTML=L.map(function(x){var d=x.dep.split('-');
+    return '<div class="r"><img src="'+esc((x.gal||[])[0]||'')+'" alt="" loading="lazy" referrerpolicy="no-referrer">'+
+    '<div><div class="nm">'+esc(x.name)+' <span>'+'★'.repeat(x.stars||0)+'</span></div>'+
+    '<div class="pl">'+esc(x.place)+' · '+(+d[2])+'. '+MES[+d[1]]+' · '+x.nights+' nocí · '+esc(x.board)+' · '+esc(x.air)+'</div>'+
+    '<div class="why">'+esc(why(x))+'</div></div>'+
+    '<div class="pr"><b>'+kc(x.price)+'</b>'+(x.was>x.price?'<s>'+kc(x.was)+'</s><span class="d">−'+kc(x.was-x.price)+'</span>':'')+'</div>'+
+    '<a class="go" href="'+esc(String(x.go).replace('s=zasilka','s=ulovky'))+'" target="_blank" rel="sponsored nofollow noopener"><span>Na nabídku'+(x.pn?' u '+esc(x.pn):'')+'</span><small>→</small></a></div>';}).join('');
+}).catch(function(){document.getElementById('rows').innerHTML='<div class="empty">Úlovky se nepodařilo načíst. Zkus obnovit stránku.</div>'});
+// 1 skupina
+var fb=document.getElementById('fbBtn');if(FB_GROUP)fb.href=FB_GROUP;else fb.href='https://www.facebook.com/search/groups/?q=Lovci%20dovolen%C3%BDch';
+// 2 plocha
+var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+document.getElementById('instBtn').onclick=function(){
+  if(standalone){this.textContent='Už ho máš na ploše 👍';return}
+  if(dp){dp.prompt();dp.userChoice.then(function(){dp=null})}
+  else document.getElementById('ios').style.display='block';
+  try{navigator.sendBeacon('/api/e',JSON.stringify({e:[{ev:'install_click',src:'ulovky'}]}))}catch(e){}
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+// 3 e-mail
+document.getElementById('emF').onsubmit=function(e){e.preventDefault();var v=document.getElementById('emI').value,b=this.querySelector('button');b.disabled=true;
+  fetch('/api/email',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v,src:'ulovky'+(location.search?'|'+location.search.slice(1,30):'')})}).then(function(r){return r.json()}).then(function(j){
+    if(j.ok){document.getElementById('emF').hidden=true;document.getElementById('emOk').hidden=false}else{alert(j.error||'Nepovedlo se');b.disabled=false}
+  }).catch(function(){alert('Nepovedlo se, zkus to znovu.');b.disabled=false})};
+</script>
+</body></html>
