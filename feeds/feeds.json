@@ -200,6 +200,194 @@
       {
         "id": "6afe15adf173f",
         "name": "zanzibar"
+      },
+      {
+        "id": "6b172e6cedfc4",
+        "name": "l-hurghada"
+      },
+      {
+        "id": "6b172e7cbac0e",
+        "name": "l-marsaalam"
+      },
+      {
+        "id": "6b172e826334c",
+        "name": "l-sharmelsheikh"
+      },
+      {
+        "id": "6b172e8950390",
+        "name": "l-sahlhasheesh"
+      },
+      {
+        "id": "6b172e8f007c2",
+        "name": "l-alanya"
+      },
+      {
+        "id": "6b172e952efdd",
+        "name": "l-side"
+      },
+      {
+        "id": "6b172e9ac76e1",
+        "name": "l-antalya"
+      },
+      {
+        "id": "6b172ea4ce787",
+        "name": "l-belek"
+      },
+      {
+        "id": "6b172eaaec2bb",
+        "name": "l-kemer"
+      },
+      {
+        "id": "6b172eb0c834f",
+        "name": "l-bodrum"
+      },
+      {
+        "id": "6b172eb4becc8",
+        "name": "l-marmaris"
+      },
+      {
+        "id": "6b172ebc40ecc",
+        "name": "l-kusadasi"
+      },
+      {
+        "id": "6b172ec39e428",
+        "name": "l-kreta"
+      },
+      {
+        "id": "6b172ecd5d17e",
+        "name": "l-rhodos"
+      },
+      {
+        "id": "6b172ed2d28b0",
+        "name": "l-kos"
+      },
+      {
+        "id": "6b172eda2a9ee",
+        "name": "l-korfu"
+      },
+      {
+        "id": "6b172ee09e796",
+        "name": "l-zakynthos"
+      },
+      {
+        "id": "6b172ee6e3de4",
+        "name": "l-chalkidiki"
+      },
+      {
+        "id": "6b172eedc6e66",
+        "name": "l-kefalonia"
+      },
+      {
+        "id": "6b172ef4a124f",
+        "name": "l-lefkada"
+      },
+      {
+        "id": "6b172efba17b3",
+        "name": "l-djerba"
+      },
+      {
+        "id": "6b172f02c53e0",
+        "name": "l-hammamet"
+      },
+      {
+        "id": "6b172f0bcef5a",
+        "name": "l-sousse"
+      },
+      {
+        "id": "6b172f13ac4f8",
+        "name": "l-monastir"
+      },
+      {
+        "id": "6b172f19baef4",
+        "name": "l-mahdia"
+      },
+      {
+        "id": "6b172f1fab94a",
+        "name": "l-portelkantaoui"
+      },
+      {
+        "id": "6b172f26b4733",
+        "name": "l-tenerife"
+      },
+      {
+        "id": "6b172f2de2129",
+        "name": "l-grancanaria"
+      },
+      {
+        "id": "6b172f33aefef",
+        "name": "l-fuerteventura"
+      },
+      {
+        "id": "6b172f3a9c2be",
+        "name": "l-lanzarote"
+      },
+      {
+        "id": "6b172f41bc61a",
+        "name": "l-mallorca"
+      },
+      {
+        "id": "6b172f49c95c5",
+        "name": "l-costabrava"
+      },
+      {
+        "id": "6b172f50ce1ad",
+        "name": "l-costadelsol"
+      },
+      {
+        "id": "6b172f57c2d05",
+        "name": "l-ibiza"
+      },
+      {
+        "id": "6b172f5ca4434",
+        "name": "l-slunecnepobrezi"
+      },
+      {
+        "id": "6b172f62bdb45",
+        "name": "l-zlatepisky"
+      },
+      {
+        "id": "6b172f6a0301f",
+        "name": "l-nesebar"
+      },
+      {
+        "id": "6b172f71b4daa",
+        "name": "l-svetivlas"
+      },
+      {
+        "id": "6b172f78cccfd",
+        "name": "l-paphos"
+      },
+      {
+        "id": "6b172f7fc6a21",
+        "name": "l-agianapa"
+      },
+      {
+        "id": "6b172f84bfc27",
+        "name": "l-protaras"
+      },
+      {
+        "id": "6b172f8bf27a6",
+        "name": "l-larnaca"
+      },
+      {
+        "id": "6b172f90b5c81",
+        "name": "l-sal"
+      },
+      {
+        "id": "6b172f97b8105",
+        "name": "l-boavista"
+      },
+      {
+        "id": "6b172f9ec34a4",
+        "name": "l-puntacana"
+      },
+      {
+        "id": "6b172fa5b0457",
+        "name": "l-dubai"
+      },
+      {
+        "id": "6b172fad9e41e",
+        "name": "l-rasalkhaimah"
       }
     ]
   },
