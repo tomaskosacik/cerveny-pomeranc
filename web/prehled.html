@@ -33,6 +33,7 @@ tr:last-child td{border-bottom:0}.bar{height:6px;background:var(--or2);border-ra
 <main id="app" hidden>
   <div class="seg" id="seg"><button data-r="1" aria-pressed="true">Dnes</button><button data-r="7" aria-pressed="false">7 dní</button><button data-r="30" aria-pressed="false">30 dní</button></div>
   <div class="tiles" id="tiles"></div>
+  <section><h2>Reklamy → prokliky na cestovky <small>14 dní</small></h2><p id="tod" style="margin:0 0 8px;font-weight:700"></p><table id="adf"></table><p class="note">Lidé = různí návštěvníci za den podle zdroje (fb/sys1, fb/sys2… = tvoje reklamy). Proklikli = kolik z nich ten den kliklo na nabídku u cestovky. Nad 20 % je výborné, pod 10 % je problém v obsahu.</p></section>
   <section><h2>Posledních 30 dní</h2><svg class="chart" id="chart" viewBox="0 0 600 190" preserveAspectRatio="none"></svg>
     <div class="legend"><span><i style="background:var(--or2)"></i>lidé na webu</span><span><i style="background:var(--or)"></i>z toho z ikony</span><span><i style="background:var(--bl)"></i>prokliky k partnerům</span></div></section>
   <section><h2>Cesta k penězům <small id="funR"></small></h2><div class="fun" id="fun"></div><p class="note">Lidé = různí návštěvníci za den. Proklik = klik na „Na Invia / Dovolená / Kiwi →“. Nákupy uvidíš až u partnerů (Invia, Dovolená, Travelpayouts).</p></section>
@@ -66,7 +67,9 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function rows(el,list,fmtV){if(!list||!list.length){$(el).innerHTML='<tr><td class="empty">Zatím nic.</td></tr>';return;}var mx=Math.max.apply(null,list.map(function(x){return x[1]}))||1;
   $(el).innerHTML=list.map(function(x){return '<tr><td>'+esc(x[0])+'<div class="bar"><i style="width:'+Math.round(x[1]/mx*100)+'%"></i></div></td><td>'+(fmtV?fmtV(x):fmt(x[1]))+'</td></tr>'}).join('');}
 function render(){
-  if(!D)return;var days=range(),lbl=R===1?'dnes':R===7?'za 7 dní':'za 30 dní';
+  if(!D)return;
+  try{var F=D.fun||[];$('adf').innerHTML=F.length?'<tr><td><b>zdroj</b></td><td><b>lidé</b></td><td><b>proklikli</b></td><td><b>%</b></td></tr>'+F.map(function(x){var pc=x.lide?Math.round(x.klik/x.lide*100):0;return '<tr><td>'+esc(x.src)+'</td><td>'+fmt(x.lide)+'</td><td>'+fmt(x.klik)+'</td><td style="font-weight:800;color:'+(pc>=20?'#16853b':pc<10?'#c92a2a':'inherit')+'">'+pc+' %</td></tr>'}).join(''):'<tr><td class="empty">Zatím nic.</td></tr>';
+    if(D.today)$('tod').textContent='Dnes: '+fmt(D.today.lide)+' lidí na webu · '+fmt(D.today.go)+' prokliků na cestovky';}catch(e){}var days=range(),lbl=R===1?'dnes':R===7?'za 7 dní':'za 30 dní';
   var appU=D.appDays.filter(function(r){return days.indexOf(r.day)>=0}).reduce(function(s,r){return s+r.u},0);
   var ppl=sum('view','u'),clicks=sum('click','n'),val=sum('click','v');
   var t=[['Lidé na webu',ppl,lbl],['Z ikony na ploše',appU,'otevření z plochy'],['Otevřené nabídky',sum('detail','n'),'detailů'],['Prokliky k partnerům',clicks,'kliknuté nabídky za '+kc(val),'or'],['Zapnutá upozornění',D.subs.total,'+'+D.subs.new7+' za 7 dní','or'],['Hledání',sum('search','n'),'v „Kam to bude?“']];

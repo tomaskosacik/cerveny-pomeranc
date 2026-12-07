@@ -248,6 +248,12 @@ async function prehled(env) {
     cursor = l.list_complete || subs.total >= 3000 ? null : l.cursor;
   } while (cursor);
   out.subs = subs;
+  // trychtýř podle zdroje (posledních 14 dní): kolik lidí přišlo a kolik z nich kliklo na cestovku
+  try { if (db) { const d14 = new Date(Date.now() - 13 * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+    out.fun = (await db.prepare("SELECT COALESCE(v.src,'přímo') src, COUNT(DISTINCT v.uid||v.day) lide, COUNT(DISTINCT CASE WHEN g.uid IS NOT NULL THEN v.uid||v.day END) klik FROM ev v LEFT JOIN ev g ON g.uid = v.uid AND g.day = v.day AND g.ev = 'go' WHERE v.ev = 'view' AND v.day >= ? GROUP BY 1 ORDER BY 2 DESC LIMIT 20").bind(d14).all()).results;
+    out.goBy = (await db.prepare("SELECT COALESCE(src,'?') s, k, COUNT(*) n FROM ev WHERE ev = 'go' AND day >= ? GROUP BY 1,2 ORDER BY 3 DESC LIMIT 20").bind(d14).all()).results;
+    out.today = (await db.prepare("SELECT COUNT(DISTINCT CASE WHEN ev='view' THEN uid END) lide, COUNT(CASE WHEN ev='go' THEN 1 END) go FROM ev WHERE day = ?").bind(pragueNow().day).first());
+  } } catch (e) { out.funErr = String(e).slice(0, 120); }
   try { const db = await statsDb(env); if (db) { await db.prepare('CREATE TABLE IF NOT EXISTS em (email TEXT PRIMARY KEY, ts INTEGER, src TEXT)').run(); out.emails = (await db.prepare('SELECT COUNT(*) n FROM em').first()).n; } } catch {}
   out.notify = await env.PUSH.get('notify:state', 'json').then((x) => x && { lastRun: x.run, dailyDay: x.dailyDay, flashRecent: (x.flashRecent || []).length }).catch(() => null);
   return out;
