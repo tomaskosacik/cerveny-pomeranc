@@ -676,4 +676,14 @@ console.log(`SEO: ${PAGES.length + 1} stránek`, kinds);
 await writeFile(OUT + 'seo-report.txt', `SEO ${now.toISOString()}: ${PAGES.length + 1} stránek ${JSON.stringify(kinds)}\n` + PAGES.map((p) => `${p.url} ${p.st.hotels.size}h ${p.st.terms}t od ${p.st.cheapest ? p.st.cheapest.price : '-'}`).join('\n'));
 await mkdir(OUT + 'studio-data', { recursive: true });
 await writeFile(OUT + 'studio-data/zasilka.json', JSON.stringify(ZAS));
+// Prověrka hotelu (Studio): adresy hotelových stránek a orientační teploty podle měsíce
+{
+  const hp = {}; for (const x of HP) hp[x.h.gid] = x.url;
+  const clima = {};
+  for (const [cs, code] of Object.entries(CLIMA_C)) {
+    const d = CLIMA[code]; if (!d || !d.temps) continue;
+    const t = Array(13).fill(null); CLIMA_M.forEach((m, i) => { t[m + 1] = d.temps[i]; }); clima[cs] = t;
+  }
+  await writeFile(OUT + 'studio-data/proverka.json', JSON.stringify({ gen: genTime, hp, clima }));
+}
 console.log(`SEO: ranní zásilka ${ZAS.items.length} hotelů`);

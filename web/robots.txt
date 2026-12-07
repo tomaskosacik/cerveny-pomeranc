@@ -5,6 +5,7 @@ Disallow: /api/
 Disallow: /reels
 Disallow: /zasilka
 Disallow: /natacet
+Disallow: /proverka
 Disallow: /scroll
 Disallow: /studio-data
 Disallow: /pecky
