@@ -793,7 +793,7 @@ function zebricek() {
     return { g: h.gid, n: h.name, s: st, co: h.co, cs: x.c.slug, rs: x.r ? x.r.slug : '', rn: x.r ? x.r.name : (h.loc || ''), ra: h.rating || 0, rv: h.reviews || 0,
       img: (x.det.g && x.det.g[0]) || h.img || '', u: x.url, d: best.dep, ni: best.n, b: BOARD[best.board] || '', bk: best.board, a: (AIRPORTS[best.air] || {}).city || best.air, p: best.price, pn: PARTNER[best.p] || '',
       go: `/api/go?f=${slug(h.co)}&k=${encodeURIComponent(best.k)}&s=${fm ? 'sys-fm' : 'sys'}`, un: under, dr: drop, i: Math.max(1, Math.min(98, Math.round(sc))),
-      kod: 'LD' + String(H32(h.gid) % 90000 + 10000), c: P[0][1], w: W.filter((e) => e[0] !== P[0][0]).map((e) => e[1]).slice(0, 3), tg: tg.slice(0, 4), fm: fm ? 1 : 0 };
+      kod: 'LD' + String(H32(h.gid) % 90000 + 10000), bm: bi ? bi.m : -1, tp: tmp || 0, np: parts.size, pp: Math.round(best.price / best.n), c: P[0][1], w: W.filter((e) => e[0] !== P[0][0]).map((e) => e[1]).slice(0, 3), tg: tg.slice(0, 4), fm: fm ? 1 : 0 };
   };
   const all = [], allFm = [];
   for (const x of HP) { const r = build(x, false); if (r) all.push(r); const f = build(x, true); if (f) allFm.push(f); }
