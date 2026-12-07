@@ -141,6 +141,18 @@ for (const c of COUNTRIES) {
 // ------------------------------------------------------------ stránky hotelů /hotel/<slug>/ a rozcestníky /hotely/<země>/
 // Jen hotely s dost vlastními daty (termíny, historie, víc cestovek), ať to nejsou prázdné kopie katalogu.
 const PARTNER = { d: 'Dovolená.cz', i: 'Invia', c: 'Čedok', f: 'Fischer', e: 'Exim Tours', t: 'TUI' };
+// Hodnota partnera pro nás (interní, na webu se neukazuje): r = provize v %, ck = cookie ve dnech, jist = jistota výplaty (0–1), ov = ověřeno.
+// Použití: když jsou dvě nabídky stejného hotelu cenově do PREF_TOL, ukážeme tu od lépe platícího partnera. Jasně levnější vyhrává vždy.
+const PVAL = {
+  d: { r: 3, ck: 40, jist: 0.95, ov: 1 },   // Dovolená.cz: 3 %, 40 dní, nárok po zaplacení
+  i: { r: 2, ck: 30, jist: 0.8, ov: 1 },    // Invia: 1 % + 1 Kč/klik, max 3 %, až po absolvování zájezdu
+  c: { r: 3.8, ck: 30, jist: 0.9, ov: 1 },  // Čedok (VIV katalog 3,8 %, 30 dní) – v CJ zatím bez produktů
+  f: { r: 3, ck: 30, jist: 0.9, ov: 0 },    // Fischer (CJ) – OVĚŘIT sazbu
+  e: { r: 3, ck: 30, jist: 0.9, ov: 0 },    // Exim Tours (CJ) – OVĚŘIT sazbu
+  t: { r: 3, ck: 30, jist: 0.9, ov: 0 },    // TUI (CJ) – OVĚŘIT sazbu
+};
+const PREF_TOL = 0.04; // do 4 % za noc dáme přednost lépe platícímu partnerovi
+const pval = (p) => { const v = PVAL[p]; if (!v) return 2; return v.r * v.jist * (v.ck >= 30 ? 1 : v.ck >= 7 ? 0.85 : 0.6); };
 let HIST = {};
 try { HIST = JSON.parse(await readFile(HERE + 'state/hotels.json', 'utf8')); } catch { console.log('SEO: historie hotelů zatím není'); }
 const termsBy = groupBy(T, (t) => t.h.gid);
@@ -710,7 +722,10 @@ function zebricek() {
     if (bi && bi.m > 300) continue;
     const S = x.S.filter((t) => t.n >= 5 && t.n <= 10 && t.dep >= minDep && t.url && t.k && ['AI', 'UAI', 'FB', 'HB'].includes(t.board));
     if (!S.length) continue;
-    const best = S.reduce((m, t) => (t.price / t.n < m.price / m.n ? t : m), S[0]);
+    const cheap = S.reduce((m, t) => (t.price / t.n < m.price / m.n ? t : m), S[0]);
+    const lim = cheap.price / cheap.n * (1 + PREF_TOL);
+    const best = S.filter((t) => t.price / t.n <= lim).reduce((m, t) => (pval(t.p) > pval(m.p) || (pval(t.p) === pval(m.p) && t.price / t.n < m.price / m.n) ? t : m), cheap);
+    const parts = new Set(S.map((t) => t.p)), cheapOther = S.filter((t) => t.p !== best.p && t.n === best.n).reduce((m, t) => Math.min(m, t.price), Infinity);
     const peer = PEER.get(`${x.r ? x.r.slug : x.c.slug}|${st}`) || PEER.get(`c:${x.c.slug}|${st}`);
     const under = peer ? Math.round((peer - best.price / best.n) / peer * 100) : 0;
     const z = zas.get(h.gid), drop = z && z.price === best.price ? z.drop : 0;
@@ -719,25 +734,41 @@ function zebricek() {
     sc += bi ? (bi.m === 0 ? 9 : 4) : 0;
     sc += (st - 3) * 3 + (best.board === 'AI' || best.board === 'UAI' ? 3 : 0);
     if (drop) sc += Math.min(10, drop / best.price * 60);
+    sc += Math.max(-2, Math.min(3, (pval(best.p) - 2.7) * 2)); // drobné zvýhodnění lépe platících partnerů (jen při téměř shodě)
     sc = Math.max(1, Math.min(98, Math.round(sc)));
     // krátká hláška v Lovcově tónu – jen z toho, co víme
-    const P = [], pick = (a) => a[H32(h.gid + a[0]) % a.length];
-    if (under >= 25 && st >= 5) P.push(pick(['Pět hvězd za cenu tří.', 'Pět hvězd. Cena jak za čtyři. Bere se.', 'Luxus za cenu průměru.']));
-    else if (under >= 25) P.push(pick(['O čtvrtinu levnější než sousedi. Stejné moře.', 'Výrazně levnější než okolí. A není to díra.']));
-    else if (under >= 10) P.push(pick(['Levnější než okolí. Pěkně.', 'Za tuhle cenu v okolí nic lepšího nenajdeš.']));
-    if (drop) P.push(`Za týden spadl o ${kc(drop)}.`);
-    if (h.rating >= 9 && h.reviews >= 5) P.push(pick(['Hosté dávají devítku. To se nedává jen tak.', 'Hodnocení přes devět. Lidi se odsud nechtějí vracet.']));
-    else if (h.rating >= 8.5 && h.reviews >= 5) P.push(pick(['Hosté ho chválí.', 'Lidi se sem vracejí.']));
-    if (bi && bi.m === 0) P.push(pick(['Z lehátka rovnou do moře.', 'Pláž za plotem.', 'Moře přímo pod hotelem.']));
-    else if (bi) P.push('K moři pár kroků.');
-    if (!P.length) P.push(best.board === 'AI' || best.board === 'UAI' ? 'Všechno v ceně. Peněženku necháš na pokoji.' : 'Solidní volba za rozumné peníze.');
+    const P = [], PC = [], pick = (a) => a[H32(h.gid + a[0]) % a.length];
+    if (under >= 25 && st >= 5) PC.push('u'), P.push(pick(['Pět hvězd za cenu tří.', 'Pět hvězd. Cena jak za čtyři. Bere se.', 'Luxus za cenu průměru.']));
+    else if (under >= 25) PC.push('u'), P.push(pick(['O čtvrtinu levnější než sousedi. Stejné moře.', 'Výrazně levnější než okolí. A není to díra.']));
+    else if (under >= 10) PC.push('u'), P.push(pick(['Levnější než okolí. Pěkně.', 'Za tuhle cenu v okolí nic lepšího nenajdeš.']));
+    if (drop) PC.push('d'), P.push(`Za týden spadl o ${kc(drop)}.`);
+    if (h.rating >= 9 && h.reviews >= 5) PC.push('r'), P.push(pick(['Hosté dávají devítku. To se nedává jen tak.', 'Hodnocení přes devět. Lidi se odsud nechtějí vracet.']));
+    else if (h.rating >= 8.5 && h.reviews >= 5) PC.push('r'), P.push(pick(['Hosté ho chválí.', 'Lidi se sem vracejí.']));
+    if (bi && bi.m === 0) PC.push('b'), P.push(pick(['Z lehátka rovnou do moře.', 'Pláž za plotem.', 'Moře přímo pod hotelem.']));
+    else if (bi) PC.push('b'), P.push('K moři pár kroků.');
+    if (!P.length) PC.push('a'), P.push(best.board === 'AI' || best.board === 'UAI' ? 'Všechno v ceně. Peněženku necháš na pokoji.' : 'Solidní volba za rozumné peníze.');
+    // „Proč to stojí za to“ – 2–3 body osobním hlasem, jen z dat, která máme
+    const W = [], mi = +best.dep.slice(5, 7) - 1;
+    const ck = CLIMA[(x.r && x.r.dk) || CLIMA_C[x.c.slug]], ti = CLIMA_M.indexOf(mi), tmp = ck && ti >= 0 ? ck.temps[ti] : null;
+    const MLOC = ['v lednu', 'v únoru', 'v březnu', 'v dubnu', 'v květnu', 'v červnu', 'v červenci', 'v srpnu', 'v září', 'v říjnu', 'v listopadu', 'v prosinci'];
+    const v = hotelVerdict(x), ppn = Math.round(best.price / best.n / 10) * 10;
+    if (under >= 15) W.push(['u', pick([`Sousedi se stejnými hvězdami chtějí za noc o ${Math.min(under, 60)} % víc. Moře mají stejné.`, `Za noc o ${Math.min(under, 60)} % levnější než okolní ${st ? st + 'hvězdičkové' : ''} hotely. Tohle hledám.`])]);
+    if (drop) W.push(['d', `Za poslední týden zlevnil o ${kc(drop)}. Takhle to dlouho nevydrží.`]);
+    else if (v && v.n >= 5 && v.c === 'ok') W.push(['d', `Levněji jsem ho za ${v.n} dní hlídání neviděl.`]);
+    if (h.rating >= 8.5 && h.reviews >= 5) W.push(['r', `Hosté mu dávají ${rt(h.rating)} z 10. Lidi, co tam byli, nelžou.`]);
+    if (cheapOther < Infinity && cheapOther > best.price) W.push(['p', `Prodává ho víc cestovek. Stejně dlouhý pobyt jinde vyjde i o ${kc(cheapOther - best.price)} dráž.`]);
+    else if (parts.size > 1) W.push(['p', (parts.size === 2 ? 'Prodávají ho dvě cestovky. Porovnal jsem obě.' : `Prodávají ho ${parts.size} cestovky. Porovnal jsem všechny.`)]);
+    if (tmp && tmp >= 22 && (mi <= 2 || mi >= 10)) W.push(['t', `${MLOC[mi].charAt(0).toUpperCase() + MLOC[mi].slice(1)} tam bývá ${tmp} °C. Doma budeš škrábat okna.`]);
+    if (bi && bi.m === 0) W.push(['b', pick(['Ráno z pokoje rovnou na pláž. Žádné přecházení silnice.', 'Pláž hned za hotelem. Ručník neneseš ani sto metrů.'])]);
+    if (best.board === 'AI' || best.board === 'UAI') W.push(['a', `Vychází to na ${kc(ppn)} za noc i s letenkou a jídlem. Doma utratíš víc.`]);
     rows.push({ g: h.gid, n: h.name, s: st, co: h.co, cs: x.c.slug, rs: x.r ? x.r.slug : '', rn: x.r ? x.r.name : (h.loc || ''), ra: h.rating || 0, rv: h.reviews || 0,
       img: (x.det.g && x.det.g[0]) || h.img || '', u: x.url, d: best.dep, ni: best.n, b: BOARD[best.board] || '', a: (AIRPORTS[best.air] || {}).city || best.air, p: best.price, pn: PARTNER[best.p] || '',
-      go: `/api/go?f=${slug(h.co)}&k=${encodeURIComponent(best.k)}&s=zebricek`, un: under, dr: drop, bc: bi ? bi.t : '', i: sc, c: P.slice(0, 2).join(' ') });
+      go: `/api/go?f=${slug(h.co)}&k=${encodeURIComponent(best.k)}&s=zebricek`, un: under, dr: drop, bc: bi ? bi.t : '', i: sc, c: P[0], w: W.filter((e) => e[0] !== PC[0]).map((e) => e[1]).slice(0, 3) });
   }
   rows.sort((a, b) => b.i - a.i || a.p - b.p);
   const L = rows.length; rows.forEach((r, k) => { r.i = Math.round(98 - 48 * (k / Math.max(1, L - 1))); });
-  return { gen: genTime, rows: rows.slice(0, 600) };
+  let nT = 0, nH = 0; const PS = new Set(); for (const S of termsBy.values()) { nT += S.length; nH++; for (const t of S) PS.add(t.p); }
+  return { gen: genTime, st: { t: nT, h: nH, p: PS.size }, rows: rows.slice(0, 600) };
 }
 const ZEB = zebricek();
 

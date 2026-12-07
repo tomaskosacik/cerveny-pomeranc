@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="cs"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lovcův žebříček · nejlepší zájezdy podle poměru cena a výkon</title>
+<title>Lovcův žebříček · co bych koupil sám</title>
 <meta name="description" content="Žebříček hotelů u moře podle Loveckého indexu: cena za noc proti okolí, hodnocení hostů, pláž a strava. 6 000 hotelů, 6 cestovek, každý den.">
 <meta property="og:title" content="Lovcův žebříček"><meta property="og:description" content="Hotely u moře seřazené podle toho, kolik dostaneš za svoje peníze."><meta property="og:image" content="https://lovecdovolenych.cz/og.png">
 <meta name="theme-color" content="#0f0d0b"><link rel="icon" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
@@ -15,8 +15,13 @@ h1{font-size:36px;font-weight:900;letter-spacing:-.035em;line-height:1.02;margin
 h1 em{font-style:normal;color:#ff7a2f}
 .lead{color:#d9ccba;font-size:16px;line-height:1.45}
 .lead b{color:#f4ede2}
-.how{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
-.how span{font:700 11.5px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:#c9bcab;background:#1a1410;border:1px solid #2b221b;border-radius:999px;padding:6px 10px}
+.fun{display:flex;align-items:center;gap:6px;margin:14px 0 12px;font-family:ui-monospace,Menlo,monospace}
+.fun div{flex:1;background:#1a1410;border:1px solid #2b221b;border-radius:12px;padding:9px 8px;text-align:center}
+.fun div b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}.fun div small{display:block;color:#a89a88;font-size:10.5px;margin-top:2px;font-family:-apple-system,system-ui,sans-serif}
+.fun div.hi{background:#ff7a2f;border-color:#ff7a2f;color:#1a0f07}.fun div.hi small{color:#3a1d0a}
+.fun i{font-style:normal;color:#5b4f44;font-weight:900}
+.why{list-style:none;padding:0;margin:8px 0 0}.why li{position:relative;padding-left:18px;font-size:14px;line-height:1.38;color:#d9ccba;margin-top:4px}
+.why li:before{content:'✓';position:absolute;left:0;top:0;color:#9ff0bd;font-weight:900}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:18px -14px 0;padding:0 14px 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:0 0 auto;background:#1a1410;color:#f4ede2;border:1px solid #2b221b;border-radius:999px;padding:9px 13px;font-weight:800;font-size:14px}
 .chips button.on{background:#ff7a2f;color:#1a0f07;border-color:#ff7a2f}
@@ -54,8 +59,8 @@ h1 em{font-style:normal;color:#ff7a2f}
 </style></head><body>
 <div class="hd"><img src="/icon-192.png?v=2" alt=""><div><b>Lovec dovolených</b><small id="gen">Lovcův žebříček</small></div></div>
 <h1>Za svoje peníze dostaneš <em>nejvíc tady.</em></h1>
-<p class="lead">Každý den projedu <b>6 000 hotelů</b> u <b>šesti cestovek</b> a seřadím je podle jednoho čísla: <b>Lovecký index</b>. Kolik hotel stojí za noc proti sousedům, co říkají hosté, jak daleko je moře a co je v ceně.</p>
-<div class="how"><span>CENA ZA NOC VS. OKOLÍ</span><span>HODNOCENÍ HOSTŮ</span><span>PLÁŽ</span><span>STRAVA</span></div>
+<div class="fun" id="fun"><div><b id="fT">44 000</b><small>termínů u cestovek</small></div><i>→</i><div><b id="fH">5 900</b><small>hotelů prověřeno</small></div><i>→</i><div class="hi"><b id="fR">600</b><small>stojí za to</small></div></div>
+<p class="lead">Každé dvě hodiny projdu všechno, co cestovky prodávají. Porovnám cenu za noc se sousedy, hodnocení hostů, vzdálenost k moři a co je v ceně. Zbytek zahodím. <b>Tady je jen to, co bych koupil sám.</b></p>
 <div class="chips" id="cc"></div>
 <div class="chips sub" id="rc" hidden></div>
 <div class="list" id="list"><div class="empty">Řadím hotely…</div></div>
@@ -90,7 +95,7 @@ function row(r,k){var d=r.d.split('-');
   '<a class="ph" href="'+esc(r.u)+'"><img src="'+esc(r.img)+'" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="ix"><small>INDEX</small>'+r.i+'</span></a>'+
   '<div><div class="nm"><a href="'+esc(r.u)+'">'+esc(r.n)+'</a> <span>'+'★'.repeat(r.s||0)+'</span></div>'+
   '<div class="pl">'+esc((r.rn&&r.rn!==r.co?r.rn+', ':'')+(SHORT[r.co]||r.co))+(r.ra&&r.rv>=3?' · hosté '+String(r.ra).replace('.',',')+'/10':'')+'</div>'+
-  '<div class="cm">'+esc(r.c)+'</div></div>'+
+  '<div class="cm">'+esc(r.c)+'</div>'+(r.w&&r.w.length?'<ul class="why">'+r.w.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+'</div>'+
   '<div class="bt"><div class="pr"><b>'+kc(r.p)+'</b><small>'+(+d[2])+'. '+MES[+d[1]]+' · '+r.ni+' nocí · '+esc(r.b)+(r.dr?' · <span class="d">−'+kc(r.dr)+'</span>':'')+'</small></div>'+
   '<a class="go" href="'+esc(r.go)+'" target="_blank" rel="sponsored nofollow noopener">'+(r.pn?esc(r.pn)+' →':'Nabídka →')+'</a></div></div>';}
 function render(reset){
@@ -106,6 +111,8 @@ document.getElementById('rc').onclick=function(e){var b=e.target.closest('button
 document.getElementById('more').onclick=function(){render(false)};
 fetch('/zebricek.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(Z){
   R=Z.rows||[];document.getElementById('gen').textContent='Aktualizováno '+(Z.gen||'dnes');
+  var n=function(v){return Math.round(v).toLocaleString('cs-CZ')};
+  if(Z.st){document.getElementById('fT').textContent=n(Z.st.t);document.getElementById('fH').textContent=n(Z.st.h)}document.getElementById('fR').textContent=n(R.length);
   var h=decodeURIComponent(location.hash.slice(1)).split('/');cs=h[0]||'';rs=h[1]||'';
   if(cs&&!R.some(function(r){return r.cs===cs}))cs='';
   chips();render(true);
