@@ -398,6 +398,7 @@ merged.forEach((m, hi) => {
   const D = (detail[cs] ??= { h: {}, u: {} });
   D.h[m.gid] = {
     p: m.perex || '', g: (m.gallery || []).slice(0, 6),
+    ...(m.lat && m.lng ? { ll: [Math.round(m.lat * 1e5) / 1e5, Math.round(m.lng * 1e5) / 1e5] } : {}),
     hu: Object.fromEntries(m.hs.map((h) => [h.partner[0], h.url || ''])),
     t: offs.slice(0, 120).map((o) => [o.partner[0], o.from, o.nights || 0, o.airport || o.airportText || '', o.board || '', o.price, okeyOf(o)]),
   };

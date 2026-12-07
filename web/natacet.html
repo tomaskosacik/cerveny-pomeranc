@@ -35,7 +35,7 @@ svg{width:100%;height:auto;display:block}
 .show{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#211d19;color:#c9bcab;border:0;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800;display:none}
 .hid .tah{display:none}.hid .show{display:block}
 .empty{margin-top:30vh;text-align:center;color:#c9bcab}
-</style></head><body>
+.map{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.map a{flex:1 1 30%;text-align:center;padding:12px 10px;border-radius:12px;background:#2a1f17;border:1px solid #5a3a20;color:#f5ece0;text-decoration:none;font-weight:600;font-size:15px}</style></head><body>
 <div id="app"><p class="empty">Načítám…</p></div>
 <script>
 var Z=null,I=0;
@@ -56,6 +56,7 @@ function render(){
  '<div class="gal">'+x.gal.map(function(g){return'<img src="'+esc(g)+'" alt="" referrerpolicy="no-referrer">'}).join('')+'</div>'+
  '<div class="chart"><h3>Cena tohohle termínu den po dni</h3>'+chart(x.hist)+'</div>'+
  '<div class="term"><div><small>Odlet</small>'+(+d[2])+'. '+(+d[1])+'. · '+esc(x.air)+'</div><div><small>Délka</small>'+x.nights+' nocí</div><div><small>Strava</small>'+esc(x.board)+'</div><div><small>Kde</small>'+esc(x.co)+'</div></div>'+
+ (x.ll?'<div class="map"><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+x.ll[0]+','+x.ll[1]+'">🚶 Street View před hotelem</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=map&center='+x.ll[0]+','+x.ll[1]+'&zoom=17&basemap=satellite">🛰️ Satelit (moře, bazén, okolí)</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+x.ll[0]+','+x.ll[1]+'">📍 Mapa</a></div>':'')+
  '<div class="brand">LOVECDOVOLENYCH.CZ</div>'+
  '<div class="tah">'+(x.check?'<div class="warn">⚠️ Velký skok ceny. Před natáčením klikni na nabídku a ověř cenu u cestovky.</div>':'')+'<b>Tahák (při natáčení skryj)</b><ol>'+x.facts.map(function(f){return'<li>'+esc(f)+'</li>'}).join('')+'</ol><em>„'+esc(x.quip)+'“</em><button onclick="hide()">Skrýt tahák a natáčet</button> <button onclick="window.open(\''+x.go+'\')">Ověřit u cestovky ↗</button></div>'+
  '<button class="show" onclick="showT()">tahák</button>';

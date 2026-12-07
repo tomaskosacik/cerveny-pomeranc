@@ -648,7 +648,7 @@ function zasilka() {
     const group = `🎯 Lovcův úlovek: ${h.name} ${'★'.repeat(Math.round(h.stars) || 0)} (${place})\n\n📉 Za ${x.days} ${dny(x.days)} spadl o ${kc(x.drop)}: z ${kc(x.was)} na ${kc(price)} za osobu.\n🗓️ ${term}.\n${h.rating ? `⭐ Hosté ${String(h.rating).replace('.', ',')}/10\n` : ''}\n${quip}\n\nVývoj ceny a další termíny: ${page}\nRovnou na nabídku: ${go}\n\nBrali byste? 👇`;
     const wa = `📉 ${h.name}, ${co}: −${kc(x.drop)} za ${x.days} ${dny(x.days)}, teď ${kc(price)}/os.\n${dfmt(dep)}, ${nn}, ${air ? air.name : o[4]}\n${go}`;
     return { i, gid: h.gid, name: h.name, stars: Math.round(h.stars) || 0, place, co, rating: h.rating, drop: x.drop, was: x.was, price, days: x.days, hist: x.hist,
-      dep, nights: n, board: BRD(o[5]), check: x.pct > 0.3, air: air ? air.city : o[4], morava: mor, gal, page, go, hook, facts, quip, caption, group, wa, kw };
+      dep, nights: n, board: BRD(o[5]), ll: det.ll || null, check: x.pct > 0.3, air: air ? air.city : o[4], morava: mor, gal, page, go, hook, facts, quip, caption, group, wa, kw };
   });
   return { gen: genTime, items };
 }
