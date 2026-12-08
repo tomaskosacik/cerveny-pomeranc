@@ -65,6 +65,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cm{margin-top:8px;font-family:-apple-system,system-ui,Helvetica,Arial,sans-serif;font-size:14.5px;font-weight:600;line-height:1.35}
 .cm:before{content:'LOVEC › ';font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--or);font-weight:700;letter-spacing:.04em}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.vs div{border:1px solid var(--ln);border-radius:4px;padding:8px;font-size:11.5px;line-height:1.35}.vs span{display:block;color:var(--mut);font-size:10px;letter-spacing:.06em}.vs b{display:block;font-weight:600;margin:2px 0 4px;text-transform:uppercase}.vs i{font-style:normal;display:block}.vs em{font-style:normal;display:block;font-weight:700;font-size:14px;margin-top:2px}.vs .bad em{color:#ff6b6b}.vs .good{border-color:#2d5c3a}.vs .good span,.vs .good em{color:var(--gr)}
+.acts{display:flex;align-items:center;gap:12px;margin:9px 0 0 34px}
+.go2{background:var(--or);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:9px 12px;border-radius:4px;white-space:nowrap;letter-spacing:.02em}
+.more2{font-size:12px;color:var(--dim)}.r.open .more2{visibility:hidden}
 .dt{display:none;margin-top:10px;border:1px solid var(--ln);border-radius:4px;overflow:hidden;cursor:default}
 .r.open .dt{display:block}
 .dt img{width:100%;height:180px;object-fit:cover;display:block;background:#1a1a1a}
@@ -123,7 +126,11 @@ if(/^#(hotel-|nabidka-|dnes|zima|luxus|kam|letenky|chytaky|nalada|vypis)/.test(l
 if(!src&&document.referrer){var h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h&&h.indexOf('lovecdovolenych')<0&&h.indexOf('cervenypomeranc')<0)src=h}
 if(!src&&/FBAN|FBAV|FB_IAB/.test(navigator.userAgent))src='facebook (aplikace)';if(!src&&/Instagram/.test(navigator.userAgent))src='instagram (aplikace)';
 var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!src&&app)src='ikona na ploše';
-var b=JSON.stringify({e:[{ev:'view',src:src,k:'/system',app:app?1:0}]});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true})}catch(e){}})();
+SRC_EV=src;var b=JSON.stringify({e:[{ev:'view',src:src,k:'/system',app:app?1:0}]});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true})}catch(e){}})();
+var SRC_EV;
+function ev(name,k,x,v){try{var b=JSON.stringify({e:[{ev:name,src:SRC_EV,k:k==null?null:String(k),x:x==null?null:String(x),v:v}]});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true})}catch(e){}}
+[15,60,180].forEach(function(t){setTimeout(function(){if(!document.hidden)ev('stay','/system',null,t)},t*1000)});
+(function(){var done=false;window.addEventListener('scroll',function(){if(done)return;var l=document.getElementById('list');if(l&&l.getBoundingClientRect().top<innerHeight*0.6){done=true;ev('seen','tabulka')}},{passive:true})})();
 var FB_GROUP='https://www.facebook.com/share/g/1FLVfFfyS5/';
 var SHORT={'Dominikánská republika':'Dominikána','Spojené arabské emiráty':'Emiráty','Kanárské ostrovy':'Kanáry','Kapverdské ostrovy':'Kapverdy'};
 var BK={AI:'AI',UAI:'UAI',FB:'PLNÁ PENZE',HB:'POLOPENZE'};
@@ -175,10 +182,11 @@ function row(r,k){var d=r.d.split('-'),c=r.c,w=r.w||[],ap=AP[r.a]||String(r.a||'
   '<div class="pr"><b>'+kc(r.p)+'</b><small>INDEX <em>'+r.i+'</em></small></div></div>'+
   '<div class="cells">'+cells+'</div>'+
   '<div class="cm">'+esc(c)+'</div>'+
+  '<div class="acts"><a class="go2" href="'+esc(r.go)+'" data-g="'+r.g+'" target="_blank" rel="sponsored nofollow noopener">Nabídka'+(r.pn?' u '+esc(r.pn):'')+' →</a><span class="more2">▾ proč to stojí za to</span></div>'+
   (mode==='f3'&&r.up?'<div class="vs"><div class="bad"><span>SOUSED</span><b>'+esc(r.up.n)+'</b><i>'+kc(r.up.p)+'</i><em>hosté '+String(r.up.r).replace('.',',')+'</em></div><div class="good"><span>TENHLE ✓</span><b>'+esc(r.n)+'</b><i>'+kc(r.p)+'</i><em>hosté '+String(r.ra).replace('.',',')+'</em></div></div>':'')+
   '<div class="dt"><img data-src="'+esc(r.img)+'" alt="" referrerpolicy="no-referrer"><div class="in">'+
   (w.length?'<ul class="why">'+w.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+
-  '<a class="go" href="'+esc(r.go)+'" target="_blank" rel="sponsored nofollow noopener">OTEVŘÍT NABÍDKU'+(r.pn?' U '+esc(r.pn.toUpperCase()):'')+' →</a>'+
+  '<a class="go" data-g="'+r.g+'" href="'+esc(r.go)+'" target="_blank" rel="sponsored nofollow noopener">OTEVŘÍT NABÍDKU'+(r.pn?' U '+esc(r.pn.toUpperCase()):'')+' →</a>'+
   '<div class="sub"><a href="'+esc(r.u)+'">Celý rozbor hotelu ›</a><span>kód '+r.kod+'</span></div></div></div></div>';}
 var srt='i';
 var SD={i:-1,p:1,pp:1,un:-1,ra:-1,d:1};
@@ -190,12 +198,12 @@ function render(reset){
   shown=n;document.getElementById('more').hidden=shown>=F.length;
 }
 function setHash(){history.replaceState(null,'',location.pathname+location.search+'#'+mode+(cs?'/'+cs+(rs?'/'+rs:''):''))}
-document.getElementById('keys').onclick=function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;chips();render(true);setHash()};
-document.getElementById('cc').onclick=function(e){var b=e.target.closest('button');if(!b)return;cs=b.dataset.c;rs='';chips();render(true);setHash()};
+document.getElementById('keys').onclick=function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;ev('search','mode:'+mode);chips();render(true);setHash()};
+document.getElementById('cc').onclick=function(e){var b=e.target.closest('button');if(!b)return;cs=b.dataset.c;ev('search','zeme:'+(cs||'vse'));rs='';chips();render(true);setHash()};
 document.getElementById('rc').onclick=function(e){var b=e.target.closest('button');if(!b)return;rs=b.dataset.r;chips();render(true);setHash()};
-document.getElementById('more').onclick=function(){render(false)};
+document.getElementById('more').onclick=function(){render(false);ev('seen','more',null,shown)};
 document.getElementById('srt').onclick=function(e){var b=e.target.closest('button');if(!b)return;srt=b.dataset.s;[].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});render(true)};
-document.getElementById('list').onclick=function(e){if(e.target.closest('.dt'))return;var r=e.target.closest('.r');if(!r)return;r.classList.toggle('open');var im=r.querySelector('img[data-src]');if(im){im.src=im.dataset.src;im.removeAttribute('data-src')}};
+document.getElementById('list').onclick=function(e){var g=e.target.closest('a.go,a.go2');if(g){ev('click',mode+(cs?'/'+cs:''),(g.classList.contains('go2')?'row:':'det:')+g.dataset.g);return}if(e.target.closest('.dt'))return;var r=e.target.closest('.r');if(!r)return;if(!r.classList.contains('open'))ev('detail',mode,r.querySelector('.go2')&&r.querySelector('.go2').dataset.g);r.classList.toggle('open');var im=r.querySelector('img[data-src]');if(im){im.src=im.dataset.src;im.removeAttribute('data-src')}};
 fetch('/zebricek.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(z){
   Z=z;R=z.rows||[];if(!Z.m)Z.m={f1:R.map(function(_,i){return i})};
   ['f1','f2','f3','f4'].forEach(function(k,i){document.getElementById('k'+(i+1)).textContent=(function(n){return n+(n===1?' hotel':n>=2&&n<=4?' hotely':' hotelů')})((Z.m[k]||[]).length)});
@@ -205,8 +213,9 @@ fetch('/zebricek.json',{cache:'no-cache'}).then(function(r){return r.json()}).th
   cs=h[0]||'';rs=h[1]||'';
   boot(z.st||{t:0,h:0},(Z.m.f1||[]).length);
   chips();render(true);
+  if(location.hash.length>1)setTimeout(function(){var k=document.getElementById('keys');window.scrollTo(0,k.getBoundingClientRect().top+scrollY-8)},400);
 }).catch(function(){document.getElementById('list').innerHTML='<div class="empty">› spojení selhalo. obnov stránku.</div>'});
-document.getElementById('fbBtn').href=FB_GROUP;
+document.getElementById('fbBtn').href=FB_GROUP;document.getElementById('fbBtn').addEventListener('click',function(){ev('share','fb_skupina')});
 // upozornění (push) – stejný odběr jako v aplikaci, ranní souhrn zapnutý
 var IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent),IS_APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
