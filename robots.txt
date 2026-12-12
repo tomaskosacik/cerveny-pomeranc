@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /prehled.html
+Disallow: /api/
+Disallow: /reels
+Disallow: /zasilka
+Disallow: /natacet
+Disallow: /proverka
+Disallow: /reklama
+Disallow: /scroll
+Disallow: /studio-data
+Disallow: /pecky
+Disallow: /prispevky
+Disallow: /studio
+Sitemap: https://lovecdovolenych.cz/sitemap.xml

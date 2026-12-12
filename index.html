@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="cs"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lovec dovolených · nejlepší dovolené u moře za dobrou cenu</title>
+<meta name="description" content="Každý den projdu tisíce zájezdů a vyberu ty nejlepší u moře. Dobrá cena, spokojení hosté, pláž u hotelu. Klikneš a koupíš přímo u cestovky.">
+<meta property="og:title" content="Lovec dovolených"><meta property="og:description" content="Nejlepší dovolené u moře za dobrou cenu. Vybráno z tisíců zájezdů."><meta property="og:image" content="https://lovecdovolenych.cz/og.png">
+<meta name="theme-color" content="#ffffff"><link rel="icon" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#f4f1ec;color:#1b1b1b;font-family:-apple-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{max-width:560px;margin:0 auto;padding:0 0 calc(env(safe-area-inset-bottom) + 30px)}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.top{background:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 16px;border-bottom:1px solid #e6e1d8}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}.brand img{width:32px;height:32px;border-radius:8px}
+h1{font-size:27px;line-height:1.15;font-weight:850;letter-spacing:-.02em;margin:14px 0 6px}
+h1 em{font-style:normal;color:#e8590c}
+.sub{font-size:16px;line-height:1.4;color:#4a4740}
+.pill{display:inline-block;margin-top:10px;background:#eef6ee;color:#1f7a37;font-weight:700;font-size:13.5px;padding:6px 10px;border-radius:999px}
+.when{display:flex;gap:8px;margin:16px 16px 0}
+.when button{flex:1;border:2px solid #d9d3c8;background:#fff;border-radius:12px;padding:12px 8px;font-weight:800;font-size:15.5px;color:#1b1b1b}
+.when button small{display:block;font-weight:500;font-size:12.5px;color:#7a766d;margin-top:2px}
+.when button.on{border-color:#e8590c;background:#fff4ec}
+.where{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}.where::-webkit-scrollbar{display:none}
+.where button{flex:0 0 auto;border:0;background:#fff;border-radius:999px;padding:10px 14px;font-weight:700;font-size:15px;box-shadow:0 1px 0 #e6e1d8}
+.where button.on{background:#1b1b1b;color:#fff}
+.list{padding:8px 12px 0}
+.card{background:#fff;border-radius:18px;overflow:hidden;margin-top:14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ph{position:relative;display:block;aspect-ratio:16/10;background:#ddd}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;left:10px;top:10px;background:#e8590c;color:#fff;font-weight:800;font-size:13px;padding:6px 10px;border-radius:999px}
+.rank{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:13px;padding:6px 9px;border-radius:999px}
+.in{padding:14px 16px 16px}
+.nm{font-size:19px;font-weight:800;line-height:1.25}
+.nm span{color:#f0a020;font-size:14px;letter-spacing:1px;white-space:nowrap}
+.pl{color:#6b675e;font-size:14.5px;margin-top:3px}
+.ok{list-style:none;padding:0;margin:10px 0 0}
+.ok li{font-size:15px;line-height:1.35;margin-top:5px;padding-left:24px;position:relative}
+.ok li:before{content:'✓';position:absolute;left:2px;top:0;color:#1f9d47;font-weight:900}
+.say{margin-top:10px;background:#fff7ef;border-radius:10px;padding:9px 11px;font-size:14.5px;line-height:1.35}
+.say b{color:#e8590c}
+.price{display:flex;align-items:flex-end;justify-content:space-between;margin-top:14px;gap:10px}
+.price .p b{display:block;font-size:28px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.price .p small{display:block;color:#6b675e;font-size:13px;margin-top:4px}
+.price .t{text-align:right;font-size:14px;font-weight:700;line-height:1.35}
+.price .t small{display:block;font-weight:500;color:#6b675e;font-size:13px}
+.go{display:block;margin-top:14px;background:#e8590c;color:#fff;text-align:center;text-decoration:none;font-weight:800;font-size:18px;padding:16px;border-radius:14px}
+.go small{display:block;font-weight:500;font-size:12.5px;opacity:.9;margin-top:2px}
+.more{display:block;width:calc(100% - 24px);margin:16px 12px 0;border:2px solid #d9d3c8;background:#fff;border-radius:14px;padding:15px;font-weight:800;font-size:16px}
+.empty{padding:30px 16px;text-align:center;color:#6b675e}
+.how{margin:26px 12px 0;background:#fff;border-radius:18px;padding:18px 16px}
+.how h2{font-size:20px;font-weight:850}
+.how p{margin-top:8px;font-size:15px;line-height:1.45;color:#3c3a35}
+.how .btn{display:block;margin-top:12px;text-align:center;text-decoration:none;border-radius:12px;padding:14px;font-weight:800;font-size:16px;border:0;width:100%}
+.fb{background:#1877f2;color:#fff}.bell{background:#1b1b1b;color:#fff}
+.ios{display:none;margin-top:10px;font-size:14px;background:#fff4ec;border-radius:10px;padding:10px;line-height:1.45}
+.done{display:none;margin-top:10px;color:#1f7a37;font-weight:700}
+.ft{color:#8a867d;font-size:12px;line-height:1.6;margin:22px 16px 0;text-align:center}.ft a{color:#6b675e}
+</style></head><body>
+<header class="top">
+<div class="brand"><img src="/icon-192.png?v=2" alt="">Lovec dovolených</div>
+<h1>Nejlepší dovolené u moře <em>za dobrou cenu.</em></h1>
+<p class="sub">Každý den projdu tisíce zájezdů od pěti cestovek a vyberu jen ty, které se opravdu vyplatí. Klikneš a koupíš přímo u cestovky. Cenu nenavyšuju.</p>
+<span class="pill" id="pill">✓ Vybráno z tisíců zájezdů</span>
+</header>
+<div class="when" id="when">
+<button data-w="z" class="on">☀️ Zima a jaro<small id="wz">odlet do května</small></button>
+<button data-w="l">🏖️ Léto <span id="ly"></span><small>first minute</small></button>
+</div>
+<div class="where" id="where"></div>
+<div class="list" id="list"><div class="empty">Načítám nejlepší nabídky…</div></div>
+<button class="more" id="more" hidden>Ukázat další</button>
+
+<section class="how">
+<h2>Nechceš o nic přijít?</h2>
+<p>Nejlepší nabídky mizí rychle. Ve skupině je každý den ukazuju jako první. A když něco pořádně zlevní, cinkne ti to v telefonu.</p>
+<a class="btn fb" id="fbBtn" href="#" target="_blank" rel="noopener">👥 Přidat se do skupiny na Facebooku</a>
+<button class="btn bell" id="pushBtn">🔔 Hlídat mi to v telefonu</button>
+<div class="ios" id="ios">Na iPhonu: dole v Safari klepni na <b>Sdílet</b> (čtvereček se šipkou) a pak <b>Přidat na plochu</b>. Otevři Lovce z plochy a tam si upozornění zapni.</div>
+<div class="done" id="pushOk">✓ Hotovo. Ozvu se, až bude co lovit.</div>
+</section>
+<p class="ft">Ceny jsou za osobu při dvou dospělých a hlídám je každé 2 hodiny. Konečnou cenu ukáže cestovka.<br><a href="/dovolena/">Destinace</a> · <a href="/hotely/">Hotely</a> · <a href="/burza">Burza</a> · <a href="/jak-vybirame.html">Jak vybírám</a> · <a href="/ochrana-udaju.html">Ochrana údajů</a></p>
+<script>
+// staré odkazy na aplikaci (hlídání ceny, nabídka z upozornění) → Burza
+if(/^#(hotel-|nabidka-|dnes|zima|luxus|kam|letenky|chytaky|nalada|vypis)/.test(location.hash))location.replace('/burza'+location.search+location.hash);
+var SRC_EV=null;
+(function(){try{var p=new URLSearchParams(location.search),src=p.get('utm_source')?p.get('utm_source')+(p.get('utm_campaign')?'/'+p.get('utm_campaign'):''):null;
+if(!src&&document.referrer){var h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h&&h.indexOf('lovecdovolenych')<0&&h.indexOf('cervenypomeranc')<0)src=h}
+if(!src&&/FBAN|FBAV|FB_IAB/.test(navigator.userAgent))src='facebook (aplikace)';if(!src&&/Instagram/.test(navigator.userAgent))src='instagram (aplikace)';
+var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!src&&app)src='ikona na ploše';SRC_EV=src;
+var b=JSON.stringify({e:[{ev:'view',src:src,k:'/',app:app?1:0}]});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true})}catch(e){}})();
+function ev(name,k,x,v){try{var b=JSON.stringify({e:[{ev:name,src:SRC_EV,k:k==null?null:String(k),x:x==null?null:String(x),v:v}]});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true})}catch(e){}}
+[15,60,180].forEach(function(t){setTimeout(function(){if(!document.hidden)ev('stay','/',null,t)},t*1000)});
+(function(){var n=0;window.addEventListener('scroll',function(){var c=document.querySelectorAll('.card');if(n<3&&c[2]&&c[2].getBoundingClientRect().top<innerHeight*.7){n=3;ev('seen','tabulka')}},{passive:true})})();
+
+var FB_GROUP='https://www.facebook.com/share/g/1FLVfFfyS5/';
+var SHORT={'Dominikánská republika':'Dominikána','Spojené arabské emiráty':'Emiráty','Kanárské ostrovy':'Kanáry','Kapverdské ostrovy':'Kapverdy'};
+var FLAG={egypt:'🇪🇬',turecko:'🇹🇷',recko:'🇬🇷',tunisko:'🇹🇳',kanarske_ostrovy:'🇮🇨','kanarske-ostrovy':'🇮🇨',spanelsko:'🇪🇸',bulharsko:'🇧🇬',kypr:'🇨🇾',chorvatsko:'🇭🇷',italie:'🇮🇹',dominikanska_republika:'🇩🇴','dominikanska-republika':'🇩🇴',mexiko:'🇲🇽',kuba:'🇨🇺',zanzibar:'🇹🇿',tanzanie:'🇹🇿','spojene-arabske-emiraty':'🇦🇪',emiraty:'🇦🇪',kapverdy:'🇨🇻',thajsko:'🇹🇭',maledivy:'🇲🇻',mauricius:'🇲🇺','kapverdske-ostrovy':'🇨🇻',maroko:'🇲🇦',jordansko:'🇯🇴',oman:'🇴🇲',portugalsko:'🇵🇹',malta:'🇲🇹',albanie:'🇦🇱',cerna_hora:'🇲🇪','cerna-hora':'🇲🇪',vietnam:'🇻🇳',srilanka:'🇱🇰','sri-lanka':'🇱🇰',keňa:'🇰🇪',kena:'🇰🇪',seychely:'🇸🇨'};
+var Z2={'Praha':'Prahy','Brno':'Brna','Ostrava':'Ostravy','Pardubice':'Pardubic','Katovice':'Katovic','Katowice':'Katovic','Vídeň':'Vídně','Bratislava':'Bratislavy','Krakov':'Krakova','Poprad':'Popradu','Košice':'Košic','Mnichov':'Mnichova','Drážďany':'Drážďan','Lipsko':'Lipska','Budapešť':'Budapešti'};
+var BOARD={AI:'All inclusive',UAI:'Ultra all inclusive',FB:'Plná penze',HB:'Polopenze'};
+var MES=['','ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+function kc(n){return Math.round(n).toLocaleString('cs-CZ').replace(/\s/g,' ')+' Kč'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function noc(n){return n+(n>=5?' nocí':n>=2?' noci':' noc')}
+var Z,R=[],W='z',CS='',shown=0,F=[];
+function pool(){return((Z.m&&Z.m[W==='l'?'f4':'f1'])||[]).map(function(i){return R[i]})}
+function where(){
+  var by={};pool().forEach(function(r){by[r.cs]=by[r.cs]||{n:SHORT[r.co]||r.co,c:0};by[r.cs].c++});
+  if(CS&&!by[CS])CS='';
+  var l=Object.keys(by).sort(function(a,b){return by[b].c-by[a].c});
+  document.getElementById('where').innerHTML='<button data-c=""'+(CS?'':' class="on"')+'>Všude</button>'+l.map(function(k){return'<button data-c="'+k+'"'+(CS===k?' class="on"':'')+'>'+(FLAG[k]||'🌍')+' '+esc(by[k].n)+'</button>'}).join('');
+  [].forEach.call(document.querySelectorAll('#when button'),function(b){b.classList.toggle('on',b.dataset.w===W)});
+}
+function oks(r){var a=[];
+  if(r.bm===0)a.push('Pláž přímo u hotelu');else if(r.bm>0&&r.bm<=150)a.push('K moři jen '+r.bm+' metrů');
+  if(r.ra>=8&&r.rv>=3)a.push('Hosté mu dávají '+String(r.ra).replace('.',',')+' z 10');
+  if(BOARD[r.bk]==='All inclusive'||BOARD[r.bk]==='Ultra all inclusive')a.push(BOARD[r.bk]+' – jídlo i pití v ceně');
+  if(r.un>=10)a.push('O '+Math.min(r.un,60)+' % levnější než podobné hotely v okolí');
+  if(r.tp>=24&&W==='z')a.push('Teplo: kolem '+r.tp+' °C');
+  return a.slice(0,4);}
+function card(r,k){var d=r.d.split('-'),badge='';
+  if(r.dr)badge='Zlevnil o '+kc(r.dr);else if(r.un>=25)badge='Výrazně levnější než okolí';else if(r.ra>=9&&r.rv>=5)badge='Hosté nadšení';else if(r.bm===0)badge='Pláž u hotelu';
+  var img=r.img||'';
+  return '<article class="card"><a class="ph go-img" href="'+esc(r.go)+'" data-g="'+r.g+'" target="_blank" rel="sponsored nofollow noopener"><img src="'+esc(img)+'" alt="'+esc(r.n)+'" loading="'+(k<2?'eager':'lazy')+'" referrerpolicy="no-referrer" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'/api/img?u=\'+encodeURIComponent(this.src)}">'+(badge?'<span class="badge">'+esc(badge)+'</span>':'')+'<span class="rank">#'+(k+1)+'</span></a>'+
+  '<div class="in"><div class="nm">'+esc(r.n)+' <span>'+'★'.repeat(r.s||0)+'</span></div>'+
+  '<div class="pl">📍 '+esc((r.rn&&r.rn!==r.co?r.rn+', ':'')+(SHORT[r.co]||r.co))+'</div>'+
+  '<ul class="ok">'+oks(r).map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
+  '<div class="say"><b>Lovec:</b> '+esc(r.c)+'</div>'+
+  '<div class="price"><div class="p"><b>'+kc(r.p)+'</b><small>za osobu včetně letenky</small></div><div class="t">'+(+d[2])+'. '+MES[+d[1]]+'<small>'+noc(r.ni)+' · let z '+esc(Z2[r.a]||r.a||'Prahy')+'</small></div></div>'+
+  '<a class="go" href="'+esc(r.go)+'" data-g="'+r.g+'" target="_blank" rel="sponsored nofollow noopener">Chci tuhle dovolenou →<small>otevře se u '+esc(r.pn||'cestovky')+'</small></a></div></article>';}
+function render(reset){
+  F=pool().filter(function(r){return!CS||r.cs===CS});
+  if(reset)shown=0;var n=Math.min(F.length,shown+10);
+  document.getElementById('list').innerHTML=F.length?F.slice(0,n).map(card).join(''):'<div class="empty">Tady teď nic dobrého není. Zkus jinou zemi.</div>';
+  shown=n;document.getElementById('more').hidden=shown>=F.length;
+}
+document.getElementById('when').onclick=function(e){var b=e.target.closest('button');if(!b)return;W=b.dataset.w;ev('search','kdy:'+W);where();render(true)};
+document.getElementById('where').onclick=function(e){var b=e.target.closest('button');if(!b)return;CS=b.dataset.c;ev('search','zeme:'+(CS||'vse'));where();render(true);history.replaceState(null,'',location.pathname+location.search+(CS?'#'+CS:''))};
+document.getElementById('more').onclick=function(){render(false);ev('seen','more',null,shown)};
+document.getElementById('list').onclick=function(e){var a=e.target.closest('a[data-g]');if(a)ev('click',W+(CS?'/'+CS:''),(a.classList.contains('go-img')?'foto:':'tlac:')+a.dataset.g)};
+fetch('/zebricek.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(z){
+  Z=z;R=z.rows||[];if(!Z.m)Z.m={f1:R.map(function(_,i){return i})};
+  if(z.st&&z.st.t)document.getElementById('pill').textContent='✓ Vybráno z '+Math.round(z.st.t/1000)+' 000 zájezdů od '+(z.st.p||5)+' cestovek';
+  document.getElementById('ly').textContent=z.fmY||'';
+  var h=decodeURIComponent(location.hash.slice(1)).split('/');
+  if(h[0]==='f4'){W='l'}if(/^f[1-4]$/.test(h[0]))h.shift();CS=h[0]||'';
+  where();render(true);
+}).catch(function(){document.getElementById('list').innerHTML='<div class="empty">Nepodařilo se načíst. Obnov stránku.</div>'});
+var fb=document.getElementById('fbBtn');fb.href=FB_GROUP;fb.addEventListener('click',function(){ev('share','fb_skupina')});
+var IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent),IS_APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function api(p,b){return fetch('/api/'+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j})})}
+var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+document.getElementById('pushBtn').onclick=function(){
+  var btn=this;ev('search','push_klik');
+  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)){if(IS_IOS&&!IS_APP){document.getElementById('ios').style.display='block';return}btn.textContent='Tenhle prohlížeč to neumí';return}
+  btn.disabled=true;btn.textContent='Zapínám…';var reg;
+  navigator.serviceWorker.register('/sw.js').then(function(r){reg=r;return Notification.requestPermission()})
+  .then(function(p){if(p!=='granted')throw new Error('denied');return navigator.serviceWorker.ready})
+  .then(function(){return reg.pushManager.getSubscription()})
+  .then(function(s){return s||api('vapid').then(function(k){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.key)})})})
+  .then(function(s){return api('subscribe',{sub:s.toJSON(),daily:true})})
+  .then(function(j){try{localStorage.setItem('cp_push_id',j.id)}catch(e){}btn.style.display='none';document.getElementById('pushOk').style.display='block';if(dp){dp.prompt();dp=null}})
+  .catch(function(e){btn.disabled=false;btn.textContent=String(e&&e.message)==='denied'?'Upozornění máš v prohlížeči zakázaná':'Nepovedlo se, zkus znovu'});
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+</script>
+</body></html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="cs" class="light"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lovecký systém · co z 44 000 zájezdů stojí za peníze</title>
+<meta name="description" content="Projdu všechno, co prodává pět cestovek, a nechám jen to, co stojí za peníze. Levné, hodnotné, zlevněné a first minute. Přepočítáno každé 2 hodiny.">
+<meta property="og:title" content="Lovecký systém"><meta property="og:description" content="Z 44 000 termínů nechám jen to, co bych koupil sám."><meta property="og:image" content="https://lovecdovolenych.cz/og.png">
+<meta name="theme-color" content="#fdfcf8"><link rel="icon" href="/icon-192.png?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--ln:#262626;--tx:#e9e9e4;--dim:#8a8a84;--mut:#55554f;--or:#ff7a2f;--gr:#7dffa0;--am:#ffcf5c;--red:#ff6b6b;--zb:#111}
+html.light{--bg:#fdfcf8;--ln:#dcd9cf;--tx:#141414;--dim:#5f5d55;--mut:#9a978c;--or:#e8590c;--gr:#16853b;--am:#9a6700;--red:#c92a2a;--zb:#eef4ea}
+html.light .tg span.g{border-color:#9fd3ae}html.light .vs .good{border-color:#9fd3ae}html.light .vs .bad em{color:#c92a2a}
+html.light .keys button.on span,html.light .keys button.on small{color:#bdbab0}
+html.light .go{color:#fff}html.light .flt button.on{color:#fff}html.light .why li{color:#2b2b28}
+html.light .dt img{filter:none}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--bg);color:var(--tx);font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased;font-size:14px}
+body{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 30px)}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln);padding-bottom:8px;font-size:12px;color:var(--dim);letter-spacing:.04em}
+.top b{color:var(--tx);font-weight:700;letter-spacing:.06em}
+.top b i{font-style:normal;color:var(--or)}
+.boot{margin:14px 0 4px;font-size:13px;line-height:1.65;min-height:112px;color:var(--dim)}
+.boot div{white-space:pre-wrap}.boot em{font-style:normal;color:var(--tx)}.boot .ok{color:var(--gr)}.boot .big{color:var(--or);font-weight:700}
+.cur{display:inline-block;width:8px;height:14px;background:var(--or);vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.say{font-family:-apple-system,system-ui,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.4;font-weight:600;margin:12px 0 16px;color:var(--tx)}
+.say small{display:block;font-weight:400;color:var(--dim);font-size:14px;margin-top:4px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.keys button{text-align:left;border:1px solid var(--ln);padding:9px 10px;border-radius:4px;font-size:12.5px;font-weight:600;letter-spacing:.02em;line-height:1.25}
+.keys button span{color:var(--mut);margin-right:6px}
+.keys button small{display:block;color:var(--dim);font-weight:400;font-size:11px;margin-top:2px}
+.keys button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}.keys button.on span,.keys button.on small{color:#4a4a44}
+.flt{margin:12px 0 0;font-size:12px;color:var(--dim);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;align-items:center}.flt::-webkit-scrollbar{display:none}
+.flt>b{font-weight:500;color:var(--mut);margin-right:2px;flex:0 0 auto}
+.flt button{flex:0 0 auto;padding:6px 7px;border:1px solid transparent;border-radius:3px;font-size:12.5px;color:var(--dim)}
+.flt button.on{color:var(--bg);background:var(--or);font-weight:700}
+.flt button small{opacity:.6;margin-left:3px}
+.note{margin:12px 0 0;border-left:2px solid var(--am);padding:4px 0 4px 10px;color:var(--am);font-size:12.5px;line-height:1.5}
+.srt{display:flex;gap:2px;align-items:center;margin:16px 0 0;font-size:11.5px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}.srt::-webkit-scrollbar{display:none}
+.srt b{font-weight:500;color:var(--mut);margin-right:4px}
+.srt button{padding:5px 7px;border-radius:3px;color:var(--dim);font-size:11.5px;letter-spacing:.03em}
+.srt button.on{color:var(--tx);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.tb{margin-top:8px;border-top:2px solid var(--tx);border-bottom:2px solid var(--tx)}
+.r{padding:11px 8px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
+.r:nth-child(even){background:var(--zb)}
+.rh{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:start}
+.rh .no{color:var(--or);font-weight:700;font-size:13px;padding-top:2px}
+.nm{font-weight:700;font-size:14.5px;text-transform:uppercase;line-height:1.25}
+.nm span{color:var(--am);font-size:10.5px;letter-spacing:1px;white-space:nowrap;margin-left:4px;font-weight:500}
+.pl{color:var(--dim);font-size:11.5px;margin-top:2px;text-transform:uppercase;letter-spacing:.02em}
+.pl i{font-style:normal;color:var(--mut)}
+.pr{text-align:right;white-space:nowrap}
+.pr b{display:block;font-size:18px;font-weight:700;color:var(--or);line-height:1.1}
+.pr small{display:block;font-size:10.5px;color:var(--dim);margin-top:3px;letter-spacing:.04em}.pr small em{font-style:normal;color:var(--gr);font-weight:700;font-size:12px}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);margin:9px 0 0 34px;border-top:1px dotted var(--mut);border-left:1px dotted var(--mut)}
+.cells div{padding:4px 6px 5px;border-right:1px dotted var(--mut);border-bottom:1px dotted var(--mut);min-width:0}
+.cells span{display:block;font-size:9.5px;color:var(--mut);letter-spacing:.06em}
+.cells b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cells b.g{color:var(--gr)}.cells b.x{color:var(--red)}.cells b.n{color:var(--mut);font-weight:400}
+@media(min-width:640px){.cells{grid-template-columns:repeat(8,1fr)}}
+.r .cm,.r .vs,.r .dt{margin-left:34px}
+.cm{margin-top:8px;font-family:-apple-system,system-ui,Helvetica,Arial,sans-serif;font-size:14.5px;font-weight:600;line-height:1.35}
+.cm:before{content:'LOVEC › ';font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--or);font-weight:700;letter-spacing:.04em}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.vs div{border:1px solid var(--ln);border-radius:4px;padding:8px;font-size:11.5px;line-height:1.35}.vs span{display:block;color:var(--mut);font-size:10px;letter-spacing:.06em}.vs b{display:block;font-weight:600;margin:2px 0 4px;text-transform:uppercase}.vs i{font-style:normal;display:block}.vs em{font-style:normal;display:block;font-weight:700;font-size:14px;margin-top:2px}.vs .bad em{color:#ff6b6b}.vs .good{border-color:#2d5c3a}.vs .good span,.vs .good em{color:var(--gr)}
+.acts{display:flex;align-items:center;gap:12px;margin:9px 0 0 34px}
+.go2{background:var(--or);color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:9px 12px;border-radius:4px;white-space:nowrap;letter-spacing:.02em}
+.more2{font-size:12px;color:var(--dim)}.r.open .more2{visibility:hidden}
+.dt{display:none;margin-top:10px;border:1px solid var(--ln);border-radius:4px;overflow:hidden;cursor:default}
+.r.open .dt{display:block}
+.dt img{width:100%;height:180px;object-fit:cover;display:block;background:#1a1a1a}
+.dt .in{padding:10px 12px 12px}
+.why{list-style:none;padding:0;font-family:-apple-system,system-ui,Helvetica,Arial,sans-serif}
+.why li{position:relative;padding-left:20px;font-size:14px;line-height:1.4;color:#d6d6d0;margin-top:6px}
+.why li:before{content:'✓';position:absolute;left:2px;color:var(--gr);font-weight:900}
+.go{display:block;margin-top:12px;background:var(--or);color:#140a03;text-align:center;font-weight:700;padding:12px;border-radius:4px;text-decoration:none;font-size:14px;letter-spacing:.02em}
+.sub{display:flex;justify-content:space-between;margin-top:9px;font-size:11.5px;color:var(--dim)}
+.sub a{color:var(--tx)}
+.more{display:block;width:100%;margin:14px 0 0;border:1px solid var(--ln);padding:12px;font-size:13px;font-weight:600;border-radius:4px}
+.empty{padding:22px 0;color:var(--dim);font-size:13px}
+.steps{margin:30px 0 0;border:1px solid var(--or);border-radius:6px;padding:14px}
+.steps h2{font-size:13px;letter-spacing:.08em;color:var(--or)}
+.steps>p{font-family:-apple-system,system-ui,sans-serif;font-size:16px;font-weight:600;margin:6px 0 4px;line-height:1.4}
+.st{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0 2px;border-top:1px dashed var(--ln);margin-top:10px}
+.st i{font-style:normal;color:var(--or);font-weight:700;font-size:16px}
+.st b{font-family:-apple-system,system-ui,sans-serif;font-size:16px}.st small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px;line-height:1.45}
+.btn{display:inline-block;margin-top:9px;background:var(--tx);color:var(--bg);border-radius:4px;padding:10px 13px;font-weight:700;font-size:13px;text-decoration:none}
+.btn.fb{background:#1877f2;color:#fff}
+.em{display:flex;gap:6px;margin-top:9px}.em input{flex:1;min-width:0;padding:10px;border-radius:4px;border:1px solid var(--ln);background:#111;color:var(--tx);font:inherit;font-size:16px}
+.ok{color:var(--gr);margin-top:8px;font-size:13px}
+.ios{display:none;margin-top:8px;font-size:12.5px;color:var(--am);line-height:1.5}
+.ft{color:var(--mut);font-size:11px;line-height:1.6;margin-top:24px;text-align:center}.ft a{color:var(--dim)}
+</style></head><body>
+<div class="top"><b>LOVEC<i>/</i>SYSTÉM</b><span id="clk"></span></div>
+<div class="boot" id="boot"></div>
+<p class="say">Cestovky ti ukážou všechno. Já ti ukážu jen to, co stojí za peníze.<small>Levné, hodnotné, zlevněné. A kde se vyplatí připlatit pár korun, protože tam jsou lidi spokojenější.</small></p>
+<div class="keys" id="keys">
+<button data-m="f1"><span>F1</span>NEJVÍC ZA PENÍZE<small id="k1"></small></button>
+<button data-m="f2"><span>F2</span>PRÁVĚ ZLEVNILO<small id="k2"></small></button>
+<button data-m="f3"><span>F3</span>ZA PÁR KORUN LEPŠÍ<small id="k3"></small></button>
+<button data-m="f4"><span>F4</span>FIRST MINUTE <em id="fmy" style="font-style:normal"></em><small id="k4"></small></button>
+</div>
+<div class="flt" id="cc"></div>
+<div class="flt" id="rc" hidden></div>
+<div class="note" id="note" hidden></div>
+<div class="srt" id="srt"><b>ŘADIT ›</b><button data-s="i" class="on">INDEX</button><button data-s="p">CENA</button><button data-s="pp">KČ/NOC</button><button data-s="un">VS OKOLÍ</button><button data-s="ra">HOSTÉ</button><button data-s="d">TERMÍN</button></div>
+<div id="list" class="tb"><div class="empty">načítám…</div></div>
+<button class="more" id="more" hidden>[ DALŠÍCH 20 ]</button>
+
+<section class="steps" id="kroky">
+<h2>› CO TEĎ UDĚLAT</h2>
+<p>Nejlepší kusy zmizí do pár dní. Kdo je vidí první, letí levněji.</p>
+<div class="st"><i>1</i><div><b>Přidej se k Lovcům</b><small>Každý den do skupiny hodím nejlepší úlovek. Napiš hotel a prověřím ho.</small><a class="btn fb" id="fbBtn" href="#" target="_blank" rel="noopener">Přidat se do skupiny</a></div></div>
+<div class="st"><i>2</i><div><b>Zapni si upozornění</b><small>Lovce si uložíš jako aplikaci. Když něco pořádně zlevní, cinkne ti to v telefonu. Nic dalšího.</small><button class="btn" id="pushBtn">Zapnout upozornění</button><div class="ios" id="ios">Na iPhonu: v Safari klepni dole na Sdílet (čtvereček se šipkou) → Přidat na plochu. Otevři Lovce z plochy a upozornění zapni tam.</div><div class="ok" id="pushOk" hidden>Hotovo. Ozvu se, až bude co lovit.</div></div></div>
+<div class="st"><i>3</i><div><b>Nebo mi nech e-mail</b><small>Jednou týdně to nejlepší ze systému. Nic jiného.</small><form class="em" id="emF"><input type="email" id="emI" placeholder="tvuj@email.cz" autocomplete="email" required><button class="btn" style="margin:0">Chci</button></form><div class="ok" id="emOk" hidden>Hotovo.</div></div></div>
+</section>
+<p class="ft">Lovec dovolených · <a href="/burza">Burza dovolených</a> · <a href="/dovolena/">Destinace a ceny</a> · <a href="/hotely/">Hotely</a> · <a href="/jak-vybirame.html">Jak vybíráme</a> · <a href="/ochrana-udaju.html">Ochrana údajů</a><br>Ceny za osobu při dvou dospělých, přepočítané každé 2 hodiny. Konečnou cenu potvrzuje cestovka.</p>
+<script>
+// staré odkazy na aplikaci (hlídání ceny, nabídka z upozornění) → Burza
+if(/^#(hotel-|nabidka-|dnes|zima|luxus|kam|letenky|chytaky|nalada|vypis)/.test(location.hash))location.replace('/burza'+location.search+location.hash);
+(function(){var q=new URLSearchParams(location.search).get('t');if(q==='cerna'||q==='dark')document.documentElement.classList.remove('light')})();
+// měření návštěv (stejné jako na Burze): zdroj z utm / odkazu
+(function(){try{var p=new URLSearchParams(location.search),src=p.get('utm_source')?p.get('utm_source')+(p.get('utm_campaign')?'/'+p.get('utm_campaign'):''):null;
+if(!src&&document.referrer){var h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h&&h.indexOf('lovecdovolenych')<0&&h.indexOf('cervenypomeranc')<0)src=h}
+if(!src&&/FBAN|FBAV|FB_IAB/.test(navigator.userAgent))src='facebook (aplikace)';if(!src&&/Instagram/.test(navigator.userAgent))src='instagram (aplikace)';
+var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!src&&app)src='ikona na ploše';
+SRC_EV=src;var b=JSON.stringify({e:[{ev:'view',src:src,k:'/system',app:app?1:0}]});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true})}catch(e){}})();
+var SRC_EV;
+function ev(name,k,x,v){try{var b=JSON.stringify({e:[{ev:name,src:SRC_EV,k:k==null?null:String(k),x:x==null?null:String(x),v:v}]});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/e',b)))fetch('/api/e',{method:'POST',body:b,keepalive:true})}catch(e){}}
+[15,60,180].forEach(function(t){setTimeout(function(){if(!document.hidden)ev('stay','/system',null,t)},t*1000)});
+(function(){var done=false;window.addEventListener('scroll',function(){if(done)return;var l=document.getElementById('list');if(l&&l.getBoundingClientRect().top<innerHeight*0.6){done=true;ev('seen','tabulka')}},{passive:true})})();
+var FB_GROUP='https://www.facebook.com/share/g/1FLVfFfyS5/';
+var SHORT={'Dominikánská republika':'Dominikána','Spojené arabské emiráty':'Emiráty','Kanárské ostrovy':'Kanáry','Kapverdské ostrovy':'Kapverdy'};
+var BK={AI:'AI',UAI:'UAI',FB:'PLNÁ PENZE',HB:'POLOPENZE'};
+var NOTE={f2:'Hotely, které za poslední dny výrazně zlevnily. Takové ceny obvykle dlouho nevydrží.',
+  f3:'Dva hotely na stejném místě, skoro stejná cena. V jednom jsou lidi spokojení, v druhém ne. Ukážu ti, který vzít.',
+  f4:'First minute na léto. Na zlevnění nečekej: tyhle ceny k létu spíš rostou a nejlepší pokoje mizí první. Řadím podle ceny za noc proti okolí ve stejné sezóně.'};
+function kc(n){return Math.round(n).toLocaleString('cs-CZ').replace(/\s/g,' ')+',-'}
+function kcz(n){return Math.round(n).toLocaleString('cs-CZ').replace(/\s/g,' ')+' Kč'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pad(n){return(n<10?'0':'')+n}
+function num(v){return Math.round(v).toLocaleString('cs-CZ')}
+(function tick(){var d=new Date();document.getElementById('clk').textContent=pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());setTimeout(tick,1000)})();
+var Z=null,R=[],mode='f1',cs='',rs='',shown=0,F=[];
+function boot(st,n){
+  var L=['<em>› připojuji cestovky</em> '+esc((st.pn||[]).join(', ')),
+    '<em>› načteno</em> '+num(st.t)+' termínů · '+num(st.h)+' hotelů',
+    '<em>› vyřazuji</em> daleko od moře, slabé recenze, předražené',
+    '<em>› porovnávám</em> cenu za noc se sousedy, stejné termíny napříč cestovkami',
+    '<span class="ok">› hotovo.</span> <span class="big">stojí za to: '+num(n)+'</span> <span class="cur"></span>'];
+  var b=document.getElementById('boot'),i=0,skip=false;b.innerHTML='';b.onclick=function(){skip=true};
+  (function next(){if(i>=L.length)return;var d=document.createElement('div');d.innerHTML=L[i];b.appendChild(d);i++;
+    setTimeout(next,skip?0:(i===1?250:380))})();
+}
+function inMode(){var ids=(Z.m&&Z.m[mode])||[];return ids.map(function(i){return R[i]})}
+function chips(){
+  var src=inMode(),by={};src.forEach(function(r){by[r.cs]=by[r.cs]||{n:SHORT[r.co]||r.co,c:0};by[r.cs].c++});
+  if(cs&&!by[cs]){cs='';rs=''}
+  var cl=Object.keys(by).sort(function(a,b){return by[b].c-by[a].c});
+  document.getElementById('cc').innerHTML='<b>ZEMĚ ›</b><button data-c=""'+(cs?'':' class="on"')+'>VŠE</button>'+cl.map(function(k){return'<button data-c="'+k+'"'+(cs===k?' class="on"':'')+'>'+esc(by[k].n.toUpperCase())+'<small>'+by[k].c+'</small></button>'}).join('');
+  var rc=document.getElementById('rc');
+  if(cs){var rb={};src.forEach(function(r){if(r.cs===cs&&r.rs){rb[r.rs]=rb[r.rs]||{n:r.rn,c:0};rb[r.rs].c++}});var rl=Object.keys(rb).sort(function(a,b){return rb[b].c-rb[a].c});
+    if(rs&&!rb[rs])rs='';
+    if(rl.length>1){rc.hidden=false;rc.innerHTML='<b>MÍSTO ›</b><button data-r=""'+(rs?'':' class="on"')+'>CELÁ ZEMĚ</button>'+rl.map(function(k){return'<button data-r="'+k+'"'+(rs===k?' class="on"':'')+'>'+esc(rb[k].n.toUpperCase())+'<small>'+rb[k].c+'</small></button>'}).join('')}else rc.hidden=true;
+  }else rc.hidden=true;
+  [].forEach.call(document.querySelectorAll('#keys button'),function(b){b.classList.toggle('on',b.dataset.m===mode)});
+  var nt=document.getElementById('note');nt.hidden=!NOTE[mode];nt.textContent=NOTE[mode]||'';
+}
+var AP={'Praha':'PRG','Brno':'BRQ','Ostrava':'OSR','Pardubice':'PED','Katovice':'KTW','Katowice':'KTW','Vídeň':'VIE','Bratislava':'BTS','Krakov':'KRK','Wroclaw':'WRO','Vratislav':'WRO','Drážďany':'DRS','Lipsko':'LEJ','Mnichov':'MUC','Budapešť':'BUD','Poprad':'TAT','Košice':'KSC'};
+function cell(l,v,c){return'<div><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>'}
+function row(r,k){var d=r.d.split('-'),c=r.c,w=r.w||[],ap=AP[r.a]||String(r.a||'').slice(0,3).toUpperCase();
+  if(mode==='f3'&&r.up)c='Jen o '+kcz(r.up.d)+' dráž než soused. A hosté jsou tu mnohem spokojenější.';
+  var cells=cell('ODLET '+ap,(+d[2])+'.'+(+d[1])+'.')+cell('NOCÍ',r.ni+' · '+(BK[r.bk]==='AI'||BK[r.bk]==='UAI'?BK[r.bk]:(r.bk==='FB'?'PP':r.bk==='HB'?'PL':'?')))+
+    cell('KČ/NOC',num(r.pp||r.p/r.ni))+cell('VS OKOLÍ',r.un>=5?'−'+Math.min(r.un,60)+' %':r.un<=-5?'+'+Math.min(-r.un,99)+' %':'≈',r.un>=5?'g':r.un<=-5?'x':'n')+
+    cell('HOSTÉ',r.ra&&r.rv>=3?String(r.ra).replace('.',','):'—',r.ra>=8.5&&r.rv>=3?'g':r.ra&&r.ra<7.5&&r.rv>=3?'x':(r.ra&&r.rv>=3?'':'n'))+
+    cell('MOŘE',r.bm===0?'U HOTELU':r.bm>0?r.bm+' M':'—',r.bm===0?'g':r.bm>0?'':'n')+
+    cell('°C',r.tp?r.tp+'°':'—',r.tp?'':'n')+cell('CESTOVKY',r.np>1?r.np+'× ✓':'1',r.np>1?'g':'n');
+  return '<div class="r"><div class="rh"><div class="no">'+pad(k+1)+'</div><div><div class="nm">'+esc(r.n)+'<span>'+'★'.repeat(r.s||0)+'</span></div>'+
+  '<div class="pl">'+esc((r.rn&&r.rn!==r.co?r.rn+' · ':'')+(SHORT[r.co]||r.co))+' <i>· '+r.kod+'</i></div></div>'+
+  '<div class="pr"><b>'+kc(r.p)+'</b><small>INDEX <em>'+r.i+'</em></small></div></div>'+
+  '<div class="cells">'+cells+'</div>'+
+  '<div class="cm">'+esc(c)+'</div>'+
+  '<div class="acts"><a class="go2" href="'+esc(r.go)+'" data-g="'+r.g+'" target="_blank" rel="sponsored nofollow noopener">Nabídka'+(r.pn?' u '+esc(r.pn):'')+' →</a><span class="more2">▾ proč to stojí za to</span></div>'+
+  (mode==='f3'&&r.up?'<div class="vs"><div class="bad"><span>SOUSED</span><b>'+esc(r.up.n)+'</b><i>'+kc(r.up.p)+'</i><em>hosté '+String(r.up.r).replace('.',',')+'</em></div><div class="good"><span>TENHLE ✓</span><b>'+esc(r.n)+'</b><i>'+kc(r.p)+'</i><em>hosté '+String(r.ra).replace('.',',')+'</em></div></div>':'')+
+  '<div class="dt"><img data-src="'+esc(r.img)+'" alt="" referrerpolicy="no-referrer"><div class="in">'+
+  (w.length?'<ul class="why">'+w.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+
+  '<a class="go" data-g="'+r.g+'" href="'+esc(r.go)+'" target="_blank" rel="sponsored nofollow noopener">OTEVŘÍT NABÍDKU'+(r.pn?' U '+esc(r.pn.toUpperCase()):'')+' →</a>'+
+  '<div class="sub"><a href="'+esc(r.u)+'">Celý rozbor hotelu ›</a><span>kód '+r.kod+'</span></div></div></div></div>';}
+var srt='i';
+var SD={i:-1,p:1,pp:1,un:-1,ra:-1,d:1};
+function render(reset){
+  F=inMode().filter(function(r){return(!cs||r.cs===cs)&&(!rs||r.rs===rs)});
+  if(srt!=='i'){var dir=SD[srt];F=F.slice().sort(function(a,b){var x=srt==='pp'?(a.pp||a.p/a.ni):a[srt],y=srt==='pp'?(b.pp||b.p/b.ni):b[srt];if(srt==='ra'){x=a.rv>=3?a.ra:0;y=b.rv>=3?b.ra:0}return x<y?-dir:x>y?dir:b.i-a.i})}
+  if(reset)shown=0;var n=Math.min(F.length,shown+20);
+  document.getElementById('list').innerHTML=F.length?F.slice(0,n).map(row).join(''):'<div class="empty">› '+(mode==='f2'?'dnes nic pořádně nezlevnilo. systém hlídá dál.':'tady teď nic, co by stálo za to.')+'</div>';
+  shown=n;document.getElementById('more').hidden=shown>=F.length;
+}
+function setHash(){history.replaceState(null,'',location.pathname+location.search+'#'+mode+(cs?'/'+cs+(rs?'/'+rs:''):''))}
+document.getElementById('keys').onclick=function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;ev('search','mode:'+mode);chips();render(true);setHash()};
+document.getElementById('cc').onclick=function(e){var b=e.target.closest('button');if(!b)return;cs=b.dataset.c;ev('search','zeme:'+(cs||'vse'));rs='';chips();render(true);setHash()};
+document.getElementById('rc').onclick=function(e){var b=e.target.closest('button');if(!b)return;rs=b.dataset.r;chips();render(true);setHash()};
+document.getElementById('more').onclick=function(){render(false);ev('seen','more',null,shown)};
+document.getElementById('srt').onclick=function(e){var b=e.target.closest('button');if(!b)return;srt=b.dataset.s;[].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});render(true)};
+document.getElementById('list').onclick=function(e){var g=e.target.closest('a.go,a.go2');if(g){ev('click',mode+(cs?'/'+cs:''),(g.classList.contains('go2')?'row:':'det:')+g.dataset.g);return}if(e.target.closest('.dt'))return;var r=e.target.closest('.r');if(!r)return;if(!r.classList.contains('open'))ev('detail',mode,r.querySelector('.go2')&&r.querySelector('.go2').dataset.g);r.classList.toggle('open');var im=r.querySelector('img[data-src]');if(im){im.src=im.dataset.src;im.removeAttribute('data-src')}};
+fetch('/zebricek.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(z){
+  Z=z;R=z.rows||[];if(!Z.m)Z.m={f1:R.map(function(_,i){return i})};
+  ['f1','f2','f3','f4'].forEach(function(k,i){document.getElementById('k'+(i+1)).textContent=(function(n){return n+(n===1?' hotel':n>=2&&n<=4?' hotely':' hotelů')})((Z.m[k]||[]).length)});
+  document.getElementById('fmy').textContent=z.fmY||'';
+  var h=decodeURIComponent(location.hash.slice(1)).split('/');
+  if(/^f[1-4]$/.test(h[0]))mode=h.shift();
+  cs=h[0]||'';rs=h[1]||'';
+  boot(z.st||{t:0,h:0},(Z.m.f1||[]).length);
+  chips();render(true);
+  if(location.hash.length>1)setTimeout(function(){var k=document.getElementById('keys');window.scrollTo(0,k.getBoundingClientRect().top+scrollY-8)},400);
+}).catch(function(){document.getElementById('list').innerHTML='<div class="empty">› spojení selhalo. obnov stránku.</div>'});
+document.getElementById('fbBtn').href=FB_GROUP;document.getElementById('fbBtn').addEventListener('click',function(){ev('share','fb_skupina')});
+// upozornění (push) – stejný odběr jako v aplikaci, ranní souhrn zapnutý
+var IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent),IS_APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function api(p,b){return fetch('/api/'+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j})})}
+var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+document.getElementById('pushBtn').onclick=function(){
+  var btn=this;
+  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)){if(IS_IOS&&!IS_APP){document.getElementById('ios').style.display='block';return}btn.textContent='Tenhle prohlížeč to neumí';return}
+  btn.disabled=true;btn.textContent='Zapínám…';var reg;
+  navigator.serviceWorker.register('/sw.js').then(function(r){reg=r;return Notification.requestPermission()})
+  .then(function(p){if(p!=='granted')throw new Error('denied');return navigator.serviceWorker.ready})
+  .then(function(){return reg.pushManager.getSubscription()})
+  .then(function(s){return s||api('vapid').then(function(k){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k.key)})})})
+  .then(function(s){return api('subscribe',{sub:s.toJSON(),daily:true})})
+  .then(function(j){try{localStorage.setItem('cp_push_id',j.id)}catch(e){}btn.hidden=true;document.getElementById('pushOk').hidden=false;if(dp){dp.prompt();dp=null}})
+  .catch(function(e){btn.disabled=false;btn.textContent=String(e&&e.message)==='denied'?'Upozornění máš v prohlížeči zakázaná':'Nepovedlo se, zkus znovu'});
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+document.getElementById('emF').onsubmit=function(e){e.preventDefault();var v=document.getElementById('emI').value,b=this.querySelector('button');b.disabled=true;
+  fetch('/api/email',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v,src:'system|'+mode+(cs?'|'+cs:'')})}).then(function(r){return r.json()}).then(function(j){
+    if(j.ok){document.getElementById('emF').hidden=true;document.getElementById('emOk').hidden=false}else{b.disabled=false}
+  }).catch(function(){b.disabled=false})};
+</script>
+</body></html>
