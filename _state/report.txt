@@ -1,0 +1,122 @@
+dovolena/albanie: hotely 18, nové termíny 340
+dovolena/bulharsko: hotely 165, nové termíny 2915
+dovolena/cerna-hora: hotely 4, nové termíny 50
+dovolena/chorvatsko: hotely 0, nové termíny 0
+dovolena/dominikanska-republika: hotely 109, nové termíny 1180
+dovolena/egypt: hotely 77, nové termíny 742
+dovolena/eurovikendy: hotely 139, nové termíny 3382
+dovolena/indonesie: hotely 31, nové termíny 584
+dovolena/italie: hotely 169, nové termíny 2217
+dovolena/kapverdy: hotely 36, nové termíny 600
+dovolena/kuba: hotely 113, nové termíny 854
+dovolena/kypr: hotely 139, nové termíny 2060
+dovolena/maledivy: hotely 56, nové termíny 965
+dovolena/malta: hotely 0, nové termíny 0
+dovolena/maroko: hotely 0, nové termíny 0
+dovolena/mauricius: hotely 80, nové termíny 1481
+dovolena/mexiko: hotely 93, nové termíny 1109
+dovolena/oman: hotely 15, nové termíny 329
+dovolena/portugalsko: hotely 35, nové termíny 634
+dovolena/recko: hotely 198, nové termíny 2986
+dovolena/sae: hotely 147, nové termíny 2448
+dovolena/seychely: hotely 48, nové termíny 1109
+dovolena/spanelsko: hotely 138, nové termíny 2083
+dovolena/sri-lanka: hotely 34, nové termíny 512
+dovolena/thajsko: hotely 164, nové termíny 1112
+dovolena/tunisko: hotely 148, nové termíny 2470
+dovolena/turecko: hotely 90, nové termíny 1470
+dovolena/vse-pobytove: hotely 266, nové termíny 605
+dovolena/zanzibar: hotely 48, nové termíny 696
+invia/bomby: nabídky 150, nové 149
+invia/bulharsko: nabídky 150, nové 149
+invia/dominikanska-republika: nabídky 150, nové 150
+invia/egypt: nabídky 150, nové 149
+invia/italie: nabídky 150, nové 148
+invia/kanary: nabídky 150, nové 146
+invia/kapverdy: nabídky 150, nové 148
+invia/kypr: nabídky 150, nové 150
+invia/l-agianapa: nabídky 150, nové 150
+invia/l-alanya: nabídky 150, nové 149
+invia/l-antalya: nabídky 150, nové 148
+invia/l-belek: nabídky 150, nové 150
+invia/l-boavista: nabídky 150, nové 133
+invia/l-bodrum: nabídky 150, nové 150
+invia/l-chalkidiki: nabídky 150, nové 150
+invia/l-costabrava: nabídky 150, nové 150
+invia/l-costadelsol: nabídky 150, nové 150
+invia/l-djerba: nabídky 150, nové 150
+invia/l-dubai: nabídky 150, nové 149
+invia/l-fuerteventura: nabídky 150, nové 150
+invia/l-grancanaria: nabídky 150, nové 134
+invia/l-hammamet: nabídky 150, nové 150
+invia/l-hurghada: nabídky 150, nové 150
+invia/l-ibiza: nabídky 150, nové 150
+invia/l-kefalonia: nabídky 150, nové 150
+invia/l-kemer: nabídky 150, nové 150
+invia/l-korfu: nabídky 150, nové 150
+invia/l-kos: nabídky 150, nové 148
+invia/l-kreta: nabídky 150, nové 150
+invia/l-kusadasi: nabídky 150, nové 150
+invia/l-lanzarote: nabídky 150, nové 145
+invia/l-larnaca: nabídky 150, nové 150
+invia/l-lefkada: nabídky 150, nové 145
+invia/l-mahdia: nabídky 150, nové 150
+invia/l-mallorca: nabídky 150, nové 150
+invia/l-marmaris: nabídky 150, nové 150
+invia/l-marsaalam: nabídky 150, nové 105
+invia/l-monastir: nabídky 150, nové 150
+invia/l-nesebar: nabídky 150, nové 150
+invia/l-paphos: nabídky 150, nové 150
+invia/l-portelkantaoui: nabídky 150, nové 150
+invia/l-protaras: nabídky 150, nové 150
+invia/l-puntacana: nabídky 150, nové 149
+invia/l-rasalkhaimah: nabídky 150, nové 150
+invia/l-rhodos: nabídky 150, nové 150
+invia/l-sahlhasheesh: nabídky 150, nové 141
+invia/l-sal: nabídky 150, nové 39
+invia/l-sharmelsheikh: nabídky 150, nové 147
+invia/l-side: nabídky 150, nové 150
+invia/l-slunecnepobrezi: nabídky 150, nové 150
+invia/l-sousse: nabídky 150, nové 150
+invia/l-svetivlas: nabídky 150, nové 149
+invia/l-tenerife: nabídky 150, nové 62
+invia/l-zakynthos: nabídky 150, nové 150
+invia/l-zlatepisky: nabídky 150, nové 148
+invia/maledivy: nabídky 150, nové 150
+invia/mauricius: nabídky 150, nové 150
+invia/mexiko: nabídky 150, nové 150
+invia/nejprodavanejsi: nabídky 150, nové 63
+invia/recko: nabídky 150, nové 25
+invia/sae: nabídky 150, nové 147
+invia/spanelsko: nabídky 150, nové 94
+invia/thajsko: nabídky 150, nové 149
+invia/tunisko: nabídky 150, nové 135
+invia/turecko: nabídky 150, nové 85
+invia/zanzibar: nabídky 150, nové 150
+cj: produkty 7907, termíny 6237, přeskočeno 52
+Web: 5525 hotelů, 13916 termínů ve výpisu, 58 souborů detailu
+
+Letenky: {"rows":1246}
+kiwi odkazy: https://tp.media/r?campaign_id=111&marker=808265&p=4136&trs=603430&u=
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky PRG: 1000 cen, 106 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky VIE: 1000 cen, 110 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky KTW: 380 cen, 88 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky BUD: 1000 cen, 85 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky BTS: 823 cen, 129 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky BRQ: 17 cen, 13 destinací
+pole: depart_date,origin,destination,gate,return_date,found_at,trip_class,value,number_of_changes,duration,distance,show_to_affiliates,actual
+letenky OSR: 14 cen, 12 destinací
+letenky PRG business: 37 cen, 23 destinací
+letenky VIE business: 931 cen, 48 destinací
+letenky BUD business: 22 cen, 10 destinací
+
+CELKEM hotely 5525 (dovolena 1472, invia 2634, fischer 1509, exim 1213, tui 821, cedok 0; spárováno 2124, u víc cestovek 1550)
+Budoucí termíny 30619 (Dovolená 19184, Invia 7892)
+Země: Řecko 1025, Španělsko 645, Turecko 594, Kanárské ostrovy 507, Egypt 310, Itálie 262, Thajsko 261, Bulharsko 229, Spojené arabské emiráty 215, Tunisko 204, Kypr 200, Dominikánská republika 136, Maledivy 136, Mexiko 125, Kuba 113, Mauricius 110, Zanzibar 74, Seychely 51, Portugalsko 40, Kapverdské ostrovy 39, Srí Lanka 36, Indonésie 28, Madeira 20, Kambodža 20, Vietnam 16, Albánie 14, Keňa 14, Omán 13, Katar 11, Jamajka 7, Panama 7, Lotyšsko 6, Čína 5, Francie 4, Slovensko 4, Malta 4, Island 4, JP 4, SA 3, FI 3, Maroko 3, Norsko 3, Česká republika 2, CR 2, Velká Británie 2, Gruzie 2, Chorvatsko 1, Rakousko 1, Bali 1, Réunion 1, Polsko 1, AM 1, IE 1, CH 1, Jordánsko 1, Brazílie 1, KR 1, SE 1
+Nenamapované (board): Dle programu, All Inclusive Dine Around, Polopenze Premium, All inclusive Gold, All Inclusive Limited, All Inclusive Hard

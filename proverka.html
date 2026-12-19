@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="cs"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0f0d0b">
+<title>Prověrka hotelu · Studio Lovce</title>
+<link rel="icon" href="/icon-192.png?v=2">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#0f0d0b;color:#f4ede2;font-family:-apple-system,system-ui,Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:560px;margin:0 auto}
+a{color:#ff9a5c}
+nav{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{white-space:nowrap;padding:7px 11px;border-radius:999px;background:#211d19;color:#c9bcab;text-decoration:none;font-size:13px;font-weight:700}nav a.on{background:#ff7a2f;color:#1a0f07}
+.q{position:relative}.q input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid #3a2a1e;background:#181512;color:#f4ede2;font-size:17px}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:#1c1814;border:1px solid #3a2a1e;border-radius:14px;margin-top:4px;max-height:60vh;overflow:auto}
+.sug button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #2a221b;color:#f4ede2;padding:11px 14px;font-size:15px}
+.sug small{color:#8d8275}
+.hint{color:#8d8275;font-size:14px;margin:10px 2px}
+.top{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:#ff7a2f;margin-top:16px;letter-spacing:.08em}
+.name{font-size:26px;font-weight:850;letter-spacing:-.02em;line-height:1.15;margin-top:6px}
+.place{color:#c9bcab;font-size:15px;margin-top:3px}
+.verdict{margin:14px 0;padding:16px;border-radius:18px;font-size:22px;font-weight:850;line-height:1.2}
+.verdict small{display:block;font-size:15px;font-weight:600;margin-top:6px;opacity:.85}
+.v-buy{background:#173a24;color:#c9ffd9}.v-ok{background:#2b2617;color:#ffe9a8}.v-wait{background:#3a1a14;color:#ffc4b5}.v-na{background:#211d19;color:#c9bcab}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -16px;padding:0 16px;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 86%;height:260px;object-fit:cover;border-radius:18px;scroll-snap-align:center;background:#211d19}
+.card{background:#181512;border-radius:18px;padding:14px;margin:10px 0}
+.card h3{font-size:12px;color:#c9bcab;font-weight:800;margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #241e18;font-size:15px}.row:last-child{border:0}
+.row b{white-space:nowrap}.row .g{color:#7be3a0}.row .r{color:#ff8a70}
+.map{display:flex;flex-wrap:wrap;gap:8px}.map a{flex:1 1 30%;text-align:center;padding:12px 8px;border-radius:12px;background:#2a1f17;border:1px solid #5a3a20;color:#f5ece0;text-decoration:none;font-weight:700;font-size:14px}
+.months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.months div{background:#211d19;border-radius:10px;padding:8px;text-align:center;font-size:13px;color:#c9bcab}.months b{display:block;color:#f4ede2;font-size:15px}
+.months .best{outline:2px solid #ff7a2f}
+.tah{background:#2a1c12;border:1px dashed #ff7a2f;border-radius:18px;padding:14px;margin:14px 0}
+.tah b{color:#ff9a5c}.tah ol{margin:8px 0 0 20px;line-height:1.5}.tah li{margin:4px 0}
+.tah button,.btns a{display:inline-block;margin-top:10px;background:#ff7a2f;color:#1a0f07;border:0;border-radius:999px;padding:10px 14px;font-weight:800;font-size:14px;text-decoration:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns a{background:#211d19;color:#f4ede2}
+body.hid .tah,body.hid .q,body.hid nav,body.hid .hint{display:none}
+.show{position:fixed;right:12px;bottom:12px;background:#211d19;color:#8d8275;border:0;border-radius:999px;padding:8px 12px;font-size:12px;display:none}body.hid .show{display:block}
+svg text{font-family:inherit}
+</style></head><body>
+<nav><a href="/zasilka.html">☀️ Ranní zásilka</a><a class="on" href="/proverka.html">🔎 Prověrka</a><a href="/reels.html">🎬 Reels</a><a href="/prispevky.html">🖼️ Příspěvky</a><a href="/pecky.html">🔥 Pecky</a><a href="/prehled.html">📊 Přehled</a></nav>
+<div class="q"><input id="q" type="search" placeholder="Napiš hotel z komentáře… (např. Iberostar Zanzibar)" autocomplete="off"><div class="sug" id="sug" hidden></div></div>
+<div class="hint" id="hint">Načítám hotely…</div>
+<div id="app"></div>
+<button class="show" onclick="document.body.classList.remove('hid')">tahák</button>
+<script>
+var PARTNER={d:'Dovolená.cz',i:'Invia',c:'Čedok',f:'Fischer',e:'Exim Tours',t:'TUI'};
+var BOARD={AI:'all inclusive',UAI:'ultra all inclusive',FB:'plná penze',HB:'polopenze',BB:'snídaně',RO:'bez stravy',SC:'bez stravy',OV:'bez stravy',FBP:'plná penze plus',HBP:'polopenze plus',AIP:'all inclusive plus'};
+var MES=['','leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
+var MES6=['','v lednu','v únoru','v březnu','v dubnu','v květnu','v červnu','v červenci','v srpnu','v září','v říjnu','v listopadu','v prosinci'];
+var H=[],HB={},DF={},HIST=null,PV={hp:{},clima:{}};
+function fold(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+function slug(s){return fold(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'ostatni'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function kc(n){return Math.round(n).toLocaleString('cs-CZ').replace(/\s/g,' ')+' Kč'}
+function tis(n){return (Math.round(n/100)/10).toLocaleString('cs-CZ')+' tisíc'}
+function dfmt(s){var p=s.split('-');return (+p[2])+'. '+(+p[1])+'.'}
+function brd(b){return BOARD[b]||b||'strava dle nabídky'}
+function go(co,k){return '/api/go?f='+slug(co)+'&k='+encodeURIComponent(k)+'&s=proverka'}
+
+Promise.all([
+  fetch('/data/main.json',{cache:'no-cache'}).then(function(r){return r.json()}),
+  fetch('/studio-data/proverka.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():PV}).catch(function(){return PV})
+]).then(function(a){
+  H=a[0].h.map(function(h){return{gid:h[0],name:h[1],stars:Math.round(h[2]||0),co:h[3],loc:h[4]||'',rating:h[5]||0,reviews:h[6]||0,img:h[7],pt:h[8]||'',k:fold(h[1]+' '+(h[4]||'')+' '+h[3])}});
+  H.forEach(function(h){HB[h.gid]=h});PV=a[1]||PV;
+  document.getElementById('hint').textContent=H.length.toLocaleString('cs-CZ')+' hotelů. Napiš kus názvu, klidně i s místem.';
+  var g=decodeURIComponent(location.hash.slice(1));if(g&&HB[g])show(g);
+});
+
+var qi=document.getElementById('q'),sug=document.getElementById('sug');
+qi.addEventListener('input',function(){
+  var w=fold(qi.value).split(/\s+/).filter(Boolean);if(!w.length){sug.hidden=true;return}
+  var r=H.filter(function(h){return w.every(function(x){return h.k.indexOf(x)>=0})}).sort(function(a,b){return b.pt.length-a.pt.length||b.reviews-a.reviews}).slice(0,12);
+  sug.innerHTML=r.length?r.map(function(h){return'<button data-g="'+esc(h.gid)+'">'+esc(h.name)+' '+'★'.repeat(h.stars)+'<br><small>'+esc((h.loc?h.loc+', ':'')+h.co)+' · '+h.pt.split('').map(function(p){return PARTNER[p]}).join(', ')+'</small></button>'}).join(''):'<button disabled>Nic. Zkus kratší kus názvu.</button>';
+  sug.hidden=false;
+});
+sug.addEventListener('click',function(e){var b=e.target.closest('button[data-g]');if(!b)return;sug.hidden=true;qi.value='';show(b.dataset.g)});
+
+function show(gid){
+  var h=HB[gid];if(!h)return;location.hash=encodeURIComponent(gid);
+  document.getElementById('app').innerHTML='<div class="hint">Prověřuji '+esc(h.name)+'…</div>';
+  var cs=slug(h.co);
+  DF[cs]=DF[cs]||fetch('/data/d/'+cs+'.json').then(function(r){return r.json()});
+  HIST=HIST||fetch('/_state/hotels.json').then(function(r){return r.json()}).catch(function(){return{}});
+  Promise.all([DF[cs],HIST]).then(function(a){render(h,(a[0].h||{})[gid]||{},(a[1]||{})[gid]||[])});
+}
+
+function render(h,d,hist){
+  var today=new Date().toISOString().slice(0,10);
+  var T=(d.t||[]).filter(function(t){return t[1]>today}).map(function(t){return{p:t[0],dep:t[1],n:t[2],air:t[3],b:t[4],price:t[5],k:t[6]}});
+  var now=T.length?Math.min.apply(null,T.map(function(t){return t.price})):0;
+  var cheapest=T.filter(function(t){return t.price===now})[0];
+  // historie: nejlevnější týden (6–8 nocí), jinak nejlevnější termín
+  var col=hist.some(function(x){return x[2]>0})?2:1;
+  var hs=hist.filter(function(x){return x[col]>0}).map(function(x){var s=String(x[0]);return{d:s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6),v:x[col]}});
+  var last=hs.length?hs[hs.length-1].v:0;
+  var w60=hs.slice(-60),min60=w60.length?Math.min.apply(null,w60.map(function(x){return x.v})):0,max60=w60.length?Math.max.apply(null,w60.map(function(x){return x.v})):0;
+  var avg60=w60.length?w60.reduce(function(s,x){return s+x.v},0)/w60.length:0,minAll=hs.length?Math.min.apply(null,hs.map(function(x){return x.v})):0;
+  var V;
+  if(hs.length<7)V={c:'v-na',t:'Málo historie na verdikt',s:'Sledujeme ho teprve '+hs.length+' dní. Řekni cenu a porovnání cestovek.'};
+  else if(last<=minAll*1.02)V={c:'v-buy',t:hs.length<30?'Teď nejlevnější, co jsme zatím viděli.':'KUPOVAT. Nejlevnější, co jsme u něj viděli.',s:'Za '+hs.length+' dní sledování nikdy nebyl levnější než teď ('+kc(last)+').'};
+  else if(last<=min60*1.06)V={c:'v-buy',t:'Dobrá cena, dá se brát.',s:'Teď '+kc(last)+', nejlevněji za 2 měsíce '+kc(min60)+'. Rozdíl je malý.'};
+  else if(last>=avg60*1.08)V={c:'v-wait',t:'POČKAT. Teď je drahý.',s:'Teď '+kc(last)+', za poslední 2 měsíce byl i za '+kc(min60)+'. To je o '+kc(last-min60)+' víc.'};
+  else V={c:'v-ok',t:'Běžná cena. Ani výhra, ani zloděj.',s:'Teď '+kc(last)+', rozpětí za 2 měsíce '+kc(min60)+' až '+kc(max60)+'.'};
+  // porovnání cestovek: stejný odlet, délka i strava
+  var grp={};T.forEach(function(t){var k=t.dep+'|'+t.n+'|'+t.b;(grp[k]=grp[k]||{})[t.p]=Math.min((grp[k]||{})[t.p]||1e9,t.price)});
+  var cmp=[];Object.keys(grp).forEach(function(k){var g=grp[k],ps=Object.keys(g);if(ps.length<2)return;ps.sort(function(a,b){return g[a]-g[b]});var lo=ps[0],hi=ps[ps.length-1];cmp.push({k:k,lo:lo,hi:hi,plo:g[lo],phi:g[hi],diff:g[hi]-g[lo]})});
+  cmp.sort(function(a,b){return b.diff-a.diff});
+  var perP={};T.forEach(function(t){if(!perP[t.p]||t.price<perP[t.p].price)perP[t.p]=t});
+  // nejlevnější podle měsíce
+  var byM={};T.forEach(function(t){var m=+t.dep.slice(5,7),y=t.dep.slice(0,4),key=y+'-'+m;if(!byM[key]||t.price<byM[key].price)byM[key]=t});
+  var mk=Object.keys(byM).sort(function(a,b){return byM[a].dep<byM[b].dep?-1:1}).slice(0,8);
+  var bestM=mk.length?mk.reduce(function(a,b){return byM[a].price<=byM[b].price?a:b}):null;
+  var clim=PV.clima[slug(h.co)]||null;
+  var url=PV.hp[h.gid];
+  // tahák
+  var F=[];
+  F.push(V.t.replace(/\.$/,'')+'. '+V.s);
+  if(cheapest)F.push('Nejlevnější teď '+kc(now)+' za osobu: '+dfmt(cheapest.dep)+', '+cheapest.n+' nocí, '+brd(cheapest.b)+', odlet '+cheapest.air+' ('+PARTNER[cheapest.p]+').');
+  if(cmp.length&&cmp[0].diff>=500){var c=cmp[0],kk=c.k.split('|');F.push('Stejný termín ('+dfmt(kk[0])+', '+kk[1]+' nocí): u '+PARTNER[c.lo]+' o '+kc(c.diff)+' levněji než u '+PARTNER[c.hi]+'.')}
+  else if(Object.keys(perP).length>1)F.push('Prodává ho '+Object.keys(perP).map(function(p){return PARTNER[p]}).join(', ')+'. Stejné termíny u dvou cestovek teď nemáme.');
+  if(bestM){var bt=byM[bestM],m=+bestM.split('-')[1];F.push('Nejlevnější měsíc: '+MES[m]+' ('+kc(bt.price)+')'+(clim&&clim[m]!=null?', vzduch kolem '+clim[m]+' °C':'')+'.')}
+  var bch=beach(d.p);F.push(bch?'Pláž: '+bch+' (podle popisu cestovky). Ověř na satelitu.':'Pláž: v popisu není. Ověř na satelitu, jestli je to u moře.');
+  if(h.rating)F.push('Hosté '+String(h.rating).replace('.',',')+'/10'+(h.reviews>1?' z '+h.reviews+' hodnocení':'')+'.');
+  F.push('Recenze: projeď Google a TripAdvisor, hledej, co se opakuje (jídlo, pláž, hluk, personál). Na HolidayChecku píšou hodně Němci, bývají přísní.');
+  if(d.ll)F.push('Street View: projdi okolí. Co je přes ulici, jak daleko je moře, jestli je kolem něco k jídlu.');
+  var END=V.c==='v-buy'?'Verdikt Lovce: brát.':V.c==='v-wait'?'Verdikt Lovce: počkat, hlídáme ho dál.':'Verdikt Lovce: když vám sedí termín, klidně. Výhra to není.';
+  var app=document.getElementById('app');
+  app.innerHTML=
+  '<div class="top">🔎 LOVEC PROVĚŘUJE</div>'+
+  '<div class="name">'+esc(h.name)+' '+'★'.repeat(h.stars)+'</div><div class="place">'+esc((h.loc?h.loc+', ':'')+h.co)+(beach(d.p)?' · 🏖️ '+beach(d.p):'')+(h.rating?' · hosté '+String(h.rating).replace('.',',')+'/10':'')+'</div>'+
+  '<div class="verdict '+V.c+'">'+esc(V.t)+'<small>'+esc(V.s)+'</small></div>'+
+  '<div class="gal">'+((d.g&&d.g.length?d.g:[h.img]).filter(Boolean).map(function(g){return'<img src="'+esc(g)+'" alt="" referrerpolicy="no-referrer">'}).join(''))+'</div>'+
+  (hs.length>2?'<div class="card"><h3>Cena den po dni (nejlevnější týden)</h3>'+chart(hs.slice(-120))+'</div>':'')+
+  (d.ll?'<div class="card"><h3>Jak to tam vypadá doopravdy</h3><div class="map"><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+d.ll[0]+','+d.ll[1]+'">🚶 Street View</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=map&center='+d.ll[0]+','+d.ll[1]+'&zoom=17&basemap=satellite">🛰️ Satelit</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+d.ll[0]+','+d.ll[1]+'">📍 Mapa</a></div></div>':'')+
+  '<div class="card"><h3>Co říkají lidi (recenze)</h3><div class="map">'+rev(h)+'</div></div>'+
+  (cmp.length?'<div class="card"><h3>Stejný termín, jiná cestovka</h3>'+cmp.slice(0,4).map(function(c){var kk=c.k.split('|');return'<div class="row"><span>'+dfmt(kk[0])+' · '+kk[1]+' nocí · '+esc(brd(kk[2]))+'<br><small style="color:#8d8275">'+PARTNER[c.lo]+' '+kc(c.plo)+' vs '+PARTNER[c.hi]+' '+kc(c.phi)+'</small></span><b class="g">−'+kc(c.diff)+'</b></div>'}).join('')+'</div>':'')+
+  (Object.keys(perP).length?'<div class="card"><h3>Nejlevnější u každé cestovky</h3>'+Object.keys(perP).sort(function(a,b){return perP[a].price-perP[b].price}).map(function(p){var t=perP[p];return'<div class="row"><span><a href="'+go(h.co,t.k)+'" target="_blank" rel="noopener">'+PARTNER[p]+' ↗</a> · '+dfmt(t.dep)+', '+t.n+' nocí, '+esc(brd(t.b))+'</span><b>'+kc(t.price)+'</b></div>'}).join('')+'</div>':'<div class="card">Teď nemá žádné vypsané termíny.</div>')+
+  (mk.length?'<div class="card"><h3>Kdy jet: nejlevnější termín v měsíci</h3><div class="months">'+mk.map(function(k){var t=byM[k],m=+k.split('-')[1];return'<div'+(k===bestM?' class="best"':'')+'>'+MES[m].slice(0,3)+'<b>'+tis(t.price).replace(' tisíc',' tis.')+'</b>'+(clim&&clim[m]!=null?clim[m]+' °C':'')+'</div>'}).join('')+'</div></div>':'')+
+  '<div class="tah"><b>Tahák (při natáčení skryj)</b><ol>'+F.map(function(f){return'<li>'+esc(f)+'</li>'}).join('')+'</ol><p style="margin-top:8px"><b>'+esc(END)+'</b></p>'+
+  '<button onclick="document.body.classList.add(\'hid\');scrollTo(0,0)">Skrýt tahák a natáčet</button> <button onclick="copyT()">Text do skupiny</button></div>'+
+  '<div class="btns">'+(url?'<a href="'+url+'" target="_blank">Stránka hotelu ↗</a>':'')+'<a href="/#hotel-'+encodeURIComponent(h.gid)+'" target="_blank">V aplikaci ↗</a></div>';
+  window.__T='🔎 Lovec prověřuje: '+h.name+' '+'★'.repeat(h.stars)+' ('+((h.loc?h.loc+', ':'')+h.co)+')\n\n'+F.slice(0,4).map(function(f){return'• '+f}).join('\n')+'\n\n'+END+'\n\n'+(url?'Vývoj ceny a všechny termíny: https://lovecdovolenych.cz'+url+'\n\n':'')+'Chcete prověřit jiný hotel? Napište ho do komentáře 👇';
+  scrollTo(0,0);
+}
+function beach(p){p=String(p||'');if(/přímo (na|u) (\S+ ){0,2}(pláž|moř)|na břehu moře|v první lini|beachfront/i.test(p))return'přímo u pláže';var m=p.match(/(\d[\d\s,.]*)\s?(m|metr\w*|km)\s+od (pláže|moře)/i);return m?m[0].replace(/moře/,'pláže'):null}
+function rev(h){var q=encodeURIComponent(h.name+' '+(h.loc||h.co));return[
+ ['⭐ Google','https://www.google.com/maps/search/?api=1&query='+q],
+ ['🦉 TripAdvisor','https://www.tripadvisor.com/Search?q='+q],
+ ['🇩🇪 HolidayCheck','https://www.holidaycheck.de/search-result/?q='+encodeURIComponent(h.name)],
+ ['🛏️ Booking','https://www.booking.com/searchresults.html?ss='+q]
+].map(function(x){return'<a target="_blank" rel="noopener" href="'+x[1]+'">'+x[0]+'</a>'}).join('')}
+function copyT(){navigator.clipboard.writeText(window.__T).then(function(){alert('Zkopírováno')})}
+function chart(hs){
+  var W=520,Hh=170,P=26,vs=hs.map(function(x){return x.v}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);if(mx===mn){mx+=1;mn-=1}
+  var X=function(i){return P+(W-2*P)*i/Math.max(1,hs.length-1)},Y=function(v){return 14+(Hh-40)*(1-(v-mn)/(mx-mn))};
+  var d=hs.map(function(x,i){return(i?'L':'M')+X(i).toFixed(1)+' '+Y(x.v).toFixed(1)}).join(' ');
+  var li=hs.length-1;
+  return'<svg viewBox="0 0 '+W+' '+Hh+'" width="100%"><path d="'+d+'" fill="none" stroke="#ff7a2f" stroke-width="3" stroke-linejoin="round"/>'+
+  '<circle cx="'+X(li)+'" cy="'+Y(hs[li].v)+'" r="5" fill="#7be3a0"/>'+
+  '<text x="'+P+'" y="'+(Hh-6)+'" fill="#8d8275" font-size="12">'+dfmt(hs[0].d)+'</text><text x="'+(W-P)+'" y="'+(Hh-6)+'" fill="#8d8275" font-size="12" text-anchor="end">dnes '+kc(hs[li].v)+'</text>'+
+  '<text x="'+(W-P)+'" y="12" fill="#c9bcab" font-size="12" text-anchor="end">max '+kc(mx)+'</text><text x="'+P+'" y="12" fill="#c9bcab" font-size="12">min '+kc(mn)+'</text></svg>';
+}
+</script>
+</body></html>

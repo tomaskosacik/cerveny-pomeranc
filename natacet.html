@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="cs"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0f0d0b">
+<title>Natáčení · Lovec dovolených</title>
+<link rel="icon" href="/icon-192.png?v=2">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#0f0d0b;color:#f4ede2;font-family:-apple-system,system-ui,Inter,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 16px);max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;color:#ff7a2f}
+.top img{width:26px;height:26px;border-radius:7px;vertical-align:middle;margin-right:6px}
+.nav{display:flex;gap:6px}.nav button{background:#211d19;color:#f4ede2;border:0;border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px}
+.drop{margin:14px 0 2px;font-size:62px;font-weight:900;letter-spacing:-.04em;line-height:1;color:#ff5a2c}
+.drop small{display:block;font-size:16px;font-weight:700;letter-spacing:0;color:#c9bcab;margin-top:6px}
+.price{display:flex;align-items:baseline;gap:10px;margin:10px 0 4px}
+.price b{font-size:34px;letter-spacing:-.02em}.price s{color:#8d8275;font-size:20px}
+.name{font-size:24px;font-weight:850;letter-spacing:-.02em;line-height:1.15;margin-top:10px}
+.place{color:#c9bcab;font-size:15px;margin-top:3px}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px;padding:0 16px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 88%;height:300px;object-fit:cover;border-radius:18px;scroll-snap-align:center;background:#211d19}
+.chart{background:#181512;border-radius:18px;padding:12px 12px 8px;margin:6px 0 12px}
+.chart h3{font-size:13px;color:#c9bcab;font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+svg{width:100%;height:auto;display:block}
+.term{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.term div{background:#181512;border-radius:14px;padding:10px 12px;font-size:15px;font-weight:700}
+.term small{display:block;color:#8d8275;font-weight:600;font-size:12px;margin-bottom:2px}
+.brand{text-align:center;color:#8d8275;font:700 14px ui-monospace,Menlo,monospace;letter-spacing:.08em;margin:16px 0 6px}
+.tah{position:sticky;bottom:0;margin-top:14px;background:#fff6e8;color:#1b1612;border-radius:18px;padding:12px 14px;font-size:15px;line-height:1.35;box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+.tah b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#b0461a;margin-bottom:4px}
+.tah ol{padding-left:18px}.tah li{margin:2px 0}.tah em{display:block;margin-top:6px;font-style:normal;font-weight:700}
+.tah .warn{color:#b0261a;font-weight:800;margin-bottom:6px}
+.tah button{margin-top:8px;background:#1b1612;color:#fff;border:0;border-radius:999px;padding:7px 12px;font-weight:800}
+.show{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);background:#211d19;color:#c9bcab;border:0;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800;display:none}
+.hid .tah{display:none}.hid .show{display:block}
+.empty{margin-top:30vh;text-align:center;color:#c9bcab}
+.map{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.map a{flex:1 1 30%;text-align:center;padding:12px 10px;border-radius:12px;background:#2a1f17;border:1px solid #5a3a20;color:#f5ece0;text-decoration:none;font-weight:600;font-size:15px}</style></head><body>
+<div id="app"><p class="empty">Načítám…</p></div>
+<script>
+var Z=null,I=0;
+function kc(n){return Math.round(n).toLocaleString('cs-CZ').replace(/\s/g,' ')+' Kč'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function chart(h){if(!h||h.length<3)return'';var W=600,H=170,p=10,mn=Math.min.apply(0,h),mx=Math.max.apply(0,h),r=mx-mn||1;
+ var X=function(i){return p+i/(h.length-1)*(W-2*p)},Y=function(v){return p+12+(1-(v-mn)/r)*(H-2*p-34)};
+ var pts=h.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1)}).join(' ');
+ return '<svg viewBox="0 0 '+W+' '+H+'"><polygon points="'+X(0)+','+(H-18)+' '+pts+' '+X(h.length-1)+','+(H-18)+'" fill="rgba(255,90,44,.18)"/><polyline points="'+pts+'" fill="none" stroke="#ff5a2c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+X(h.length-1)+'" cy="'+Y(h[h.length-1])+'" r="8" fill="#ff5a2c"/><text x="'+p+'" y="'+(H-2)+'" fill="#8d8275" font-size="18" font-weight="700">před '+(h.length-1)+' dny</text><text x="'+(W-p)+'" y="'+(H-2)+'" fill="#8d8275" font-size="18" font-weight="700" text-anchor="end">dnes</text><text x="'+p+'" y="18" fill="#c9bcab" font-size="18" font-weight="700">'+kc(mx)+'</text></svg>'}
+function render(){
+ var x=Z.items[I];if(!x){document.getElementById('app').innerHTML='<p class="empty">Žádný hotel.</p>';return}
+ var d=x.dep.split('-');
+ document.getElementById('app').innerHTML=
+ '<div class="top"><span><img src="/icon-192.png?v=2" alt="">Lovec dovolených</span><span class="nav"><button onclick="go(-1)">‹</button><button onclick="go(1)">'+(I+1)+'/'+Z.items.length+' ›</button></span></div>'+
+ '<div class="drop">−'+kc(x.drop)+'<small>za '+x.days+' '+(x.days<5?'dny':'dní')+' · stejný termín, stejná cestovka</small></div>'+
+ '<div class="name">'+esc(x.name)+' '+'★'.repeat(x.stars)+'</div><div class="place">'+esc(x.place)+(x.rating?' · hosté '+String(x.rating).replace('.',',')+'/10':'')+'</div>'+
+ '<div class="price"><b>'+kc(x.price)+'</b><s>'+kc(x.was)+'</s><span style="color:#8d8275">za osobu</span></div>'+
+ '<div class="gal">'+x.gal.map(function(g){return'<img src="'+esc(g)+'" alt="" referrerpolicy="no-referrer">'}).join('')+'</div>'+
+ '<div class="chart"><h3>Cena tohohle termínu den po dni</h3>'+chart(x.hist)+'</div>'+
+ '<div class="term"><div><small>Odlet</small>'+(+d[2])+'. '+(+d[1])+'. · '+esc(x.air)+'</div><div><small>Délka</small>'+x.nights+' nocí</div><div><small>Strava</small>'+esc(x.board)+'</div><div><small>Kde</small>'+esc(x.co)+'</div></div>'+
+ (x.ll?'<div class="map"><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+x.ll[0]+','+x.ll[1]+'">🚶 Street View před hotelem</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=map&center='+x.ll[0]+','+x.ll[1]+'&zoom=17&basemap=satellite">🛰️ Satelit (moře, bazén, okolí)</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+x.ll[0]+','+x.ll[1]+'">📍 Mapa</a></div>':'')+
+ '<div class="map">'+['⭐ Google|https://www.google.com/maps/search/?api=1&query=','🦉 TripAdvisor|https://www.tripadvisor.com/Search?q=','🇩🇪 HolidayCheck|https://www.holidaycheck.de/search-result/?q='].map(function(r){r=r.split('|');return'<a target="_blank" rel="noopener" href="'+r[1]+encodeURIComponent(x.name+(r[0].indexOf('Holiday')>=0?'':' '+x.place))+'">'+r[0]+'</a>'}).join('')+'</div>'+
+ '<div class="brand">LOVECDOVOLENYCH.CZ</div>'+
+ '<div class="tah">'+(x.check?'<div class="warn">⚠️ Velký skok ceny. Před natáčením klikni na nabídku a ověř cenu u cestovky.</div>':'')+'<b>Tahák (při natáčení skryj)</b><ol>'+x.facts.map(function(f){return'<li>'+esc(f)+'</li>'}).join('')+'</ol><em>„'+esc(x.quip)+'“</em><button onclick="hide()">Skrýt tahák a natáčet</button> <button onclick="window.open(\''+x.go+'\')">Ověřit u cestovky ↗</button></div>'+
+ '<button class="show" onclick="showT()">tahák</button>';
+ history.replaceState(null,'','#'+I);scrollTo(0,0);
+}
+function go(d){I=(I+d+Z.items.length)%Z.items.length;document.body.classList.remove('hid');render()}
+function hide(){document.body.classList.add('hid')}function showT(){document.body.classList.remove('hid')}
+fetch('/studio-data/zasilka.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){Z=j;I=Math.max(0,parseInt(location.hash.slice(1))||0);render()}).catch(function(){document.getElementById('app').innerHTML='<p class="empty">Zásilka zatím není připravená.</p>'});
+</script>
+</body></html>
